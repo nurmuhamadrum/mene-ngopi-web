@@ -80,6 +80,11 @@ CREATE TABLE IF NOT EXISTS cafe_settings (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Pastikan kolom baru terpasang bila tabel sudah ada sebelumnya
+ALTER TABLE cafe_settings ADD COLUMN IF NOT EXISTS is_open_today BOOLEAN DEFAULT TRUE;
+ALTER TABLE cafe_settings ADD COLUMN IF NOT EXISTS status_badge_text VARCHAR(100) DEFAULT 'Buka Hari Ini';
+ALTER TABLE cafe_settings ADD COLUMN IF NOT EXISTS status_badge_subtext VARCHAR(100) DEFAULT '10:00 - 23:00 WIB';
+
 -- 6. TABEL KRITIK & SARAN (FEEDBACK PELANGGAN)
 CREATE TABLE IF NOT EXISTS feedbacks (
   id TEXT PRIMARY KEY,

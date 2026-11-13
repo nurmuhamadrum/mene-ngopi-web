@@ -21,6 +21,10 @@ import { getMenuItems, getArticles, getCafeSettings, getFeedbacks } from "@/lib/
 import { formatRupiah } from "@/lib/utils";
 import FeedbackSection from "@/components/FeedbackSection";
 import InstagramGallery from "@/components/InstagramGallery";
+import HeroStatusBadge from "@/components/HeroStatusBadge";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function HomePage() {
   const [menuItems, articles, settings, feedbacks] = await Promise.all([
@@ -148,21 +152,8 @@ export default async function HomePage() {
                 {/* Background decorative blob with pulse-glow animation */}
                 <div className="absolute -inset-4 bg-gradient-to-tr from-mene-orange/30 via-amber-200/50 to-orange-100/40 rounded-3xl blur-2xl transform -rotate-2 animate-pulse-glow" />
 
-                {/* Floating Top-Right Status Badge (Dynamic from Admin) */}
-                <div className="absolute -top-4 -right-2 sm:-right-4 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 px-4 shadow-xl border border-zinc-200/80 flex items-center gap-2 animate-float-slow z-20">
-                  <span className="relative flex h-2.5 w-2.5">
-                    {isOpenToday ? (
-                      <>
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                      </>
-                    ) : (
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500" />
-                    )}
-                  </span>
-                  <span className="text-xs font-bold text-zinc-800">{statusText}</span>
-                  <span className="text-[10px] text-zinc-400">• {statusSubtext}</span>
-                </div>
+                {/* Floating Top-Right Status Badge (Dynamic from Admin & Live Polling) */}
+                <HeroStatusBadge initialSettings={settings} />
 
                 {/* Floating Bottom-Left Review Badge */}
                 <div className="absolute -bottom-5 -left-3 sm:-left-5 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 px-4 shadow-2xl border border-zinc-200/80 flex items-center gap-3 animate-float z-20">

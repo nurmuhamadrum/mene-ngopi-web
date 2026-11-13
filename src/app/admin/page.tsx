@@ -87,9 +87,9 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-8 max-w-7xl">
       {/* Top Welcome & System Status Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-zinc-200/80 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-display text-zinc-900">
+          <h1 className="text-xl sm:text-3xl font-bold font-display text-zinc-900">
             Halo, Admin Mene Ngopi! 👋
           </h1>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1">
@@ -98,59 +98,56 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Database Status indicator & Quick Web Link */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <div
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border ${
-              isSupabase
+            className={`flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold border ${isSupabase
                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                 : "bg-amber-50 text-amber-700 border-amber-200"
-            }`}
+              }`}
           >
             <Database className="w-4 h-4 text-emerald-600" />
             <span>
               {isSupabase
-                ? "Supabase Connected"
-                : "Local Storage Mode"}
+                ? "Supabase Live"
+                : "Local Storage"}
             </span>
           </div>
 
           <Link
             href="/menu"
             target="_blank"
-            className="flex items-center gap-1.5 bg-mene-orange hover:bg-mene-orange-dark text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
+            className="flex items-center gap-1.5 bg-mene-orange hover:bg-mene-orange-dark text-white px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span>Buka Web Menu</span>
+            <span>Lihat Menu</span>
           </Link>
         </div>
       </div>
 
       {/* Quick Cafe Operational Status Bar */}
-      <div className="bg-gradient-to-r from-orange-50/80 via-amber-50/50 to-orange-50/80 border border-orange-200/90 p-5 sm:p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-white border border-orange-200 flex items-center justify-center text-mene-orange shadow-xs shrink-0">
-            <Store className="w-6 h-6" />
+      <div className="bg-gradient-to-r from-orange-50/80 via-amber-50/50 to-orange-50/80 border border-orange-200/90 p-4 sm:p-6 rounded-2xl sm:rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white border border-orange-200 flex items-center justify-center text-mene-orange shadow-xs shrink-0 mt-0.5 sm:mt-0">
+            <Store className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-zinc-800">Status Operasional Hari Ini:</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-zinc-800">Status Hari Ini:</span>
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${
-                  settings?.is_open_today !== false
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${settings?.is_open_today !== false
                     ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                     : "bg-red-100 text-red-800 border-red-300"
-                }`}
+                  }`}
               >
                 <span className="relative flex h-2 w-2">
                   {settings?.is_open_today !== false && (
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   )}
                   <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${
-                      settings?.is_open_today !== false
+                    className={`relative inline-flex rounded-full h-2 w-2 ${settings?.is_open_today !== false
                         ? "bg-emerald-500"
                         : "bg-red-500"
-                    }`}
+                      }`}
                   />
                 </span>
                 <span>
@@ -162,19 +159,18 @@ export default function AdminDashboardPage() {
               </span>
             </div>
             <p className="text-[11px] text-zinc-500 mt-0.5">
-              Teks ini tampil otomatis pada badge Hero di halaman utama dan halaman menu customer.
+              Tampil otomatis pada badge Hero di website customer.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <button
             onClick={handleToggleCafeOpen}
-            className={`px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xs transition-all active:scale-95 flex items-center gap-1.5 ${
-              settings?.is_open_today !== false
+            className={`px-4 py-2.5 rounded-xl sm:rounded-2xl text-xs font-bold shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 ${settings?.is_open_today !== false
                 ? "bg-red-600 hover:bg-red-700 text-white"
                 : "bg-emerald-600 hover:bg-emerald-700 text-white"
-            }`}
+              }`}
           >
             {settings?.is_open_today !== false
               ? "Tutup Cafe Sekarang"
@@ -182,107 +178,107 @@ export default function AdminDashboardPage() {
           </button>
           <Link
             href="/admin/pengaturan"
-            className="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition-colors"
+            className="px-4 py-2.5 rounded-xl sm:rounded-2xl text-xs font-bold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition-colors text-center"
           >
             Edit Keterangan Jam
           </Link>
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* KPI Cards (Responsive 2 cols on mobile, 5 on desktop) */}
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         {/* Total Menu */}
-        <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2">
           <div className="flex items-center justify-between text-zinc-500">
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
               Total Menu
             </span>
-            <div className="p-2 bg-orange-100 text-mene-orange rounded-xl">
-              <UtensilsCrossed className="w-4 h-4" />
+            <div className="p-1.5 sm:p-2 bg-orange-100 text-mene-orange rounded-xl">
+              <UtensilsCrossed className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display">
+          <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display">
             {menuItems.length}
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-[11px] sm:text-xs text-zinc-500 leading-tight">
             <span className="text-emerald-600 font-bold">{totalAvailable} Ada</span> •{" "}
             <span className="text-red-500 font-bold">{totalSoldOut} Habis</span>
           </p>
         </div>
 
         {/* Best Sellers */}
-        <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2">
           <div className="flex items-center justify-between text-zinc-500">
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
               Best Seller
             </span>
-            <div className="p-2 bg-amber-100 text-amber-600 rounded-xl">
-              <TrendingUp className="w-4 h-4" />
+            <div className="p-1.5 sm:p-2 bg-amber-100 text-amber-600 rounded-xl">
+              <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display">
+          <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display">
             {bestSellers.length}
           </div>
-          <p className="text-xs text-zinc-500">Unggulan meja customer</p>
+          <p className="text-[11px] sm:text-xs text-zinc-500">Unggulan customer</p>
         </div>
 
         {/* Kritik & Saran */}
-        <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2">
           <div className="flex items-center justify-between text-zinc-500">
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
               Kritik & Saran
             </span>
-            <div className="p-2 bg-pink-100 text-pink-600 rounded-xl">
-              <MessageSquareHeart className="w-4 h-4" />
+            <div className="p-1.5 sm:p-2 bg-pink-100 text-pink-600 rounded-xl">
+              <MessageSquareHeart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display flex items-baseline gap-1.5">
+          <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display flex items-baseline gap-1">
             <span>{feedbacks.length}</span>
-            <span className="text-xs font-bold text-amber-600 flex items-center gap-0.5">
-              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+            <span className="text-[11px] sm:text-xs font-bold text-amber-600 flex items-center">
+              <Star className="w-3 h-3 fill-amber-500 text-amber-500 mr-0.5" />
               {avgRating}
             </span>
           </div>
           <Link
             href="/admin/kritik-saran"
-            className="text-xs text-mene-orange hover:underline font-bold block"
+            className="text-[11px] sm:text-xs text-mene-orange hover:underline font-bold block"
           >
-            Lihat semua ulasan →
+            Lihat ulasan →
           </Link>
         </div>
 
         {/* Total Articles */}
-        <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2">
           <div className="flex items-center justify-between text-zinc-500">
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
               Artikel SEO
             </span>
-            <div className="p-2 bg-sky-100 text-sky-600 rounded-xl">
-              <BookOpen className="w-4 h-4" />
+            <div className="p-1.5 sm:p-2 bg-sky-100 text-sky-600 rounded-xl">
+              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display">
+          <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display">
             {articles.length}
           </div>
-          <p className="text-xs text-zinc-500">Traffic organik Google</p>
+          <p className="text-[11px] sm:text-xs text-zinc-500">Traffic Google</p>
         </div>
 
         {/* Universal Table QR */}
-        <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2 col-span-2 sm:col-span-1">
           <div className="flex items-center justify-between text-zinc-500">
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
               Barcode Meja
             </span>
-            <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
-              <QrCode className="w-4 h-4" />
+            <div className="p-1.5 sm:p-2 bg-emerald-100 text-emerald-600 rounded-xl">
+              <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-zinc-900 font-display">
+          <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display">
             1 QR
           </div>
           <Link
             href="/admin/qr-meja"
-            className="text-xs text-mene-orange hover:underline font-bold block"
+            className="text-[11px] sm:text-xs text-mene-orange hover:underline font-bold block"
           >
             Cetak stand meja →
           </Link>
@@ -290,10 +286,10 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Quick Stock Toggle Management */}
-      <div className="bg-white rounded-3xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm space-y-5">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-zinc-200/80 p-5 sm:p-8 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-zinc-900 font-display">
+            <h2 className="text-base sm:text-lg font-bold text-zinc-900 font-display">
               Kontrol Ketersediaan Stok Cepat (Quick Stock Toggle)
             </h2>
             <p className="text-xs text-zinc-500">
@@ -302,15 +298,15 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/menu"
-            className="text-xs font-bold text-mene-orange hover:underline flex items-center gap-1"
+            className="text-xs font-bold text-mene-orange hover:underline flex items-center gap-1 self-start sm:self-auto"
           >
             <span>Buka Manajemen Menu Lengkap</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto -mx-1 sm:mx-0">
+          <table className="w-full text-left text-xs min-w-[560px]">
             <thead className="bg-zinc-50 text-zinc-600 uppercase font-bold border-b border-zinc-200">
               <tr>
                 <th className="py-3.5 px-4 rounded-l-xl">Nama Menu</th>
@@ -352,11 +348,10 @@ export default function AdminDashboardPage() {
                     <button
                       type="button"
                       onClick={() => handleToggle(item.id, item.is_available)}
-                      className={`text-xs px-3.5 py-1.5 rounded-xl font-bold transition-all border ${
-                        item.is_available
+                      className={`text-xs px-3.5 py-1.5 rounded-xl font-bold transition-all border ${item.is_available
                           ? "bg-white hover:bg-red-50 text-red-600 border-red-200"
                           : "bg-white hover:bg-emerald-50 text-emerald-600 border-emerald-200"
-                      }`}
+                        }`}
                     >
                       {item.is_available ? "Set Habis" : "Set Tersedia"}
                     </button>
@@ -421,7 +416,7 @@ export default function AdminDashboardPage() {
               <BookOpen className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-zinc-900 text-base font-display">
-              Tulis Artikel & SEO Blog
+              Tulis Artikel Blog
             </h3>
             <p className="text-xs text-zinc-500 leading-relaxed">
               Buat artikel edukasi kopi dan kuliner bergaya Fore Coffee untuk menarik pengunjung dari Google.

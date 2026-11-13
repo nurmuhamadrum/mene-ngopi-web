@@ -266,15 +266,26 @@ export async function deleteArticle(id: string): Promise<boolean> {
 
 // ----------------- CAFE SETTINGS -----------------
 export async function getCafeSettings(): Promise<CafeSettings> {
-  if (typeof window !== "undefined") {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.from("cafe_settings").select("*").single();
-        if (!error && data) return data;
-      } catch (e) {
-        console.warn("Supabase settings error", e);
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("cafe_settings")
+        .select("*")
+        .eq("id", "default")
+        .maybeSingle();
+
+      if (!error && data) {
+        return {
+          ...initialCafeSettings,
+          ...data,
+          is_open_today: data.is_open_today !== undefined ? data.is_open_today : true,
+          status_badge_text: data.status_badge_text || "Buka Hari Ini",
+          status_badge_subtext: data.status_badge_subtext || "10:00 - 23:00 WIB",
+        };
       }
+    } catch (e) {
+      console.warn("Supabase settings error", e);
     }
   }
   return getLocal<CafeSettings>(STORAGE_KEYS.SETTINGS, initialCafeSettings);
@@ -284,9 +295,24 @@ export async function saveCafeSettings(settings: CafeSettings): Promise<boolean>
   const supabase = createClient();
   if (supabase) {
     try {
-      await supabase.from("cafe_settings").upsert(settings);
+      const payload = {
+        ...settings,
+        id: "default",
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error } = await supabase.from("cafe_settings").upsert(payload, { onConflict: "id" });
+
+      // If column is missing in Supabase (PGRST204), try saving standard columns
+      if (error) {
+        console.warn("Supabase upsert settings error:", error);
+        if (error.code === "PGRST204") {
+          const { is_open_today, status_badge_text, status_badge_subtext, ...fallbackPayload } = payload;
+          await supabase.from("cafe_settings").upsert(fallbackPayload, { onConflict: "id" });
+        }
+      }
     } catch (e) {
-      console.warn("Supabase upsert settings error", e);
+      console.warn("Supabase upsert settings exception", e);
     }
   }
 

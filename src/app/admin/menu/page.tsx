@@ -119,7 +119,7 @@ export default function AdminMenuPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-zinc-900">
+          <h1 className="text-xl sm:text-2xl font-bold font-display text-zinc-900">
             Kelola Menu & Ketersediaan Stok
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -130,7 +130,7 @@ export default function AdminMenuPage() {
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 self-start sm:self-auto"
+          className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Menu Baru</span>
@@ -138,7 +138,7 @@ export default function AdminMenuPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-sm space-y-3">
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-zinc-200/80 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="relative w-full md:flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
@@ -151,7 +151,7 @@ export default function AdminMenuPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="grid grid-cols-2 gap-2 w-full md:w-auto md:flex md:items-center">
             {/* Category Select */}
             <select
               value={selectedCat}
@@ -181,9 +181,9 @@ export default function AdminMenuPage() {
       </div>
 
       {/* Menu Table */}
-      <div className="bg-white rounded-3xl border border-zinc-200/80 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-zinc-200/80 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs min-w-[640px]">
             <thead className="bg-zinc-50 text-zinc-600 uppercase font-bold border-b border-zinc-200">
               <tr>
                 <th className="py-3.5 px-4">Foto</th>
@@ -286,22 +286,22 @@ export default function AdminMenuPage() {
 
       {/* Modal Add / Edit Menu */}
       {isModalOpen && editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white border border-zinc-200 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl">
-            <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-              <h3 className="font-bold text-zinc-900 text-base font-display">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
+          <div className="bg-white border border-zinc-200 w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            <div className="p-4 sm:p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50 shrink-0">
+              <h3 className="font-bold text-zinc-900 text-sm sm:text-base font-display">
                 {editingItem.id ? "Edit Menu" : "Tambah Menu Baru"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-zinc-400 hover:text-zinc-700 p-1 rounded-full hover:bg-zinc-200"
+                className="text-zinc-400 hover:text-zinc-700 p-1.5 rounded-full hover:bg-zinc-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+            <form onSubmit={handleSave} className="p-4 sm:p-6 space-y-4 overflow-y-auto text-xs flex-1">
               <div>
                 <label className="block text-zinc-700 font-semibold mb-1">
                   Nama Menu *

@@ -35,7 +35,7 @@ export default function Navbar() {
   const navLinks = [
     { name: "Beranda", href: "/" },
     { name: "Menu Digital", href: "/menu", highlight: true },
-    { name: "Artikel & SEO", href: "/artikel" },
+    { name: "Artikel", href: "/artikel" },
     { name: "Tentang Kami", href: "/tentang" },
     { name: "Lokasi & Jam Buka", href: "/lokasi" },
   ];
@@ -79,11 +79,10 @@ export default function Navbar() {
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                      active
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${active
                         ? "text-mene-orange bg-mene-orange/10 font-semibold"
                         : "text-zinc-700 hover:text-mene-orange hover:bg-zinc-100/70"
-                    }`}
+                      }`}
                   >
                     {link.name}
                   </Link>
@@ -124,9 +123,8 @@ export default function Navbar() {
 
         {/* Smooth Mobile Drawer Container */}
         <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isOpen ? "max-h-[520px] opacity-100 border-b border-mene-border bg-white/95 backdrop-blur-xl shadow-2xl" : "max-h-0 opacity-0 pointer-events-none"
-          }`}
+          className={`md:hidden overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? "max-h-[520px] opacity-100 border-b border-mene-border bg-white/95 backdrop-blur-xl shadow-2xl" : "max-h-0 opacity-0 pointer-events-none"
+            }`}
         >
           <div className="px-5 pt-3 pb-6 space-y-1.5">
             {navLinks.map((link) => {
@@ -136,11 +134,10 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setIsOpen(false)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-2xl text-base font-medium transition-all ${
-                    active
+                  className={`flex items-center justify-between px-4 py-3 rounded-2xl text-base font-medium transition-all ${active
                       ? "text-mene-orange bg-mene-orange/10 font-bold"
                       : "text-zinc-800 hover:bg-zinc-50 hover:text-mene-orange"
-                  }`}
+                    }`}
                 >
                   <span>{link.name}</span>
                   <ArrowRight className={`w-4 h-4 transition-transform ${active ? "text-mene-orange translate-x-1" : "text-zinc-300"}`} />
@@ -177,9 +174,8 @@ export default function Navbar() {
       {/* Backdrop overlay for silky smooth background dimming */}
       <div
         onClick={() => setIsOpen(false)}
-        className={`fixed inset-0 top-20 bg-black/40 backdrop-blur-xs z-40 md:hidden transition-opacity duration-300 ${
-          isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 top-20 bg-black/40 backdrop-blur-xs z-40 md:hidden transition-opacity duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
         aria-hidden="true"
       />
     </>

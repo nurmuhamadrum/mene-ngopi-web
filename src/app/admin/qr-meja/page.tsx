@@ -62,7 +62,7 @@ export default function AdminTableQRPage() {
       {/* Top Header - Hidden on Print */}
       <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-zinc-900">
+          <h1 className="text-xl sm:text-2xl font-bold font-display text-zinc-900">
             QR Barcode Menu Meja (Universal)
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -70,14 +70,14 @@ export default function AdminTableQRPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95"
+            className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 w-full sm:w-auto"
           >
             <Printer className="w-4 h-4" />
-            <span>Cetak Kartu Akrilik Meja (PDF / Print)</span>
+            <span>Cetak Kartu Akrilik (Print/PDF)</span>
           </button>
         </div>
       </div>

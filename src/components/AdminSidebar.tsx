@@ -15,10 +15,16 @@ import {
   LogOut,
   User,
   MessageSquareHeart,
+  X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminSidebar() {
+interface AdminSidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [adminEmail, setAdminEmail] = useState("admin@mene.coffee");
@@ -39,6 +45,11 @@ export default function AdminSidebar() {
     checkUser();
   }, []);
 
+  // Close mobile sidebar on route change
+  useEffect(() => {
+    if (onClose) onClose();
+  }, [pathname]);
+
   const handleLogout = async () => {
     const supabase = createClient();
     if (supabase) {
@@ -54,38 +65,51 @@ export default function AdminSidebar() {
   const navItems = [
     { name: "Ringkasan Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "Kelola Menu & Stok", href: "/admin/menu", icon: UtensilsCrossed },
-    { name: "Artikel & SEO CMS", href: "/admin/artikel", icon: BookOpen },
+    { name: "Artikel CMS", href: "/admin/artikel", icon: BookOpen },
     { name: "QR Barcode Meja", href: "/admin/qr-meja", icon: QrCode },
     { name: "Kritik & Saran", href: "/admin/kritik-saran", icon: MessageSquareHeart },
     { name: "Pengaturan Cafe", href: "/admin/pengaturan", icon: Settings },
   ];
 
-  return (
-    <aside className="w-64 bg-white text-zinc-900 flex flex-col justify-between border-r border-zinc-200 shrink-0 min-h-screen">
+  const renderSidebarContent = (isMobile = false) => (
+    <div className="flex flex-col justify-between h-full">
       <div>
         {/* Admin Brand Header */}
-        <div className="p-6 border-b border-zinc-200/80 flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-white border border-zinc-200 p-1 shrink-0 shadow-sm">
-            <Image
-              src="/images/logo-icon.png"
-              alt="mene. logo"
-              fill
-              className="object-contain"
-            />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-xl text-zinc-900 font-display">mene<span className="text-mene-orange">.</span></span>
-              <span className="bg-mene-orange/10 text-mene-orange border border-mene-orange/20 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
-                Admin
-              </span>
+        <div className="p-5 sm:p-6 border-b border-zinc-200/80 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-white border border-zinc-200 p-1 shrink-0 shadow-sm">
+              <Image
+                src="/images/logo-icon.png"
+                alt="mene. logo"
+                fill
+                className="object-contain"
+              />
             </div>
-            <p className="text-[11px] text-zinc-400 font-medium">Content Management</p>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-extrabold text-xl text-zinc-900 font-display">mene<span className="text-mene-orange">.</span></span>
+                <span className="bg-mene-orange/10 text-mene-orange border border-mene-orange/20 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
+                  Admin
+                </span>
+              </div>
+              <p className="text-[11px] text-zinc-400 font-medium">Content Management</p>
+            </div>
           </div>
+
+          {/* Close button for mobile drawer */}
+          {isMobile && onClose && (
+            <button
+              onClick={onClose}
+              className="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+              aria-label="Tutup menu admin"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Navigation Items */}
-        <div className="p-4 space-y-1">
+        <div className="p-3 sm:p-4 space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 px-3 py-2 block">
             Menu Utama
           </span>
@@ -101,11 +125,13 @@ export default function AdminSidebar() {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                  active
+                onClick={() => {
+                  if (isMobile && onClose) onClose();
+                }}
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${active
                     ? "bg-mene-orange text-white shadow-sm font-bold"
                     : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
-                }`}
+                  }`}
               >
                 <Icon className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-zinc-500"}`} />
                 <span>{item.name}</span>
@@ -151,13 +177,43 @@ export default function AdminSidebar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 text-red-600 border border-zinc-200 hover:border-red-200 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm"
+            className="w-full flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 text-red-600 border border-zinc-200 hover:border-red-200 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Keluar (Logout)</span>
           </button>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* 1. Desktop Static Sidebar */}
+      <aside className="hidden md:flex w-64 bg-white text-zinc-900 flex-col justify-between border-r border-zinc-200 shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* 2. Mobile Slide-in Drawer */}
+      <div
+        className={`fixed inset-0 z-50 md:hidden transition-all duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
+      >
+        {/* Backdrop */}
+        <div
+          onClick={onClose}
+          className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+          aria-hidden="true"
+        />
+
+        {/* Drawer Panel */}
+        <aside
+          className={`relative w-72 max-w-[85vw] h-full bg-white text-zinc-900 flex flex-col justify-between border-r border-zinc-200 shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+        >
+          {renderSidebarContent(true)}
+        </aside>
+      </div>
+    </>
   );
 }

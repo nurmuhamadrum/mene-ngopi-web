@@ -45,10 +45,10 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-3xl border border-zinc-200/80 shadow-sm space-y-6 text-xs">
+      <form onSubmit={handleSubmit} className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-6 text-xs">
         {/* Dynamic Status Buka Hari Ini Section */}
-        <div className="p-5 rounded-2xl bg-orange-50/70 border border-orange-200/90 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-4 sm:p-5 rounded-2xl bg-orange-50/70 border border-orange-200/90 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span className="text-xs font-bold text-orange-900 block">
                 Status Operasional Toko Hari Ini (Tampil di Hero Website)
@@ -59,7 +59,7 @@ export default function AdminSettingsPage() {
             </div>
 
             {/* Toggle Switch */}
-            <label className="relative inline-flex items-center cursor-pointer">
+            <label className="relative inline-flex items-center cursor-pointer self-start sm:self-auto">
               <input
                 type="checkbox"
                 checked={settings.is_open_today !== false}
@@ -307,7 +307,7 @@ export default function AdminSettingsPage() {
         <div className="pt-4 border-t border-zinc-200 flex justify-end">
           <button
             type="submit"
-            className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-6 py-2.5 rounded-xl shadow active:scale-95 transition-all text-xs"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-6 py-2.5 rounded-xl shadow active:scale-95 transition-all text-xs"
           >
             <Save className="w-4 h-4" />
             <span>Simpan Pengaturan Cafe</span>

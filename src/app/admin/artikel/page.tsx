@@ -79,8 +79,8 @@ export default function AdminArticlesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-zinc-900">
-            Kelola Artikel & SEO Blog
+          <h1 className="text-xl sm:text-2xl font-bold font-display text-zinc-900">
+            Kelola Artikel Blog
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
             Tulis dan publikasikan artikel edukasi kopi, rekomendasi makanan, dan target kata kunci Google.
@@ -90,7 +90,7 @@ export default function AdminArticlesPage() {
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 self-start sm:self-auto"
+          className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
           <span>Tulis Artikel Baru</span>
@@ -98,9 +98,9 @@ export default function AdminArticlesPage() {
       </div>
 
       {/* Articles List Table */}
-      <div className="bg-white rounded-3xl border border-zinc-200/80 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-zinc-200/80 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs min-w-[640px]">
             <thead className="bg-zinc-50 text-zinc-600 uppercase font-bold border-b border-zinc-200">
               <tr>
                 <th className="py-3.5 px-4">Cover</th>
@@ -137,11 +137,10 @@ export default function AdminArticlesPage() {
                   </td>
                   <td className="py-3 px-4">
                     <span
-                      className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase ${
-                        art.status === "published"
+                      className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase ${art.status === "published"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                           : "bg-amber-50 text-amber-700 border border-amber-200"
-                      }`}
+                        }`}
                     >
                       {art.status}
                     </span>
@@ -186,22 +185,22 @@ export default function AdminArticlesPage() {
 
       {/* Editor Modal */}
       {isModalOpen && editingArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white border border-zinc-200 w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-              <h3 className="font-bold text-zinc-900 text-base font-display">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
+          <div className="bg-white border border-zinc-200 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+            <div className="p-4 sm:p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50 shrink-0">
+              <h3 className="font-bold text-zinc-900 text-sm sm:text-base font-display">
                 {editingArticle.id ? "Edit Artikel" : "Tulis Artikel Baru"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-zinc-400 hover:text-zinc-700 p-1 rounded-full hover:bg-zinc-200"
+                className="text-zinc-400 hover:text-zinc-700 p-1.5 rounded-full hover:bg-zinc-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 space-y-4 overflow-y-auto text-xs flex-1">
+            <form onSubmit={handleSave} className="p-4 sm:p-6 space-y-4 overflow-y-auto text-xs flex-1">
               <div>
                 <label className="block text-zinc-700 font-semibold mb-1">
                   Judul Artikel *

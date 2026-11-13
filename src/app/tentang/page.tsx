@@ -1,0 +1,142 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Coffee, Utensils, Heart, Sparkles, Award, ArrowRight } from "lucide-react";
+
+export const metadata = {
+  title: "Tentang Kami | mene. Coffee, Steak & Noodle",
+  description:
+    "Cerita di balik lahirnya mene. Coffee / Steak / Noodle. Dedikasi kami menyajikan racikan kopi artisan terbaik, steak lezat, dan bakmie kenyal dalam suasana hangat.",
+};
+
+export default function AboutPage() {
+  return (
+    <div className="min-h-screen pb-24 space-y-16">
+      {/* Header */}
+      <div className="bg-mene-dark text-white pt-16 pb-20 border-b border-zinc-800">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mene-orange/10 text-mene-orange text-xs font-bold uppercase tracking-wider border border-mene-orange/20">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Cerita di Balik Rasa</span>
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-extrabold font-display">
+            Lebih Dekat dengan <span className="text-mene-orange">mene.</span>
+          </h1>
+          <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
+            Menghadirkan kehangatan obrolan lewat seduhan kopi berkualitas dan sajian comfort food yang memuaskan lidah.
+          </p>
+        </div>
+      </div>
+
+      {/* Main Story */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="relative aspect-square rounded-3xl overflow-hidden shadow-2xl bg-zinc-900 border border-zinc-200">
+            <Image
+              src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=1000&auto=format&fit=crop"
+              alt="Barista Menyeduh Kopi Mene"
+              fill
+              className="object-cover"
+            />
+          </div>
+
+          <div className="space-y-5">
+            <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+              Visi & Komitmen
+            </span>
+            <h2 className="text-3xl font-extrabold text-zinc-900 font-display">
+              Bukan Sekadar Kedai Kopi Biasa
+            </h2>
+            <p className="text-sm text-zinc-600 leading-relaxed">
+              <strong>mene.</strong> lahir dari keinginan sederhana: menciptakan ruang santai di mana orang-orang bisa menikmati kopi artisan bermutu tinggi tanpa harus mengorbankan pilihan makanan berat yang mengenyangkan.
+            </p>
+            <p className="text-sm text-zinc-600 leading-relaxed">
+              Banyak coffee shop modern hanya menyajikan roti atau pastry ringan. Kami mendobrak kebiasaan tersebut dengan menggabungkan <strong>tiga pilar kenyamanan rasa: Coffee, Steak, dan Noodle</strong>.
+            </p>
+
+            <div className="pt-2 grid grid-cols-3 gap-3 text-center">
+              <div className="p-3 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
+                <span className="block text-2xl font-extrabold text-mene-orange font-display">60+</span>
+                <span className="text-[11px] text-zinc-500 font-medium">Varian Menu</span>
+              </div>
+              <div className="p-3 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
+                <span className="block text-2xl font-extrabold text-mene-orange font-display">100%</span>
+                <span className="text-[11px] text-zinc-500 font-medium">Gula Aren Asli</span>
+              </div>
+              <div className="p-3 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
+                <span className="block text-2xl font-extrabold text-mene-orange font-display">22k</span>
+                <span className="text-[11px] text-zinc-500 font-medium">Steak Mulai Dari</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Brand Values */}
+        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-zinc-200/80 space-y-8">
+          <div className="text-center max-w-xl mx-auto space-y-2">
+            <h3 className="text-2xl font-bold text-zinc-900 font-display">
+              Nilai Utama Kami
+            </h3>
+            <p className="text-xs sm:text-sm text-zinc-500">
+              Prinsip yang kami pegang dalam setiap cangkir dan piring yang tersaji di meja Anda.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-2xl bg-mene-cream/60 border border-mene-border space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center">
+                <Coffee className="w-5 h-5" />
+              </div>
+              <h4 className="font-bold text-base text-zinc-900">Biji Kopi Pilihan</h4>
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Biji kopi lokal Nusantara dipanggang dengan standar tinggi untuk menghasilkan espresso kental dengan rasa seimbang dan rendah asam.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-mene-cream/60 border border-mene-border space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center">
+                <Utensils className="w-5 h-5" />
+              </div>
+              <h4 className="font-bold text-base text-zinc-900">Bahan Segar & Higienis</h4>
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Daging steak dimarinasi dengan rempah pilihan, kuah kari bakmie dimasak perlahan (*slow-cooked*), dan disajikan panas ke meja Anda.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-mene-cream/60 border border-mene-border space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center">
+                <Heart className="w-5 h-5" />
+              </div>
+              <h4 className="font-bold text-base text-zinc-900">Keramahan yang Hangat</h4>
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Suasana nyaman seperti di rumah sendiri dengan staf yang selalu siap membantu menyajikan pengalaman terbaik.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA */}
+        <div className="text-center space-y-4 pt-4">
+          <h3 className="text-2xl font-bold font-display text-zinc-900">
+            Kunjungi Kami & Rasakan Sendiri Pengalamannya
+          </h3>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link
+              href="/menu"
+              className="bg-mene-orange hover:bg-mene-orange-dark text-white px-8 py-3.5 rounded-2xl font-bold text-sm shadow transition-all active:scale-95 flex items-center gap-2"
+            >
+              <span>Jelajahi Menu Digital</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/lokasi"
+              className="bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3.5 rounded-2xl font-semibold text-sm transition-all"
+            >
+              Cek Lokasi Gerai
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+

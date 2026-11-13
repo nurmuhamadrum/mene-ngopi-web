@@ -1,0 +1,620 @@
+import Link from "next/link";
+import Image from "next/image";
+import {
+  QrCode,
+  Coffee,
+  UtensilsCrossed,
+  Soup,
+  Sparkles,
+  Wifi,
+  Zap,
+  MapPin,
+  Clock,
+  ArrowRight,
+  ChevronRight,
+  Star,
+  CheckCircle2,
+  BookOpen,
+} from "lucide-react";
+import { getMenuItems, getArticles } from "@/lib/data/store";
+import { formatRupiah } from "@/lib/utils";
+
+export default async function HomePage() {
+  const menuItems = await getMenuItems();
+  const articles = await getArticles();
+
+  // Pick top 6 best seller items
+  const bestSellers = menuItems
+    .filter((item) => item.is_bestseller)
+    .slice(0, 6);
+
+  // Top 3 articles
+  const latestArticles = articles.slice(0, 3);
+
+  return (
+    <div className="space-y-20 pb-20">
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Column: Text & CTA */}
+            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-mene-orange/10 border border-mene-orange/20 text-mene-orange text-xs font-bold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Modern Coffee, Steak & Noodle Bar</span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-zinc-900 font-display tracking-tight leading-[1.15]">
+                Nikmati Kopi Pilihan,{" "}
+                <span className="text-mene-orange relative inline-block">
+                  Steak Juicy
+                  <svg
+                    className="absolute -bottom-2 left-0 w-full text-mene-orange/30 -z-10"
+                    viewBox="0 0 100 20"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M0 10 Q 50 0, 100 10"
+                      stroke="currentColor"
+                      strokeWidth="6"
+                      fill="transparent"
+                    />
+                  </svg>
+                </span>{" "}
+                & Bakmie Gurih.
+              </h1>
+
+              <p className="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                Perpaduan sempurna antara aroma kopi artisan, renyahnya steak ayam & sapi dengan saus spesial, serta semangkuk bakmie kuah kari hangat. Duduk di meja, scan barcode, dan pilih menu favoritmu sekarang.
+              </p>
+
+              {/* Action Buttons */}
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <Link
+                  href="/menu"
+                  className="w-full sm:w-auto flex items-center justify-center gap-3 bg-mene-orange hover:bg-mene-orange-dark text-white px-8 py-4 rounded-2xl font-bold text-base shadow-lg hover:shadow-xl hover:shadow-mene-orange/20 transition-all active:scale-95"
+                >
+                  <QrCode className="w-5 h-5" />
+                  <span>Buka Menu Digital Meja</span>
+                </Link>
+
+                <Link
+                  href="/lokasi"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 px-6 py-4 rounded-2xl font-semibold text-base transition-all"
+                >
+                  <MapPin className="w-4 h-4 text-mene-orange" />
+                  <span>Lokasi & Jam Buka</span>
+                </Link>
+              </div>
+
+              {/* Highlights Feature Bar */}
+              <div className="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-zinc-200/80 text-left">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-lg bg-orange-100/70 text-mene-orange">
+                    <Coffee className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-zinc-900">Biji Pilihan</span>
+                    <span className="text-[11px] text-zinc-500">Espresso & Gula Aren</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-lg bg-orange-100/70 text-mene-orange">
+                    <UtensilsCrossed className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-zinc-900">Steak Mulai 22k</span>
+                    <span className="text-[11px] text-zinc-500">Porsi Mengenyangkan</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-lg bg-orange-100/70 text-mene-orange">
+                    <Wifi className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-zinc-900">Free High Wi-Fi</span>
+                    <span className="text-[11px] text-zinc-500">Colokan Banyak (WFC)</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-lg bg-orange-100/70 text-mene-orange">
+                    <Zap className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-zinc-900">Scan QR Meja</span>
+                    <span className="text-[11px] text-zinc-500">Tanpa Antre Lama</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Hero Visual Card */}
+            <div className="lg:col-span-5 relative">
+              <div className="relative mx-auto max-w-md lg:max-w-none">
+                {/* Background decorative blob */}
+                <div className="absolute -inset-4 bg-gradient-to-tr from-mene-orange/20 to-amber-200/40 rounded-3xl blur-2xl transform -rotate-2" />
+
+                {/* Main Card */}
+                <div className="relative bg-white rounded-3xl p-6 shadow-2xl border border-zinc-200/70 space-y-6">
+                  {/* Top Image Banner */}
+                  <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden shadow-inner bg-zinc-900">
+                    <Image
+                      src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop"
+                      alt="Suasana Cafe Mene Ngopi"
+                      fill
+                      className="object-cover"
+                      priority
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    
+                    <div className="absolute top-4 left-4">
+                      <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm">
+                        <div className="relative w-5 h-5">
+                          <Image
+                            src="/images/logo-icon.png"
+                            alt="mene"
+                            fill
+                            className="object-contain"
+                          />
+                        </div>
+                        <span className="text-xs font-bold text-zinc-900">mene. Official</span>
+                      </div>
+                    </div>
+
+                    <div className="absolute bottom-4 left-4 right-4 text-white">
+                      <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                        Signature Dine-in Experience
+                      </span>
+                      <h3 className="text-lg font-bold font-display">
+                        Kopi Susu MENE & Crispy Steak
+                      </h3>
+                      <p className="text-xs text-zinc-300">
+                        Menu paling favorit yang wajib dicoba saat mampir.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* QR Scan Quick Access Preview */}
+                  <div className="bg-mene-cream/60 rounded-2xl p-4 border border-mene-border flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-mene-orange text-white p-3 rounded-xl shadow-sm">
+                        <QrCode className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold uppercase text-mene-orange">
+                          Dine-In Customer
+                        </span>
+                        <h4 className="text-sm font-bold text-zinc-900">
+                          Scan Barcode di Meja Anda
+                        </h4>
+                        <p className="text-[11px] text-zinc-500">
+                          Lihat foto menu & rincian harga instan
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      href="/menu?table=01"
+                      className="bg-zinc-900 hover:bg-mene-orange text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors shrink-0 flex items-center gap-1"
+                    >
+                      <span>Simulasi</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* THE THREE PILLARS (COFFEE - STEAK - NOODLE) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
+          <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+            Kelezatan Lengkap Satu Tempat
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 font-display">
+            Coffee, Steak & Noodle
+          </h2>
+          <p className="text-sm sm:text-base text-zinc-600">
+            Tak perlu bingung memilih. Di Mene, nikmati kombinasi kuliner favorit tanpa kompromi rasa.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Pillar 1: Coffee */}
+          <div className="bg-white rounded-3xl p-6 border border-zinc-200/80 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
+                <Image
+                  src="https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop"
+                  alt="Kopi Mene"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                  <Coffee className="w-3.5 h-3.5 text-mene-orange" />
+                  <span>Artisan Coffee</span>
+                </div>
+              </div>
+              <h3 className="text-xl font-bold text-zinc-900 font-display">
+                Kopi & Minuman Segar
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                Dari Kopi MENE gula aren yang gurih creamy, manual brew V60, espresso base, matcha latte, hingga aneka mocktail buah segar.
+              </p>
+            </div>
+            <div className="pt-6 border-t border-zinc-100 mt-6">
+              <Link
+                href="/menu?kategori=signature"
+                className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
+              >
+                <span>Lihat Pilihan Minuman</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Pillar 2: Steak */}
+          <div className="bg-white rounded-3xl p-6 border border-zinc-200/80 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
+                <Image
+                  src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=800&auto=format&fit=crop"
+                  alt="Steak Mene"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                  <UtensilsCrossed className="w-3.5 h-3.5 text-mene-orange" />
+                  <span>Crispy & Beef Steak</span>
+                </div>
+              </div>
+              <h3 className="text-xl font-bold text-zinc-900 font-display">
+                Steak Lezat Bersahabat
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                Crispy Steak ayam renyah keemasan, Beef Steak empuk dengan saus mushroom gurih, hingga Big Bites platter untuk makan ramai-ramai.
+              </p>
+            </div>
+            <div className="pt-6 border-t border-zinc-100 mt-6">
+              <Link
+                href="/menu?kategori=steak"
+                className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
+              >
+                <span>Lihat Varian Steak</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Pillar 3: Noodle & Dimsum */}
+          <div className="bg-white rounded-3xl p-6 border border-zinc-200/80 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
+                <Image
+                  src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=800&auto=format&fit=crop"
+                  alt="Bakmie & Noodle"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                  <Soup className="w-3.5 h-3.5 text-mene-orange" />
+                  <span>Noodle & Dimsum</span>
+                </div>
+              </div>
+              <h3 className="text-xl font-bold text-zinc-900 font-display">
+                Bakmie & Aneka Dimsum
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                Bakmie kuah kari kental yang menghangatkan, bakmie ayam panggang smokey, rice bowl taichan, serta aneka dimsum mentai lezat.
+              </p>
+            </div>
+            <div className="pt-6 border-t border-zinc-100 mt-6">
+              <Link
+                href="/menu?kategori=bakmie"
+                className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
+              >
+                <span>Lihat Varian Bakmie & Dimsum</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BEST SELLER MENU SHOWCASE */}
+      <section className="bg-zinc-900 text-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+                Menu Terfavorit
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold font-display mt-1">
+                Best Seller di Meja Pelanggan
+              </h2>
+            </div>
+            <Link
+              href="/menu"
+              className="inline-flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-full text-sm font-bold transition-all shadow"
+            >
+              <span>Jelajahi Semua 60+ Menu</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {bestSellers.map((item) => (
+              <div
+                key={item.id}
+                className="bg-zinc-800/80 rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-mene-orange/60 transition-all flex flex-col justify-between"
+              >
+                <div className="relative aspect-[16/10] w-full bg-zinc-900">
+                  <Image
+                    src={item.image_url}
+                    alt={item.name}
+                    fill
+                    className="object-cover"
+                    loading="lazy"
+                  />
+                  <div className="absolute top-3 left-3 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow">
+                    <Star className="w-3 h-3 fill-current" />
+                    <span>Best Seller</span>
+                  </div>
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-mene-orange tracking-wider">
+                      {item.category_name}
+                    </span>
+                    <h3 className="text-lg font-bold text-white font-display mt-0.5">
+                      {item.name}
+                    </h3>
+                    <p className="text-xs text-zinc-400 line-clamp-2 mt-1.5 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-zinc-700/60 flex items-center justify-between">
+                    <span className="text-lg font-extrabold text-white font-display">
+                      {formatRupiah(item.price)}
+                    </span>
+                    <Link
+                      href={`/menu`}
+                      className="text-xs font-semibold text-mene-orange hover:text-white transition-colors"
+                    >
+                      Pesan di Meja &rarr;
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* HOW TO ORDER VIA QR CODE (DINE-IN GUIDE) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-br from-mene-orange/10 via-amber-50 to-white rounded-3xl p-8 sm:p-12 border border-mene-orange/20">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
+            <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+              Cara Praktis Memesan
+            </span>
+            <h2 className="text-3xl font-extrabold text-zinc-900 font-display">
+              Scan Barcode di Meja, Tanpa Antre
+            </h2>
+            <p className="text-sm text-zinc-600">
+              Pengalaman bersantap yang lebih cepat dan nyaman dalam 3 langkah mudah.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-100 space-y-4 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-mene-orange/10 text-mene-orange flex items-center justify-center mx-auto text-xl font-extrabold font-display">
+                1
+              </div>
+              <h3 className="text-base font-bold text-zinc-900">Scan Barcode Meja</h3>
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Arahkan kamera smartphone Anda ke QR code yang tertera di sudut meja. Tidak perlu unduh aplikasi.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-100 space-y-4 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-mene-orange/10 text-mene-orange flex items-center justify-center mx-auto text-xl font-extrabold font-display">
+                2
+              </div>
+              <h3 className="text-base font-bold text-zinc-900">Pilih Menu & Catatan</h3>
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Jelajahi foto menu lengkap, sesuaikan temperatur (Hot/Ice), tambahkan topping, dan simpan ke draft pesanan.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-100 space-y-4 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-mene-orange/10 text-mene-orange flex items-center justify-center mx-auto text-xl font-extrabold font-display">
+                3
+              </div>
+              <h3 className="text-base font-bold text-zinc-900">Tunjukkan ke Kasir</h3>
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Bawa smartphone Anda ke kasir untuk proses input POS dan pembayaran (QRIS, Tunai, Kartu). Makanan akan diantar ke meja Anda!
+              </p>
+            </div>
+          </div>
+
+          <div className="text-center mt-10">
+            <Link
+              href="/menu?table=05"
+              className="inline-flex items-center gap-2 bg-mene-dark hover:bg-black text-white px-7 py-3 rounded-full text-sm font-bold shadow transition-all"
+            >
+              <QrCode className="w-4 h-4 text-mene-orange" />
+              <span>Coba Demo Scan Meja 05</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* SEO ARTICLES & BLOG (INSPIRATION: FORE COFFEE) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+              Artikel & Cerita Kopi
+            </span>
+            <h2 className="text-3xl font-extrabold text-zinc-900 font-display mt-1">
+              Seputar Kopi, Kuliner & Gaya Hidup
+            </h2>
+            <p className="text-sm text-zinc-600 mt-1">
+              Panduan memilih kopi favorit, resep racikan, dan rekomendasi menu nongkrong asik.
+            </p>
+          </div>
+
+          <Link
+            href="/artikel"
+            className="text-sm font-bold text-mene-orange flex items-center gap-1 hover:underline"
+          >
+            <span>Lihat Semua Artikel</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {latestArticles.map((art) => (
+            <article
+              key={art.id}
+              className="bg-white rounded-3xl overflow-hidden border border-zinc-200/80 hover:shadow-lg transition-all flex flex-col justify-between group"
+            >
+              <div>
+                <div className="relative aspect-[16/9] w-full bg-zinc-100 overflow-hidden">
+                  <Image
+                    src={art.cover_image}
+                    alt={art.title}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-zinc-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    {art.category}
+                  </div>
+                </div>
+
+                <div className="p-6">
+                  <div className="flex items-center gap-2 text-xs text-zinc-500 mb-2">
+                    <span>{art.reading_time_minutes} menit baca</span>
+                    <span>•</span>
+                    <span>{art.author}</span>
+                  </div>
+                  <h3 className="font-bold text-lg text-zinc-900 group-hover:text-mene-orange transition-colors font-display line-clamp-2">
+                    {art.title}
+                  </h3>
+                  <p className="text-xs text-zinc-600 line-clamp-3 mt-2 leading-relaxed">
+                    {art.excerpt}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-6 pt-0">
+                <Link
+                  href={`/artikel/${art.slug}`}
+                  className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
+                >
+                  <span>Baca Selengkapnya</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* FACILITIES & AMBIANCE */}
+      <section className="bg-white border-y border-zinc-200/80 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
+            <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+              Fasilitas Lengkap
+            </span>
+            <h2 className="text-3xl font-extrabold text-zinc-900 font-display">
+              Tempat Nyaman untuk Segala Agenda
+            </h2>
+            <p className="text-sm text-zinc-600">
+              Mulai dari Work From Cafe (WFC), meeting santai, kencan, hingga kumpul keluarga besar.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="p-5 rounded-2xl bg-mene-cream/60 border border-mene-border text-center space-y-2">
+              <div className="w-12 h-12 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center mx-auto">
+                <Wifi className="w-6 h-6" />
+              </div>
+              <h3 className="text-sm font-bold text-zinc-900">High-Speed Wi-Fi</h3>
+              <p className="text-xs text-zinc-500">Koneksi stabil cocok untuk kerja & meeting virtual</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-mene-cream/60 border border-mene-border text-center space-y-2">
+              <div className="w-12 h-12 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center mx-auto">
+                <Zap className="w-6 h-6" />
+              </div>
+              <h3 className="text-sm font-bold text-zinc-900">Banyak Colokan Listrik</h3>
+              <p className="text-xs text-zinc-500">Stopkontak tersedia di hampir semua sudut meja</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-mene-cream/60 border border-mene-border text-center space-y-2">
+              <div className="w-12 h-12 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center mx-auto">
+                <Coffee className="w-6 h-6" />
+              </div>
+              <h3 className="text-sm font-bold text-zinc-900">Indoor AC & Outdoor</h3>
+              <p className="text-xs text-zinc-500">Ruangan dingin bebas asap & area merokok yang asri</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-mene-cream/60 border border-mene-border text-center space-y-2">
+              <div className="w-12 h-12 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <h3 className="text-sm font-bold text-zinc-900">Musholla & Parkir Luas</h3>
+              <p className="text-xs text-zinc-500">Ibadah tenang dan area parkir mobil/motor leluasa</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA BANNER */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative rounded-3xl bg-mene-dark text-white p-8 sm:p-14 overflow-hidden border border-zinc-800 shadow-2xl">
+          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-mene-orange/20 blur-3xl" />
+          <div className="relative z-10 max-w-2xl space-y-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+              Siap Menikmati Hari Ini?
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
+              Mampir ke Mene Ngopi Sekarang atau Jelajahi Menu Lengkapnya
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-300">
+              Temukan racikan kopi terbaik, aneka steak mengenyangkan, dan keramahan pelayanan kami.
+            </p>
+            <div className="pt-4 flex flex-wrap gap-4">
+              <Link
+                href="/menu"
+                className="bg-mene-orange hover:bg-mene-orange-dark text-white px-8 py-3.5 rounded-2xl font-bold text-sm shadow-md transition-all active:scale-95 flex items-center gap-2"
+              >
+                <QrCode className="w-4 h-4" />
+                <span>Buka Menu Digital</span>
+              </Link>
+              <Link
+                href="/lokasi"
+                className="bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3.5 rounded-2xl font-semibold text-sm transition-all"
+              >
+                Petunjuk Arah Google Maps
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+

@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://mene-ngopi.vercel.app"),
+  title: {
+    default: "mene. | Coffee, Steak & Noodle - Tempat Nongkrong & Kuliner Favorit",
+    template: "%s | mene. Coffee, Steak & Noodle",
+  },
+  description:
+    "Nikmati sajian kopi gula aren spesial, aneka steak ayam & sapi lezat, serta bakmie kenyal kaya rasa di Mene Ngopi. Tersedia menu digital QR scan meja, Wi-Fi kencang, dan suasana santai.",
+  keywords: [
+    "mene ngopi",
+    "coffee shop",
+    "kopi susu gula aren",
+    "steak ayam murah",
+    "beef steak",
+    "bakmie kuah kari",
+    "tempat nongkrong",
+    "cafe wifi colokan",
+    "digital menu barcode",
+    "kuliner steak noodle",
+  ],
+  authors: [{ name: "mene. Coffee / Steak / Noodle" }],
+  creator: "mene. Coffee",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "https://mene-ngopi.vercel.app",
+    title: "mene. | Coffee, Steak & Noodle",
+    description: "Hangout spot asik dengan kopi artisan, steak lezat, bakmie nikmat, dan menu digital scan meja.",
+    siteName: "mene. Coffee / Steak / Noodle",
+    images: [
+      {
+        url: "/images/logo.jpg",
+        width: 1200,
+        height: 630,
+        alt: "mene. Coffee Steak Noodle",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "mene. | Coffee, Steak & Noodle",
+    description: "Tempat nongkrong favorit dengan kopi artisan, steak, bakmie, dan barcode menu digital.",
+    images: ["/images/logo.jpg"],
+  },
+  icons: {
+    icon: "/images/logo-icon.png",
+    apple: "/images/logo-icon.png",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="id">
+      <body className="min-h-screen flex flex-col bg-mene-cream text-zinc-900 antialiased selection:bg-mene-orange selection:text-white">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}
+

@@ -1,0 +1,84 @@
+export type CategoryType = "beverage" | "food" | "dessert" | "additional";
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  type: CategoryType;
+  sort_order: number;
+  icon?: string;
+}
+
+export interface MenuItem {
+  id: string;
+  category_id: string;
+  category_name?: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  price_hot?: number;
+  price_ice?: number;
+  has_temperature_options?: boolean;
+  image_url: string;
+  is_bestseller: boolean;
+  is_available: boolean;
+  is_recommended?: boolean;
+  tags?: string[];
+  sort_order: number;
+}
+
+export interface OrderItem {
+  id: string;
+  menuItem: MenuItem;
+  quantity: number;
+  temperature?: "Hot" | "Ice";
+  notes?: string;
+  addons?: { name: string; price: number }[];
+  subtotal: number;
+}
+
+export interface Article {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  cover_image: string;
+  author: string;
+  category: string;
+  tags: string[];
+  status: "draft" | "published";
+  published_at: string;
+  reading_time_minutes: number;
+  meta_title?: string;
+  meta_description?: string;
+}
+
+export interface TableInfo {
+  id: string;
+  table_number: string;
+  location?: string;
+  qr_code_url?: string;
+}
+
+export interface CafeSettings {
+  name: string;
+  tagline: string;
+  description: string;
+  address: string;
+  city: string;
+  postal_code: string;
+  phone: string;
+  whatsapp: string;
+  instagram: string;
+  tiktok: string;
+  gmaps_embed_url: string;
+  gmaps_link: string;
+  opening_hours: {
+    weekdays: string;
+    weekends: string;
+  };
+  announcement?: string;
+}
+

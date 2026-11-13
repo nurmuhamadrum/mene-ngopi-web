@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
   Search,
@@ -11,39 +10,25 @@ import {
   Star,
   Coffee,
   UtensilsCrossed,
-  Filter,
-  SlidersHorizontal,
-  ChevronRight,
+  Utensils,
   Info,
+  Sparkles,
 } from "lucide-react";
 import MenuCard from "@/components/MenuCard";
 import MenuItemModal from "@/components/MenuItemModal";
-import CartDrawer from "@/components/CartDrawer";
-import { MenuItem, Category, OrderItem } from "@/lib/types";
+import { MenuItem, Category } from "@/lib/types";
 import { getCategories, getMenuItems } from "@/lib/data/store";
 
 function MenuContent() {
-  const searchParams = useSearchParams();
-  const tableParam = searchParams.get("table");
-
-  const [tableNumber, setTableNumber] = useState<string | null>(tableParam);
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<"all" | "beverage" | "food" | "bestseller">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState<MenuItem | null>(null);
-  const [cartItems, setCartItems] = useState<OrderItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Sync table from URL if changed
-  useEffect(() => {
-    if (tableParam) {
-      setTableNumber(tableParam);
-    }
-  }, [tableParam]);
-
-  // Load data
+  // Load menu & category data
   useEffect(() => {
     async function loadData() {
       setIsLoading(true);
@@ -92,110 +77,38 @@ function MenuContent() {
     });
   }, [menuItems, categories, searchQuery, selectedCategory, typeFilter]);
 
-  // Cart operations
-  const handleAddToCart = (orderItem: OrderItem) => {
-    setCartItems((prev) => {
-      // Check if identical item (same id, temp, addons, notes) exists
-      const existingIdx = prev.findIndex(
-        (i) =>
-          i.menuItem.id === orderItem.menuItem.id &&
-          i.temperature === orderItem.temperature &&
-          i.notes === orderItem.notes &&
-          JSON.stringify(i.addons) === JSON.stringify(orderItem.addons)
-      );
-
-      if (existingIdx > -1) {
-        const updated = [...prev];
-        const existing = updated[existingIdx];
-        const newQty = existing.quantity + orderItem.quantity;
-        const unitPrice = existing.subtotal / existing.quantity;
-        updated[existingIdx] = {
-          ...existing,
-          quantity: newQty,
-          subtotal: unitPrice * newQty,
-        };
-        return updated;
-      } else {
-        return [...prev, orderItem];
-      }
-    });
-  };
-
-  const handleUpdateQuantity = (id: string, qty: number) => {
-    if (qty <= 0) {
-      setCartItems((prev) => prev.filter((i) => i.id !== id));
-    } else {
-      setCartItems((prev) =>
-        prev.map((i) => {
-          if (i.id === id) {
-            const unitPrice = i.subtotal / i.quantity;
-            return {
-              ...i,
-              quantity: qty,
-              subtotal: unitPrice * qty,
-            };
-          }
-          return i;
-        })
-      );
-    }
-  };
-
-  const handleRemoveItem = (id: string) => {
-    setCartItems((prev) => prev.filter((i) => i.id !== id));
-  };
-
-  const handleClearCart = () => {
-    setCartItems([]);
-  };
-
   return (
-    <div className="min-h-screen pb-32">
-      {/* Top Banner with Table Identification */}
+    <div className="min-h-screen pb-24">
+      {/* Top Banner with Cashier Notice */}
       <div className="bg-mene-dark text-white pt-8 pb-10 border-b border-zinc-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs uppercase font-extrabold tracking-wider text-mene-orange bg-mene-orange/10 px-3 py-1 rounded-full border border-mene-orange/30">
-                  Digital Menu & Order Slip
-                </span>
-                {tableNumber && (
-                  <span className="text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full flex items-center gap-1">
-                    <QrCode className="w-3.5 h-3.5" />
-                    <span>Terhubung ke Meja #{tableNumber}</span>
-                  </span>
-                )}
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mene-orange/10 border border-mene-orange/30 text-mene-orange text-xs font-bold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Buku Menu Digital Meja</span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold font-display">
                 Katalog Menu Mene Ngopi
               </h1>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-xl">
-                Pilih menu favorit Anda, sesuaikan varian temperatur & topping, lalu tunjukkan draft pesanan ke kasir.
+              <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
+                Jelajahi racikan kopi spesial, aneka hidangan steak lezat, bakmie kenyal, dan cemilan asik langsung dari layar smartphone Anda.
               </p>
             </div>
 
-            {/* Table Number Pill Selector */}
-            <div className="bg-zinc-800/80 border border-zinc-700/80 rounded-2xl p-3 flex items-center gap-3">
-              <QrCode className="w-5 h-5 text-mene-orange shrink-0" />
-              <div>
-                <span className="block text-[10px] text-zinc-400 uppercase font-semibold">
-                  Nomor Meja Anda
-                </span>
-                <span className="text-sm font-bold text-white">
-                  {tableNumber ? `Meja ${tableNumber}` : "Dine-in / Belum diatur"}
-                </span>
+            {/* Cashier Notice Box */}
+            <div className="bg-zinc-800/90 border border-amber-500/30 rounded-2xl p-4 flex items-center gap-3.5 max-w-md shadow-lg">
+              <div className="p-2.5 rounded-xl bg-mene-orange/20 text-mene-orange shrink-0">
+                <Utensils className="w-5 h-5" />
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const num = prompt("Masukkan nomor meja Anda (contoh: 07):", tableNumber || "");
-                  if (num !== null) setTableNumber(num.trim() || null);
-                }}
-                className="text-xs bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-3 py-1.5 rounded-xl transition-colors"
-              >
-                {tableNumber ? "Ubah" : "Set Meja"}
-              </button>
+              <div>
+                <span className="text-xs font-bold text-amber-300 block uppercase tracking-wide">
+                  Pemesanan di Kasir
+                </span>
+                <p className="text-[11px] text-zinc-300 leading-relaxed mt-0.5">
+                  Silakan tentukan menu pilihan Anda di sini, lalu lakukan pemesanan dan pembayaran langsung ke kasir kami.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -212,7 +125,7 @@ function MenuContent() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari kopi, steak, bakmie, dimsum, dessert..."
+                placeholder="Cari menu kopi, steak, bakmie, dimsum, dessert..."
                 className="w-full pl-10 pr-4 py-2.5 rounded-full border border-zinc-300/80 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-mene-orange/40 focus:border-mene-orange shadow-sm"
               />
               {searchQuery && (
@@ -329,7 +242,7 @@ function MenuContent() {
           <span>Menampilkan {filteredItems.length} menu</span>
           <span className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Ketersediaan Menu Real-Time</span>
+            <span>Ketersediaan Stok Real-Time</span>
           </span>
         </div>
 
@@ -358,7 +271,7 @@ function MenuContent() {
             <Coffee className="w-12 h-12 text-zinc-300 mx-auto" />
             <h3 className="text-lg font-bold text-zinc-800">Menu tidak ditemukan</h3>
             <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-              Coba kata kunci lain atau pilih kategori &ldquo;Semua Kategori&rdquo; untuk melihat menu lengkap.
+              Coba kata kunci lain atau pilih &ldquo;Semua Kategori&rdquo; untuk melihat menu lengkap.
             </p>
             <button
               type="button"
@@ -375,21 +288,10 @@ function MenuContent() {
         )}
       </div>
 
-      {/* Item Customizer Modal */}
+      {/* Item Detail Modal */}
       <MenuItemModal
         item={activeItem}
         onClose={() => setActiveItem(null)}
-        onAddToCart={handleAddToCart}
-      />
-
-      {/* Floating Order Tray / Cart Slip */}
-      <CartDrawer
-        items={cartItems}
-        tableNumber={tableNumber}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={handleClearCart}
-        onChangeTable={(tbl) => setTableNumber(tbl)}
       />
     </div>
   );
@@ -411,4 +313,3 @@ export default function MenuPage() {
     </Suspense>
   );
 }
-

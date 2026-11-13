@@ -12,18 +12,7 @@ const STORAGE_KEYS = {
   MENU_ITEMS: "mene_menu_items_v1",
   ARTICLES: "mene_articles_v1",
   SETTINGS: "mene_settings_v1",
-  TABLES: "mene_tables_v1",
 };
-
-// Default tables list
-export const initialTables: TableInfo[] = Array.from({ length: 20 }, (_, i) => {
-  const num = String(i + 1).padStart(2, "0");
-  return {
-    id: `tbl-${num}`,
-    table_number: num,
-    location: i < 10 ? "Indoor Area (AC)" : "Outdoor Garden / Smoking",
-  };
-});
 
 // Helper for client-side local storage fallback
 function getLocal<T>(key: string, defaultValue: T): T {
@@ -52,26 +41,38 @@ function setLocal<T>(key: string, value: T): void {
 
 // ----------------- CATEGORIES -----------------
 export async function getCategories(): Promise<Category[]> {
-  const supabase = createClient();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("categories")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (!error && data && data.length > 0) return data;
+  if (typeof window !== "undefined") {
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("categories")
+          .select("*")
+          .order("sort_order", { ascending: true });
+        if (!error && data && data.length > 0) return data;
+      } catch (e) {
+        console.warn("Supabase categories query fallback", e);
+      }
+    }
   }
   return getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
 }
 
 // ----------------- MENU ITEMS -----------------
 export async function getMenuItems(): Promise<MenuItem[]> {
-  const supabase = createClient();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("menu_items")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (!error && data && data.length > 0) return data;
+  if (typeof window !== "undefined") {
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("menu_items")
+          .select("*")
+          .order("sort_order", { ascending: true });
+        if (!error && data && data.length > 0) return data;
+      } catch (e) {
+        console.warn("Supabase menu_items query fallback", e);
+      }
+    }
   }
   return getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, initialMenuItems);
 }
@@ -84,11 +85,14 @@ export async function getMenuItemBySlug(slug: string): Promise<MenuItem | undefi
 export async function toggleMenuItemAvailability(id: string, is_available: boolean): Promise<boolean> {
   const supabase = createClient();
   if (supabase) {
-    const { error } = await supabase
-      .from("menu_items")
-      .update({ is_available })
-      .eq("id", id);
-    if (!error) return true;
+    try {
+      await supabase
+        .from("menu_items")
+        .update({ is_available })
+        .eq("id", id);
+    } catch (e) {
+      console.warn("Supabase toggle availability error", e);
+    }
   }
 
   const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, initialMenuItems);
@@ -98,23 +102,28 @@ export async function toggleMenuItemAvailability(id: string, is_available: boole
 }
 
 export async function saveMenuItem(item: Partial<MenuItem> & { name: string; price: number }): Promise<MenuItem> {
+  let savedItem = item as MenuItem;
   const supabase = createClient();
   if (supabase) {
-    if (item.id) {
-      const { data, error } = await supabase
-        .from("menu_items")
-        .update(item)
-        .eq("id", item.id)
-        .select()
-        .single();
-      if (!error && data) return data;
-    } else {
-      const { data, error } = await supabase
-        .from("menu_items")
-        .insert([item])
-        .select()
-        .single();
-      if (!error && data) return data;
+    try {
+      if (item.id) {
+        const { data, error } = await supabase
+          .from("menu_items")
+          .update(item)
+          .eq("id", item.id)
+          .select()
+          .single();
+        if (!error && data) savedItem = data;
+      } else {
+        const { data, error } = await supabase
+          .from("menu_items")
+          .insert([item])
+          .select()
+          .single();
+        if (!error && data) savedItem = data;
+      }
+    } catch (e) {
+      console.warn("Supabase save item error", e);
     }
   }
 
@@ -122,10 +131,10 @@ export async function saveMenuItem(item: Partial<MenuItem> & { name: string; pri
   if (item.id) {
     const updated = items.map((i) => (i.id === item.id ? ({ ...i, ...item } as MenuItem) : i));
     setLocal(STORAGE_KEYS.MENU_ITEMS, updated);
-    return item as MenuItem;
+    return savedItem;
   } else {
     const newItem: MenuItem = {
-      id: `item-${Date.now()}`,
+      id: savedItem.id || `item-${Date.now()}`,
       category_id: item.category_id || "cat-sig",
       category_name: item.category_name || "Signature",
       name: item.name,
@@ -137,7 +146,7 @@ export async function saveMenuItem(item: Partial<MenuItem> & { name: string; pri
       is_available: item.is_available !== false,
       sort_order: items.length + 1,
     };
-    items.push(newItem);
+    items.unshift(newItem);
     setLocal(STORAGE_KEYS.MENU_ITEMS, items);
     return newItem;
   }
@@ -146,8 +155,11 @@ export async function saveMenuItem(item: Partial<MenuItem> & { name: string; pri
 export async function deleteMenuItem(id: string): Promise<boolean> {
   const supabase = createClient();
   if (supabase) {
-    const { error } = await supabase.from("menu_items").delete().eq("id", id);
-    if (!error) return true;
+    try {
+      await supabase.from("menu_items").delete().eq("id", id);
+    } catch (e) {
+      console.warn("Supabase delete error", e);
+    }
   }
 
   const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, initialMenuItems);
@@ -158,13 +170,19 @@ export async function deleteMenuItem(id: string): Promise<boolean> {
 
 // ----------------- ARTICLES -----------------
 export async function getArticles(): Promise<Article[]> {
-  const supabase = createClient();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("articles")
-      .select("*")
-      .order("published_at", { ascending: false });
-    if (!error && data && data.length > 0) return data;
+  if (typeof window !== "undefined") {
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("articles")
+          .select("*")
+          .order("published_at", { ascending: false });
+        if (!error && data && data.length > 0) return data;
+      } catch (e) {
+        console.warn("Supabase articles query error", e);
+      }
+    }
   }
   return getLocal<Article[]>(STORAGE_KEYS.ARTICLES, initialArticles);
 }
@@ -175,23 +193,28 @@ export async function getArticleBySlug(slug: string): Promise<Article | undefine
 }
 
 export async function saveArticle(article: Partial<Article> & { title: string; content: string }): Promise<Article> {
+  let saved = article as Article;
   const supabase = createClient();
   if (supabase) {
-    if (article.id) {
-      const { data, error } = await supabase
-        .from("articles")
-        .update(article)
-        .eq("id", article.id)
-        .select()
-        .single();
-      if (!error && data) return data;
-    } else {
-      const { data, error } = await supabase
-        .from("articles")
-        .insert([article])
-        .select()
-        .single();
-      if (!error && data) return data;
+    try {
+      if (article.id) {
+        const { data, error } = await supabase
+          .from("articles")
+          .update(article)
+          .eq("id", article.id)
+          .select()
+          .single();
+        if (!error && data) saved = data;
+      } else {
+        const { data, error } = await supabase
+          .from("articles")
+          .insert([article])
+          .select()
+          .single();
+        if (!error && data) saved = data;
+      }
+    } catch (e) {
+      console.warn("Supabase article save error", e);
     }
   }
 
@@ -199,10 +222,10 @@ export async function saveArticle(article: Partial<Article> & { title: string; c
   if (article.id) {
     const updated = articles.map((a) => (a.id === article.id ? ({ ...a, ...article } as Article) : a));
     setLocal(STORAGE_KEYS.ARTICLES, updated);
-    return article as Article;
+    return saved;
   } else {
     const newArt: Article = {
-      id: `art-${Date.now()}`,
+      id: saved.id || `art-${Date.now()}`,
       title: article.title,
       slug: article.slug || article.title.toLowerCase().replace(/\s+/g, "-"),
       excerpt: article.excerpt || article.content.slice(0, 150) + "...",
@@ -226,8 +249,11 @@ export async function saveArticle(article: Partial<Article> & { title: string; c
 export async function deleteArticle(id: string): Promise<boolean> {
   const supabase = createClient();
   if (supabase) {
-    const { error } = await supabase.from("articles").delete().eq("id", id);
-    if (!error) return true;
+    try {
+      await supabase.from("articles").delete().eq("id", id);
+    } catch (e) {
+      console.warn("Supabase delete article error", e);
+    }
   }
 
   const articles = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, initialArticles);
@@ -238,10 +264,16 @@ export async function deleteArticle(id: string): Promise<boolean> {
 
 // ----------------- CAFE SETTINGS -----------------
 export async function getCafeSettings(): Promise<CafeSettings> {
-  const supabase = createClient();
-  if (supabase) {
-    const { data, error } = await supabase.from("cafe_settings").select("*").single();
-    if (!error && data) return data;
+  if (typeof window !== "undefined") {
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("cafe_settings").select("*").single();
+        if (!error && data) return data;
+      } catch (e) {
+        console.warn("Supabase settings error", e);
+      }
+    }
   }
   return getLocal<CafeSettings>(STORAGE_KEYS.SETTINGS, initialCafeSettings);
 }
@@ -249,30 +281,13 @@ export async function getCafeSettings(): Promise<CafeSettings> {
 export async function saveCafeSettings(settings: CafeSettings): Promise<boolean> {
   const supabase = createClient();
   if (supabase) {
-    const { error } = await supabase.from("cafe_settings").upsert(settings);
-    if (!error) return true;
+    try {
+      await supabase.from("cafe_settings").upsert(settings);
+    } catch (e) {
+      console.warn("Supabase upsert settings error", e);
+    }
   }
 
   setLocal(STORAGE_KEYS.SETTINGS, settings);
   return true;
 }
-
-// ----------------- TABLES -----------------
-export async function getTables(): Promise<TableInfo[]> {
-  return getLocal<TableInfo[]>(STORAGE_KEYS.TABLES, initialTables);
-}
-
-export async function addTable(tableNumber: string, location?: string): Promise<TableInfo[]> {
-  const tables = getLocal<TableInfo[]>(STORAGE_KEYS.TABLES, initialTables);
-  const exists = tables.some((t) => t.table_number === tableNumber);
-  if (!exists) {
-    tables.push({
-      id: `tbl-${Date.now()}`,
-      table_number: tableNumber,
-      location: location || "Indoor Area",
-    });
-    setLocal(STORAGE_KEYS.TABLES, tables);
-  }
-  return tables;
-}
-

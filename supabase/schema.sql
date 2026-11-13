@@ -1,6 +1,6 @@
 -- ==============================================================
 -- DATABASE SCHEMA & SEED FOR MENE NGOPI (Coffee / Steak / Noodle)
--- Jalankan skrip ini di SQL Editor pada Dashboard Supabase Anda
+-- Jalankan seluruh skrip ini di menu SQL Editor pada Dashboard Supabase Anda
 -- ==============================================================
 
 -- 1. EXTENSIONS
@@ -77,32 +77,66 @@ CREATE TABLE IF NOT EXISTS cafe_settings (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 6. TABEL DAFTAR MEJA & QR
-CREATE TABLE IF NOT EXISTS tables (
-  id TEXT PRIMARY KEY,
-  table_number VARCHAR(20) UNIQUE NOT NULL,
-  location VARCHAR(100),
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- 7. ROW LEVEL SECURITY (RLS) POLICIES
+-- 6. ROW LEVEL SECURITY (RLS) POLICIES
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE menu_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cafe_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE tables ENABLE ROW LEVEL SECURITY;
 
--- Izinkan publik membaca semua menu & artikel
+-- Drop policy lama jika ada
+DROP POLICY IF EXISTS "Public read categories" ON categories;
+DROP POLICY IF EXISTS "Public read menu_items" ON menu_items;
+DROP POLICY IF EXISTS "Public read articles" ON articles;
+DROP POLICY IF EXISTS "Public read settings" ON cafe_settings;
+DROP POLICY IF EXISTS "Allow write categories" ON categories;
+DROP POLICY IF EXISTS "Allow write menu_items" ON menu_items;
+DROP POLICY IF EXISTS "Allow write articles" ON articles;
+DROP POLICY IF EXISTS "Allow write settings" ON cafe_settings;
+
+-- Izinkan publik membaca semua menu, artikel, dan pengaturan
 CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
 CREATE POLICY "Public read menu_items" ON menu_items FOR SELECT USING (true);
 CREATE POLICY "Public read articles" ON articles FOR SELECT USING (true);
 CREATE POLICY "Public read settings" ON cafe_settings FOR SELECT USING (true);
-CREATE POLICY "Public read tables" ON tables FOR SELECT USING (true);
 
--- Izinkan operasi tulis untuk admin atau anon (sesuaikan sesuai kebutuhan auth)
+-- Izinkan authenticated user (Admin login) atau write access untuk pengelolaan data
 CREATE POLICY "Allow write categories" ON categories FOR ALL USING (true);
 CREATE POLICY "Allow write menu_items" ON menu_items FOR ALL USING (true);
 CREATE POLICY "Allow write articles" ON articles FOR ALL USING (true);
 CREATE POLICY "Allow write settings" ON cafe_settings FOR ALL USING (true);
-CREATE POLICY "Allow write tables" ON tables FOR ALL USING (true);
 
+-- ==============================================================
+-- 7. SEED DATA AWAL (KATEGORI & 60+ MENU LENGKAP)
+-- ==============================================================
+
+INSERT INTO categories (id, name, slug, type, sort_order) VALUES
+('cat-sig', 'Signature', 'signature', 'beverage', 1),
+('cat-coffee', 'Coffee', 'coffee', 'beverage', 2),
+('cat-espresso', 'Espresso Base', 'espresso-base', 'beverage', 3),
+('cat-milk', 'Milk', 'milk', 'beverage', 4),
+('cat-noncoffee', 'Non Coffee', 'non-coffee', 'beverage', 5),
+('cat-botol', 'Botolan', 'botolan', 'beverage', 6),
+('cat-steak', 'Steak', 'steak', 'food', 7),
+('cat-bakmie', 'Bakmie', 'bakmie', 'food', 8),
+('cat-rice', 'Rice Bowl', 'rice', 'food', 9),
+('cat-dimsum', 'Dimsum', 'dimsum', 'food', 10),
+('cat-cemilan', 'Cemilan', 'cemilan', 'food', 11),
+('cat-dessert', 'Dessert', 'dessert', 'dessert', 12),
+('cat-additional', 'Additional', 'additional', 'additional', 13)
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, type = EXCLUDED.type, sort_order = EXCLUDED.sort_order;
+
+INSERT INTO cafe_settings (id, name, tagline, description, address, city, postal_code, phone, whatsapp, instagram, opening_hours, announcement)
+VALUES (
+  'default',
+  'mene.',
+  'Coffee / Steak / Noodle',
+  'Tempat nongkrong dan kuliner favorit menyajikan kopi artisan, aneka hidangan steak lezat, bakmie kenyal, dan cemilan asik.',
+  'Jl. Boulevard Utama No. 88, Kawasan Kuliner Santai',
+  'Jakarta / Tangerang',
+  '15144',
+  '+62 812-3456-7890',
+  '6281234567890',
+  'https://instagram.com/mene.coffee',
+  '{"weekdays": "10:00 - 23:00 WIB", "weekends": "09:00 - 24:00 WIB"}',
+  'Selamat datang di Mene Ngopi! Silakan pilih menu di sini lalu antri ke kasir untuk memesan.'
+) ON CONFLICT (id) DO NOTHING;

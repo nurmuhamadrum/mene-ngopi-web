@@ -1,46 +1,32 @@
 # ☕ mene. (Coffee / Steak / Noodle) - Web Platform & Admin CMS
 
-Website resmi dan platform menu digital berbasis scan barcode meja untuk **mene. (Coffee / Steak / Noodle)**, dibangun menggunakan **Next.js (React)**, **Tailwind CSS**, dan **Supabase**, siap di-deploy ke **Vercel**.
+Website resmi dan katalog menu digital berbasis barcode meja untuk **mene. (Coffee / Steak / Noodle)**, dibangun menggunakan **Next.js (React)**, **Tailwind CSS**, dan **Supabase**, siap di-deploy ke **Vercel**.
 
 ---
 
-## 🌟 Fitur Utama
+## 🌟 Fitur Utama & Penyesuaian
 
-### 1. 📱 Menu Digital & Barcode Scan Meja (`/menu?table=01`)
-- **Scan Barcode di Meja**: Pelanggan memindai QR code di meja mereka, langsung membuka menu dengan identifikasi meja otomatis.
-- **Katalog Lengkap (60+ Menu)**: Minuman Signature (*Kopi Mene, Mene Up Level, Manggo Berry*), Milk Base, Non-Coffee, Espresso Base, Aneka Steak, Bakmie Kering & Kuah Kari, Rice Bowl, Dimsum, Cemilan, dan Dessert.
-- **Kustomisasi Pesanan**: Pilih temperatur (Hot/Ice), topping ekstra (Ice Cream, Nasi Putih), dan catatan khusus untuk dapur/barista.
-- **Draft Pesanan (Order Slip)**: Pelanggan menyusun pesanan di HP dan menunjukkan layar order slip ke kasir untuk proses pembayaran.
-- **Integrasi WhatsApp**: Opsional kirim draft pesanan langsung ke nomor WhatsApp kasir.
+### 1. 📱 Buku Menu Digital Meja (`/menu`)
+- **Display Menu Murni**: Pelanggan memindai QR code di meja untuk membuka katalog menu digital. Tidak ada pemesanan via web; pelanggan memilih menu lalu langsung antri ke kasir.
+- **Katalog Lengkap (60+ Menu)**: Minuman Signature (*Kopi Mene, Mene Up Level, Manggo Berry*), Milk Base, Non-Coffee, Espresso Base, Aneka Steak (*Crispy, Chicken & Beef*), Bakmie Kering & Kuah Kari, Rice Bowl, Dimsum, Cemilan, dan Dessert.
+- **Informasi Varian & Suhu**: Pelanggan dapat melihat rincian rasa dan perbedaan harga Hot / Ice.
+- **Pemberitahuan Kasir Jelas**: Terdapat banner informatif ramah pelanggan: *"Silakan pilih menu Anda, lalu pesan & bayar langsung di kasir"*.
 
-### 2. 🚀 Landing Page Interaktif (`/`)
-- Hero banner dinamis dengan identitas visual brand *mene.*
-- Penjelasan konsep *Trinity of Mene* (Coffee, Steak & Noodle).
-- Showcase menu Best Seller terpopuler.
-- Panduan cara pesan mudah 3 langkah dengan scan barcode meja.
-- Informasi fasilitas: Wi-Fi kencang, banyak colokan (cocok WFC), AC indoor, dan outdoor smoking area.
+### 2. 🔲 1 QR Barcode Universal untuk Semua Meja (`/admin/qr-meja`)
+- **Satu Barcode Standar**: Cukup satu desain QR code universal yang mengarah ke `/menu`.
+- **Siap Cetak / Print PDF**: Dilengkapi template kartu akrilik meja elegan dengan logo *mene.*, instruksi scan, dan panduan kasir. Cukup klik tombol **"Cetak Kartu Akrilik Meja"** atau simpan sebagai PDF.
 
-### 3. ✍️ Blog & Kanal Artikel SEO (`/artikel` & `/artikel/[slug]`)
-- Didesain terinspirasi dari strategi SEO *Fore Coffee* untuk menangkap pencarian Google organik seputar kopi, tempat nongkrong, dan rekomendasi makanan.
-- Dilengkapi **JSON-LD Schema Markup** (`Article` & `BreadcrumbList`), OpenGraph metadata, dan social sharing button.
-- **Cross-sell Widget**: Artikel otomatis menyematkan kartu menu terkait yang bisa langsung diklik menuju pemesanan.
+### 3. ☀️ Admin Panel CMS Tema Terang (`/admin`)
+- **Desain Bersih & Elegan**: Menggunakan tema terang (*Light Theme*) dengan latar putih, aksen oranye khas Mene, dan tipografi modern yang nyaman digunakan di kasir/kantor.
+- **Kontrol Ketersediaan 1-Klik**: Tombol instan untuk mengubah menu menjadi *Tersedia* atau *Habis (Sold Out)* secara real-time.
+- **Manajemen Menu**: Tambah, edit harga Hot/Ice, foto, dan deskripsi menu.
+- **CMS Artikel SEO**: Editor artikel dengan optimasi Google Meta Title & Meta Description (terinspirasi Fore Coffee).
+- **Pengaturan Profil**: Edit jam buka, tautan Google Maps, dan nomor WhatsApp.
 
-### 4. 🛡️ Admin Panel CMS (`/admin`)
-- **Dashboard Overview**: Pantau total menu, status ketersediaan, artikel SEO, dan jumlah meja terdaftar.
-- **Kontrol Stok 1-Klik**: Tombol instan untuk mengubah status menu menjadi *Habis (Sold Out)* atau *Tersedia* secara real-time.
-- **Manajemen Menu**: Tambah menu baru, edit harga Hot/Ice terpisah, deskripsi, dan upload gambar.
-- **CMS Artikel SEO**: Editor teks artikel lengkap dengan konfigurasi Meta Title dan Meta Description khusus Google.
-- **Generator QR Code Meja (`/admin/qr-meja`)**: Otomatis menghasilkan barcode QR resolusi tinggi untuk Meja 01 s/d Meja 20+ lengkap dengan tombol **Print / Simpan PDF** format kartu akrilik meja.
-- **Pengaturan Cafe**: Kelola jam buka, alamat Google Maps, nomor WhatsApp kasir, dan pengumuman promo.
-
----
-
-## 🛠️ Tech Stack
-- **Framework**: Next.js 14+ (App Router, React 18, TypeScript)
-- **Styling**: Tailwind CSS & Lucide React
-- **Database & Backend**: Supabase (PostgreSQL, Supabase Storage, Auth) + LocalStorage Data Sync Fallback
-- **QR Code Engine**: `qrcode`
-- **Hosting Target**: Vercel
+### 4. 🔐 Autentikasi Admin Supabase (`/admin/login`)
+- Terhubung langsung dengan **Supabase Auth** (`supabase.auth.signInWithPassword`).
+- Halaman admin diproteksi secara otomatis; pengguna yang belum login akan dialihkan ke `/admin/login`.
+- Sidebar admin menampilkan email yang sedang login serta tombol **Logout**.
 
 ---
 
@@ -48,35 +34,32 @@ Website resmi dan platform menu digital berbasis scan barcode meja untuk **mene.
 
 ### 1. Jalankan di Lingkungan Lokal
 ```bash
-# Jalankan development server
 npm run dev
 ```
 Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
 
-### 2. Menghubungkan ke Supabase (Opsional tapi Direkomendasikan)
-1. Buat project gratis di [supabase.com](https://supabase.com).
-2. Buka menu **SQL Editor** di Supabase, lalu jalankan seluruh skrip SQL dari file `supabase/schema.sql`.
-3. Buat file `.env.local` di folder root project:
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJh......
-```
-4. Selesai! Web akan otomatis beralih dari penyimpanan lokal ke PostgreSQL Supabase.
+### 2. Setup Supabase
+1. File `.env` sudah terhubung dengan Supabase project Anda:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://wriafzlpzlrlisbxdcux.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+   ```
+2. Salin isi file `supabase/schema.sql` dan jalankan di menu **SQL Editor** pada Dashboard Supabase Anda untuk membuat tabel dan data awal.
+3. Buat akun admin di **Supabase Dashboard > Authentication > Users > Add user** (masukkan email dan password pilihan Anda).
+4. Login ke Admin Panel melalui [http://localhost:3000/admin/login](http://localhost:3000/admin/login).
 
 ---
 
 ## 🚢 Panduan Deploy ke Vercel
 
-1. Push repository ini ke akun **GitHub / GitLab** Anda:
+1. Commit dan push project ke repository Git Anda:
    ```bash
    git add .
-   git commit -m "feat: complete mene ngopi website with digital menu and admin panel"
-   git push origin main
+   git commit -m "feat: digital menu catalog display, 1 universal qr, light admin panel, supabase auth"
+   git push origin master
    ```
-2. Buka [vercel.com](https://vercel.com) dan klik **"Add New Project"**.
-3. Import repository `mene-ngopi-web`.
-4. Pada bagian **Environment Variables**, tambahkan:
-   - `NEXT_PUBLIC_SUPABASE_URL` (jika menggunakan Supabase)
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (jika menggunakan Supabase)
-5. Klik **"Deploy"**. Website akan aktif dalam waktu kurang dari 2 menit!
-
+2. Buka [vercel.com](https://vercel.com) dan import project `mene-ngopi-web`.
+3. Tambahkan Environment Variables:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. Klik **Deploy**!

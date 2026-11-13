@@ -79,11 +79,11 @@ export default function AdminArticlesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-white">
+          <h1 className="text-2xl font-bold font-display text-zinc-900">
             Kelola Artikel & SEO Blog
           </h1>
-          <p className="text-xs text-zinc-400">
-            Tulis dan publikasikan artikel edukasi kopi, rekomendasi makanan, dan kata kunci SEO.
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Tulis dan publikasikan artikel edukasi kopi, rekomendasi makanan, dan target kata kunci Google.
           </p>
         </div>
 
@@ -98,10 +98,10 @@ export default function AdminArticlesPage() {
       </div>
 
       {/* Articles List Table */}
-      <div className="bg-zinc-950 rounded-3xl border border-zinc-800 overflow-hidden shadow-xl">
+      <div className="bg-white rounded-3xl border border-zinc-200/80 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-900 text-zinc-400 uppercase font-semibold">
+            <thead className="bg-zinc-50 text-zinc-600 uppercase font-bold border-b border-zinc-200">
               <tr>
                 <th className="py-3.5 px-4">Cover</th>
                 <th className="py-3.5 px-4">Judul Artikel</th>
@@ -112,11 +112,11 @@ export default function AdminArticlesPage() {
                 <th className="py-3.5 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60">
+            <tbody className="divide-y divide-zinc-100">
               {articles.map((art) => (
-                <tr key={art.id} className="hover:bg-zinc-900/50 transition-colors">
+                <tr key={art.id} className="hover:bg-zinc-50/80 transition-colors">
                   <td className="py-3 px-4">
-                    <div className="relative w-16 h-10 rounded-lg overflow-hidden bg-zinc-800 border border-zinc-700 shrink-0">
+                    <div className="relative w-16 h-10 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
                       <Image
                         src={art.cover_image}
                         alt={art.title}
@@ -125,28 +125,28 @@ export default function AdminArticlesPage() {
                       />
                     </div>
                   </td>
-                  <td className="py-3 px-4 font-bold text-white max-w-sm">
+                  <td className="py-3 px-4 font-bold text-zinc-900 max-w-sm">
                     <div className="line-clamp-1">{art.title}</div>
                     <p className="text-[11px] text-zinc-500 font-normal line-clamp-1 mt-0.5">
                       {art.excerpt}
                     </p>
                   </td>
-                  <td className="py-3 px-4 text-zinc-400">{art.category}</td>
-                  <td className="py-3 px-4 text-zinc-400">
+                  <td className="py-3 px-4 text-zinc-600 font-medium">{art.category}</td>
+                  <td className="py-3 px-4 text-zinc-500">
                     {art.reading_time_minutes} mnt
                   </td>
                   <td className="py-3 px-4">
                     <span
                       className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase ${
                         art.status === "published"
-                          ? "bg-emerald-500/10 text-emerald-400"
-                          : "bg-amber-500/10 text-amber-300"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border border-amber-200"
                       }`}
                     >
                       {art.status}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-zinc-400">
+                  <td className="py-3 px-4 text-zinc-500">
                     {formatDate(art.published_at)}
                   </td>
                   <td className="py-3 px-4 text-right">
@@ -154,7 +154,7 @@ export default function AdminArticlesPage() {
                       <Link
                         href={`/artikel/${art.slug}`}
                         target="_blank"
-                        className="p-2 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
+                        className="p-2 rounded-lg bg-zinc-100 text-zinc-600 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
                         title="Lihat Halaman Artikel"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -162,7 +162,7 @@ export default function AdminArticlesPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(art)}
-                        className="p-2 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white transition-colors"
+                        className="p-2 rounded-lg bg-zinc-100 text-zinc-700 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
                         title="Edit Artikel"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export default function AdminArticlesPage() {
                       <button
                         type="button"
                         onClick={() => handleDelete(art.id, art.title)}
-                        className="p-2 rounded-lg bg-zinc-800 text-zinc-400 hover:text-red-400 transition-colors"
+                        className="p-2 rounded-lg bg-zinc-100 text-zinc-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-zinc-200"
                         title="Hapus"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -186,16 +186,16 @@ export default function AdminArticlesPage() {
 
       {/* Editor Modal */}
       {isModalOpen && editingArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-zinc-950 border border-zinc-800 w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="p-5 border-b border-zinc-800 flex items-center justify-between">
-              <h3 className="font-bold text-white text-base font-display">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white border border-zinc-200 w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+              <h3 className="font-bold text-zinc-900 text-base font-display">
                 {editingArticle.id ? "Edit Artikel" : "Tulis Artikel Baru"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-zinc-400 hover:text-white p-1"
+                className="text-zinc-400 hover:text-zinc-700 p-1 rounded-full hover:bg-zinc-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -203,7 +203,7 @@ export default function AdminArticlesPage() {
 
             <form onSubmit={handleSave} className="p-6 space-y-4 overflow-y-auto text-xs flex-1">
               <div>
-                <label className="block text-zinc-400 font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   Judul Artikel *
                 </label>
                 <input
@@ -214,13 +214,13 @@ export default function AdminArticlesPage() {
                     setEditingArticle({ ...editingArticle, title: e.target.value })
                   }
                   placeholder="Contoh: Mengenal Karakter Rasa Kopi Gula Aren Mene"
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-zinc-400 font-semibold mb-1">
+                  <label className="block text-zinc-700 font-semibold mb-1">
                     Kategori Artikel
                   </label>
                   <input
@@ -233,12 +233,12 @@ export default function AdminArticlesPage() {
                       })
                     }
                     placeholder="Contoh: Coffee Guide / Kuliner"
-                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                    className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-zinc-400 font-semibold mb-1">
+                  <label className="block text-zinc-700 font-semibold mb-1">
                     Penulis
                   </label>
                   <input
@@ -251,13 +251,13 @@ export default function AdminArticlesPage() {
                       })
                     }
                     placeholder="Barista Mene"
-                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                    className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-zinc-400 font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   URL Cover Gambar
                 </label>
                 <input
@@ -270,12 +270,12 @@ export default function AdminArticlesPage() {
                     })
                   }
                   placeholder="https://..."
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   Ringkasan / Excerpt (Muncul di Google & Kartu Artikel)
                 </label>
                 <textarea
@@ -288,12 +288,12 @@ export default function AdminArticlesPage() {
                     })
                   }
                   placeholder="Ringkasan 1-2 kalimat pengantar artikel..."
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   Isi Konten Artikel (Markdown Format) *
                 </label>
                 <textarea
@@ -307,16 +307,16 @@ export default function AdminArticlesPage() {
                     })
                   }
                   placeholder="Tulis artikel di sini. Gunakan ### untuk Sub-heading, 1. untuk daftar list..."
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange font-mono text-[11px]"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-mono text-[11px]"
                 />
               </div>
 
-              <div className="p-4 bg-zinc-900 rounded-2xl border border-zinc-800 space-y-3">
+              <div className="p-4 bg-orange-50/60 rounded-2xl border border-orange-200/80 space-y-3">
                 <span className="text-[11px] font-bold uppercase text-mene-orange block">
-                  Optimasi SEO Google
+                  Optimasi Google SEO
                 </span>
                 <div>
-                  <label className="block text-zinc-400 font-medium mb-1">
+                  <label className="block text-zinc-700 font-medium mb-1">
                     Meta Title
                   </label>
                   <input
@@ -329,11 +329,11 @@ export default function AdminArticlesPage() {
                       })
                     }
                     placeholder="Judul yang tampil di halaman hasil pencarian Google"
-                    className="w-full px-3 py-1.5 bg-zinc-950 border border-zinc-800 rounded-lg text-white"
+                    className="w-full px-3 py-1.5 bg-white border border-zinc-300 rounded-lg text-zinc-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-400 font-medium mb-1">
+                  <label className="block text-zinc-700 font-medium mb-1">
                     Meta Description
                   </label>
                   <input
@@ -346,7 +346,7 @@ export default function AdminArticlesPage() {
                       })
                     }
                     placeholder="Deskripsi singkat yang tampil di Google (maks 160 karakter)"
-                    className="w-full px-3 py-1.5 bg-zinc-950 border border-zinc-800 rounded-lg text-white"
+                    className="w-full px-3 py-1.5 bg-white border border-zinc-300 rounded-lg text-zinc-900"
                   />
                 </div>
               </div>
@@ -355,13 +355,13 @@ export default function AdminArticlesPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-zinc-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-zinc-600 hover:bg-zinc-100 font-medium"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-5 py-2.5 rounded-xl shadow"
+                  className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-5 py-2.5 rounded-xl shadow active:scale-95 transition-all"
                 >
                   <Save className="w-4 h-4" />
                   <span>Publikasikan Artikel</span>
@@ -374,4 +374,3 @@ export default function AdminArticlesPage() {
     </div>
   );
 }
-

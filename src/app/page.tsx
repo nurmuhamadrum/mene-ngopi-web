@@ -14,7 +14,7 @@ import {
   ChevronRight,
   Star,
   CheckCircle2,
-  BookOpen,
+  Utensils,
 } from "lucide-react";
 import { getMenuItems, getArticles } from "@/lib/data/store";
 import { formatRupiah } from "@/lib/utils";
@@ -65,7 +65,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                Perpaduan sempurna antara aroma kopi artisan, renyahnya steak ayam & sapi dengan saus spesial, serta semangkuk bakmie kuah kari hangat. Duduk di meja, scan barcode, dan pilih menu favoritmu sekarang.
+                Perpaduan sempurna antara aroma kopi artisan, renyahnya steak ayam & sapi dengan saus spesial, serta semangkuk bakmie kuah kari hangat. Cukup scan barcode di meja Anda untuk melihat menu lengkap dan pesan langsung ke kasir.
               </p>
 
               {/* Action Buttons */}
@@ -125,7 +125,7 @@ export default async function HomePage() {
                   </div>
                   <div>
                     <span className="block text-xs font-bold text-zinc-900">Scan QR Meja</span>
-                    <span className="text-[11px] text-zinc-500">Tanpa Antre Lama</span>
+                    <span className="text-[11px] text-zinc-500">Menu Digital Praktis</span>
                   </div>
                 </div>
               </div>
@@ -191,16 +191,16 @@ export default async function HomePage() {
                           Scan Barcode di Meja Anda
                         </h4>
                         <p className="text-[11px] text-zinc-500">
-                          Lihat foto menu & rincian harga instan
+                          Lihat foto menu & rincian harga lengkap
                         </p>
                       </div>
                     </div>
 
                     <Link
-                      href="/menu?table=01"
+                      href="/menu"
                       className="bg-zinc-900 hover:bg-mene-orange text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors shrink-0 flex items-center gap-1"
                     >
-                      <span>Simulasi</span>
+                      <span>Buka Menu</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -250,7 +250,7 @@ export default async function HomePage() {
             </div>
             <div className="pt-6 border-t border-zinc-100 mt-6">
               <Link
-                href="/menu?kategori=signature"
+                href="/menu"
                 className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
               >
                 <span>Lihat Pilihan Minuman</span>
@@ -283,7 +283,7 @@ export default async function HomePage() {
             </div>
             <div className="pt-6 border-t border-zinc-100 mt-6">
               <Link
-                href="/menu?kategori=steak"
+                href="/menu"
                 className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
               >
                 <span>Lihat Varian Steak</span>
@@ -316,7 +316,7 @@ export default async function HomePage() {
             </div>
             <div className="pt-6 border-t border-zinc-100 mt-6">
               <Link
-                href="/menu?kategori=bakmie"
+                href="/menu"
                 className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
               >
                 <span>Lihat Varian Bakmie & Dimsum</span>
@@ -386,10 +386,10 @@ export default async function HomePage() {
                       {formatRupiah(item.price)}
                     </span>
                     <Link
-                      href={`/menu`}
+                      href="/menu"
                       className="text-xs font-semibold text-mene-orange hover:text-white transition-colors"
                     >
-                      Pesan di Meja &rarr;
+                      Lihat di Menu &rarr;
                     </Link>
                   </div>
                 </div>
@@ -399,15 +399,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* HOW TO ORDER VIA QR CODE (DINE-IN GUIDE) */}
+      {/* HOW TO ORDER VIA BARCODE (DINE-IN GUIDE) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-gradient-to-br from-mene-orange/10 via-amber-50 to-white rounded-3xl p-8 sm:p-12 border border-mene-orange/20">
           <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
-              Cara Praktis Memesan
+              Cara Praktis Melihat Menu
             </span>
             <h2 className="text-3xl font-extrabold text-zinc-900 font-display">
-              Scan Barcode di Meja, Tanpa Antre
+              Scan Barcode di Meja, Pesan di Kasir
             </h2>
             <p className="text-sm text-zinc-600">
               Pengalaman bersantap yang lebih cepat dan nyaman dalam 3 langkah mudah.
@@ -421,7 +421,7 @@ export default async function HomePage() {
               </div>
               <h3 className="text-base font-bold text-zinc-900">Scan Barcode Meja</h3>
               <p className="text-xs text-zinc-600 leading-relaxed">
-                Arahkan kamera smartphone Anda ke QR code yang tertera di sudut meja. Tidak perlu unduh aplikasi.
+                Arahkan kamera smartphone Anda ke QR code yang terpasang di atas meja. Tidak perlu instalasi aplikasi apapun.
               </p>
             </div>
 
@@ -429,9 +429,9 @@ export default async function HomePage() {
               <div className="w-14 h-14 rounded-2xl bg-mene-orange/10 text-mene-orange flex items-center justify-center mx-auto text-xl font-extrabold font-display">
                 2
               </div>
-              <h3 className="text-base font-bold text-zinc-900">Pilih Menu & Catatan</h3>
+              <h3 className="text-base font-bold text-zinc-900">Pilih Menu Favorit</h3>
               <p className="text-xs text-zinc-600 leading-relaxed">
-                Jelajahi foto menu lengkap, sesuaikan temperatur (Hot/Ice), tambahkan topping, dan simpan ke draft pesanan.
+                Jelajahi foto, deskripsi, harga, dan ketersediaan menu secara lengkap langsung dari layar smartphone Anda.
               </p>
             </div>
 
@@ -439,20 +439,20 @@ export default async function HomePage() {
               <div className="w-14 h-14 rounded-2xl bg-mene-orange/10 text-mene-orange flex items-center justify-center mx-auto text-xl font-extrabold font-display">
                 3
               </div>
-              <h3 className="text-base font-bold text-zinc-900">Tunjukkan ke Kasir</h3>
+              <h3 className="text-base font-bold text-zinc-900">Antri & Pesan ke Kasir</h3>
               <p className="text-xs text-zinc-600 leading-relaxed">
-                Bawa smartphone Anda ke kasir untuk proses input POS dan pembayaran (QRIS, Tunai, Kartu). Makanan akan diantar ke meja Anda!
+                Menuju ke kasir untuk menyebutkan menu pilihan Anda dan menyelesaikan pembayaran (QRIS, Tunai, atau Kartu).
               </p>
             </div>
           </div>
 
           <div className="text-center mt-10">
             <Link
-              href="/menu?table=05"
+              href="/menu"
               className="inline-flex items-center gap-2 bg-mene-dark hover:bg-black text-white px-7 py-3 rounded-full text-sm font-bold shadow transition-all"
             >
               <QrCode className="w-4 h-4 text-mene-orange" />
-              <span>Coba Demo Scan Meja 05</span>
+              <span>Buka Menu Digital Sekarang</span>
             </Link>
           </div>
         </div>
@@ -617,4 +617,3 @@ export default async function HomePage() {
     </div>
   );
 }
-

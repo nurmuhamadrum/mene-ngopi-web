@@ -13,6 +13,8 @@ import {
   Coffee,
   X,
   Save,
+  Flame,
+  Snowflake,
 } from "lucide-react";
 import {
   getMenuItems,
@@ -117,10 +119,10 @@ export default function AdminMenuPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-white">
+          <h1 className="text-2xl font-bold font-display text-zinc-900">
             Kelola Menu & Ketersediaan Stok
           </h1>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-zinc-500 mt-0.5">
             Total {items.length} menu makanan, minuman, dan cemilan terdaftar.
           </p>
         </div>
@@ -136,16 +138,16 @@ export default function AdminMenuPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-zinc-950 p-4 rounded-2xl border border-zinc-800 space-y-3">
+      <div className="bg-white p-4 rounded-2xl border border-zinc-200/80 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="relative w-full md:flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari menu berdasarkan nama..."
-              className="w-full pl-10 pr-4 py-2 bg-zinc-900 border border-zinc-700/80 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-mene-orange"
+              className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-mene-orange"
             />
           </div>
 
@@ -154,7 +156,7 @@ export default function AdminMenuPage() {
             <select
               value={selectedCat}
               onChange={(e) => setSelectedCat(e.target.value)}
-              className="bg-zinc-900 border border-zinc-700/80 text-xs text-zinc-300 py-2 px-3 rounded-xl focus:outline-none focus:border-mene-orange"
+              className="bg-zinc-50 border border-zinc-300 text-xs text-zinc-800 py-2 px-3 rounded-xl focus:outline-none focus:border-mene-orange font-medium"
             >
               <option value="all">Semua Kategori ({items.length})</option>
               {categories.map((c) => (
@@ -168,7 +170,7 @@ export default function AdminMenuPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="bg-zinc-900 border border-zinc-700/80 text-xs text-zinc-300 py-2 px-3 rounded-xl focus:outline-none focus:border-mene-orange"
+              className="bg-zinc-50 border border-zinc-300 text-xs text-zinc-800 py-2 px-3 rounded-xl focus:outline-none focus:border-mene-orange font-medium"
             >
               <option value="all">Semua Status</option>
               <option value="available">Tersedia Saja</option>
@@ -179,10 +181,10 @@ export default function AdminMenuPage() {
       </div>
 
       {/* Menu Table */}
-      <div className="bg-zinc-950 rounded-3xl border border-zinc-800 overflow-hidden shadow-xl">
+      <div className="bg-white rounded-3xl border border-zinc-200/80 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-900 text-zinc-400 uppercase font-semibold">
+            <thead className="bg-zinc-50 text-zinc-600 uppercase font-bold border-b border-zinc-200">
               <tr>
                 <th className="py-3.5 px-4">Foto</th>
                 <th className="py-3.5 px-4">Nama Menu</th>
@@ -193,11 +195,11 @@ export default function AdminMenuPage() {
                 <th className="py-3.5 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60">
+            <tbody className="divide-y divide-zinc-100">
               {filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-zinc-900/50 transition-colors">
+                <tr key={item.id} className="hover:bg-zinc-50/80 transition-colors">
                   <td className="py-3 px-4">
-                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-800 border border-zinc-700 shrink-0">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
                       <Image
                         src={item.image_url}
                         alt={item.name}
@@ -206,17 +208,17 @@ export default function AdminMenuPage() {
                       />
                     </div>
                   </td>
-                  <td className="py-3 px-4 font-bold text-white max-w-xs">
+                  <td className="py-3 px-4 font-bold text-zinc-900 max-w-xs">
                     <div>{item.name}</div>
                     <p className="text-[11px] text-zinc-500 font-normal line-clamp-1 mt-0.5">
                       {item.description}
                     </p>
                   </td>
-                  <td className="py-3 px-4 text-zinc-400">{item.category_name}</td>
-                  <td className="py-3 px-4 font-bold text-zinc-200 font-display">
+                  <td className="py-3 px-4 text-zinc-600 font-medium">{item.category_name}</td>
+                  <td className="py-3 px-4 font-bold text-zinc-800 font-display">
                     {formatRupiah(item.price)}
                     {item.has_temperature_options && (
-                      <span className="block text-[10px] text-zinc-500 font-normal">
+                      <span className="block text-[10px] text-zinc-400 font-normal">
                         Hot: {formatRupiah(item.price_hot || item.price)} / Ice:{" "}
                         {formatRupiah(item.price_ice || item.price)}
                       </span>
@@ -226,20 +228,20 @@ export default function AdminMenuPage() {
                     <button
                       type="button"
                       onClick={() => handleToggle(item.id, item.is_available)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold transition-all border ${
                         item.is_available
-                          ? "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white"
-                          : "bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                          : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
                       }`}
                     >
                       {item.is_available ? (
                         <>
-                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                           <span>Tersedia</span>
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="w-3.5 h-3.5" />
+                          <AlertCircle className="w-3.5 h-3.5 text-red-600" />
                           <span>Habis</span>
                         </>
                       )}
@@ -247,12 +249,12 @@ export default function AdminMenuPage() {
                   </td>
                   <td className="py-3 px-4 text-center">
                     {item.is_bestseller ? (
-                      <span className="inline-flex items-center gap-1 bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold text-[10px]">
-                        <Star className="w-3 h-3 fill-current" />
+                      <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold text-[10px]">
+                        <Star className="w-3 h-3 fill-current text-amber-600" />
                         <span>Ya</span>
                       </span>
                     ) : (
-                      <span className="text-zinc-600">-</span>
+                      <span className="text-zinc-400">-</span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-right">
@@ -260,7 +262,7 @@ export default function AdminMenuPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(item)}
-                        className="p-2 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700 transition-colors"
+                        className="p-2 rounded-lg bg-zinc-100 text-zinc-700 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
                         title="Edit Menu"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -268,7 +270,7 @@ export default function AdminMenuPage() {
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id, item.name)}
-                        className="p-2 rounded-lg bg-zinc-800 text-zinc-400 hover:text-red-400 hover:bg-zinc-700 transition-colors"
+                        className="p-2 rounded-lg bg-zinc-100 text-zinc-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-zinc-200"
                         title="Hapus Menu"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -284,24 +286,24 @@ export default function AdminMenuPage() {
 
       {/* Modal Add / Edit Menu */}
       {isModalOpen && editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-zinc-950 border border-zinc-800 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl">
-            <div className="p-5 border-b border-zinc-800 flex items-center justify-between">
-              <h3 className="font-bold text-white text-base font-display">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white border border-zinc-200 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl">
+            <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+              <h3 className="font-bold text-zinc-900 text-base font-display">
                 {editingItem.id ? "Edit Menu" : "Tambah Menu Baru"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-zinc-400 hover:text-white p-1"
+                className="text-zinc-400 hover:text-zinc-700 p-1 rounded-full hover:bg-zinc-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+            <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
               <div>
-                <label className="block text-zinc-400 font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   Nama Menu *
                 </label>
                 <input
@@ -312,13 +314,13 @@ export default function AdminMenuPage() {
                     setEditingItem({ ...editingItem, name: e.target.value })
                   }
                   placeholder="Contoh: MENE UP LEVEL"
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-zinc-400 font-semibold mb-1">
+                  <label className="block text-zinc-700 font-semibold mb-1">
                     Kategori *
                   </label>
                   <select
@@ -326,7 +328,7 @@ export default function AdminMenuPage() {
                     onChange={(e) =>
                       setEditingItem({ ...editingItem, category_id: e.target.value })
                     }
-                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                    className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-medium"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -337,7 +339,7 @@ export default function AdminMenuPage() {
                 </div>
 
                 <div>
-                  <label className="block text-zinc-400 font-semibold mb-1">
+                  <label className="block text-zinc-700 font-semibold mb-1">
                     Harga Utama (Rp) *
                   </label>
                   <input
@@ -350,13 +352,13 @@ export default function AdminMenuPage() {
                         price: Number(e.target.value),
                       })
                     }
-                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                    className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-zinc-400 font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   Deskripsi Menu
                 </label>
                 <textarea
@@ -369,12 +371,12 @@ export default function AdminMenuPage() {
                     })
                   }
                   placeholder="Penjelasan bahan, rasa, dan keunikan menu..."
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-400 font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   URL Gambar (Foto Menu)
                 </label>
                 <input
@@ -384,7 +386,7 @@ export default function AdminMenuPage() {
                     setEditingItem({ ...editingItem, image_url: e.target.value })
                   }
                   placeholder="https://..."
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-mene-orange"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                 />
               </div>
 
@@ -399,9 +401,9 @@ export default function AdminMenuPage() {
                         is_available: e.target.checked,
                       })
                     }
-                    className="rounded text-mene-orange focus:ring-mene-orange"
+                    className="rounded text-mene-orange focus:ring-mene-orange w-4 h-4"
                   />
-                  <span className="text-zinc-300 font-medium">Stok Tersedia</span>
+                  <span className="text-zinc-800 font-medium">Stok Tersedia</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -414,23 +416,23 @@ export default function AdminMenuPage() {
                         is_bestseller: e.target.checked,
                       })
                     }
-                    className="rounded text-mene-orange focus:ring-mene-orange"
+                    className="rounded text-mene-orange focus:ring-mene-orange w-4 h-4"
                   />
-                  <span className="text-zinc-300 font-medium">Best Seller</span>
+                  <span className="text-zinc-800 font-medium">Best Seller</span>
                 </label>
               </div>
 
-              <div className="pt-4 border-t border-zinc-800 flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-zinc-200 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900"
+                  className="px-4 py-2 rounded-xl text-zinc-600 hover:bg-zinc-100 font-medium"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-5 py-2.5 rounded-xl shadow"
+                  className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-5 py-2.5 rounded-xl shadow active:scale-95 transition-all"
                 >
                   <Save className="w-4 h-4" />
                   <span>Simpan Perubahan</span>
@@ -443,4 +445,3 @@ export default function AdminMenuPage() {
     </div>
   );
 }
-

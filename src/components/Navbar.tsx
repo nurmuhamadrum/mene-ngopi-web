@@ -4,11 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { QrCode, Menu, X, Coffee, BookOpen, MapPin, Sparkles, Shield } from "lucide-react";
+import { QrCode, Menu, X } from "lucide-react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+
+  // Do not render public navbar on admin pages
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   const navLinks = [
     { name: "Beranda", href: "/" },
@@ -68,23 +73,14 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Action Buttons */}
+          {/* Action CTA Button (Admin button removed) */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/admin"
-              className="text-xs text-zinc-500 hover:text-mene-orange flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-zinc-100 transition-colors"
-              title="Admin Panel"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>Admin</span>
-            </Link>
-
             <Link
               href="/menu"
               className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm hover:shadow-md transition-all active:scale-95"
             >
               <QrCode className="w-4 h-4" />
-              <span>Buka Menu Meja</span>
+              <span>Lihat Menu Digital</span>
             </Link>
           </div>
 
@@ -134,15 +130,7 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 bg-mene-orange text-white px-4 py-3 rounded-xl font-semibold shadow"
             >
               <QrCode className="w-5 h-5" />
-              <span>Lihat Menu & Pesan di Meja</span>
-            </Link>
-            <Link
-              href="/admin"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center justify-center gap-2 text-zinc-500 py-2 text-sm hover:text-mene-orange"
-            >
-              <Shield className="w-4 h-4" />
-              <span>Masuk Admin Panel CMS</span>
+              <span>Lihat Menu Digital</span>
             </Link>
           </div>
         </div>
@@ -150,4 +138,3 @@ export default function Navbar() {
     </header>
   );
 }
-

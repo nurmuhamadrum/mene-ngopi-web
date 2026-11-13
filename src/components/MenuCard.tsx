@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { MenuItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
-import { Flame, Snowflake, Plus, Star, AlertCircle } from "lucide-react";
+import { Flame, Snowflake, Star, AlertCircle, Eye } from "lucide-react";
 
 interface MenuCardProps {
   item: MenuItem;
@@ -15,11 +15,9 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
 
   return (
     <div
-      onClick={() => isAvailable && onSelect(item)}
-      className={`group relative bg-white rounded-2xl overflow-hidden border border-zinc-200/80 transition-all duration-300 flex flex-col ${
-        isAvailable
-          ? "hover:shadow-xl hover:-translate-y-1 cursor-pointer hover:border-mene-orange/40"
-          : "opacity-60 cursor-not-allowed bg-zinc-50"
+      onClick={() => onSelect(item)}
+      className={`group relative bg-white rounded-2xl overflow-hidden border border-zinc-200/80 transition-all duration-300 flex flex-col hover:shadow-xl hover:-translate-y-1 cursor-pointer hover:border-mene-orange/40 ${
+        !isAvailable ? "bg-zinc-50/80" : ""
       }`}
     >
       {/* Image Container */}
@@ -29,8 +27,8 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
           alt={item.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className={`object-cover transition-transform duration-500 ${
-            isAvailable ? "group-hover:scale-105" : "grayscale"
+          className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+            !isAvailable ? "grayscale opacity-75" : ""
           }`}
           loading="lazy"
         />
@@ -47,7 +45,7 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
           )}
           {item.is_recommended && !item.is_bestseller && (
             <span className="bg-mene-orange text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
-              Pilihan Barista
+              Rekomendasi
             </span>
           )}
         </div>
@@ -63,7 +61,7 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
         )}
 
         {/* Temperature Indicators */}
-        {item.has_temperature_options && (
+        {item.has_temperature_options && isAvailable && (
           <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2 py-1 rounded-full text-[10px] font-medium text-white shadow">
             <Flame className="w-3 h-3 text-amber-400" />
             <span>Hot</span>
@@ -96,24 +94,15 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
             </span>
           </div>
 
-          {isAvailable ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(item);
-              }}
-              className="flex items-center gap-1 bg-mene-orange/10 hover:bg-mene-orange text-mene-orange hover:text-white px-3 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95 shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Pilih</span>
-            </button>
-          ) : (
-            <span className="text-xs text-red-500 font-semibold">Habis</span>
-          )}
+          <button
+            type="button"
+            className="flex items-center gap-1 bg-zinc-100 group-hover:bg-mene-orange text-zinc-700 group-hover:text-white px-3 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 shadow-sm"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Detail</span>
+          </button>
         </div>
       </div>
     </div>
   );
 }
-

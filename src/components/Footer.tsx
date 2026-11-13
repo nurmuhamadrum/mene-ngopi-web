@@ -1,8 +1,18 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
-import { Coffee, MapPin, Clock, Phone, Instagram, Send, Shield } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Coffee, MapPin, Clock, Phone, Instagram, Send } from "lucide-react";
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  // Do not render public footer on admin pages
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <footer className="bg-mene-dark text-white border-t border-zinc-800 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -64,17 +74,17 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/menu?kategori=signature" className="hover:text-mene-orange transition-colors">
+                <Link href="/menu" className="hover:text-mene-orange transition-colors">
                   Kopi Susu Signature
                 </Link>
               </li>
               <li>
-                <Link href="/menu?kategori=steak" className="hover:text-mene-orange transition-colors">
+                <Link href="/menu" className="hover:text-mene-orange transition-colors">
                   Crispy & Beef Steak
                 </Link>
               </li>
               <li>
-                <Link href="/menu?kategori=bakmie" className="hover:text-mene-orange transition-colors">
+                <Link href="/menu" className="hover:text-mene-orange transition-colors">
                   Bakmie Kering & Kuah Kari
                 </Link>
               </li>
@@ -147,17 +157,16 @@ export default function Footer() {
         <div className="pt-8 mt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
           <p>© {new Date().getFullYear()} mene. (Coffee / Steak / Noodle). All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <Link href="/admin" className="hover:text-zinc-300 flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5" />
-              <span>Admin Panel</span>
-            </Link>
-            <span>•</span>
             <Link href="/menu" className="hover:text-zinc-300">
-              Dine-In QR Menu
+              Katalog Menu Digital
             </Link>
             <span>•</span>
             <Link href="/artikel" className="hover:text-zinc-300">
               Blog & SEO
+            </Link>
+            <span>•</span>
+            <Link href="/lokasi" className="hover:text-zinc-300">
+              Lokasi Outlet
             </Link>
           </div>
         </div>
@@ -165,4 +174,3 @@ export default function Footer() {
     </footer>
   );
 }
-

@@ -17,6 +17,8 @@ import {
 import { getArticleBySlug, getArticles, getMenuItems } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 interface ArticlePageProps {
   params: {
     slug: string;

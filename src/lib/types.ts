@@ -80,5 +80,19 @@ export interface CafeSettings {
     weekends: string;
   };
   announcement?: string;
+  is_open_today?: boolean;
+  status_badge_text?: string;
+  status_badge_subtext?: string;
 }
+
+export interface Feedback {
+  id: string;
+  name: string;
+  contact?: string;
+  category: string;
+  rating: number;
+  message: string;
+  created_at: string;
+}
+
 

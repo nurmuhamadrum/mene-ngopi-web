@@ -74,36 +74,55 @@ CREATE TABLE IF NOT EXISTS cafe_settings (
   gmaps_link TEXT,
   opening_hours JSONB,
   announcement TEXT,
+  is_open_today BOOLEAN DEFAULT TRUE,
+  status_badge_text VARCHAR(100) DEFAULT 'Buka Hari Ini',
+  status_badge_subtext VARCHAR(100) DEFAULT '10:00 - 23:00 WIB',
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 6. ROW LEVEL SECURITY (RLS) POLICIES
+-- 6. TABEL KRITIK & SARAN (FEEDBACK PELANGGAN)
+CREATE TABLE IF NOT EXISTS feedbacks (
+  id TEXT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  contact VARCHAR(100),
+  category VARCHAR(100) NOT NULL,
+  rating INT NOT NULL DEFAULT 5,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 7. ROW LEVEL SECURITY (RLS) POLICIES
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE menu_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cafe_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedbacks ENABLE ROW LEVEL SECURITY;
 
 -- Drop policy lama jika ada
 DROP POLICY IF EXISTS "Public read categories" ON categories;
 DROP POLICY IF EXISTS "Public read menu_items" ON menu_items;
 DROP POLICY IF EXISTS "Public read articles" ON articles;
 DROP POLICY IF EXISTS "Public read settings" ON cafe_settings;
+DROP POLICY IF EXISTS "Public read feedbacks" ON feedbacks;
 DROP POLICY IF EXISTS "Allow write categories" ON categories;
 DROP POLICY IF EXISTS "Allow write menu_items" ON menu_items;
 DROP POLICY IF EXISTS "Allow write articles" ON articles;
 DROP POLICY IF EXISTS "Allow write settings" ON cafe_settings;
+DROP POLICY IF EXISTS "Allow write feedbacks" ON feedbacks;
 
--- Izinkan publik membaca semua menu, artikel, dan pengaturan
+-- Izinkan publik membaca semua menu, artikel, pengaturan, dan feedback
 CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
 CREATE POLICY "Public read menu_items" ON menu_items FOR SELECT USING (true);
 CREATE POLICY "Public read articles" ON articles FOR SELECT USING (true);
 CREATE POLICY "Public read settings" ON cafe_settings FOR SELECT USING (true);
+CREATE POLICY "Public read feedbacks" ON feedbacks FOR SELECT USING (true);
 
--- Izinkan authenticated user (Admin login) atau write access untuk pengelolaan data
+-- Izinkan authenticated user (Admin login) atau write access
 CREATE POLICY "Allow write categories" ON categories FOR ALL USING (true);
 CREATE POLICY "Allow write menu_items" ON menu_items FOR ALL USING (true);
 CREATE POLICY "Allow write articles" ON articles FOR ALL USING (true);
 CREATE POLICY "Allow write settings" ON cafe_settings FOR ALL USING (true);
+CREATE POLICY "Allow write feedbacks" ON feedbacks FOR ALL USING (true);
 
 -- ==============================================================
 -- 7. SEED DATA AWAL (KATEGORI & 60+ MENU LENGKAP)

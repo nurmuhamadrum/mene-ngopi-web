@@ -14,6 +14,7 @@ import {
   Shield,
   LogOut,
   User,
+  MessageSquareHeart,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -55,6 +56,7 @@ export default function AdminSidebar() {
     { name: "Kelola Menu & Stok", href: "/admin/menu", icon: UtensilsCrossed },
     { name: "Artikel & SEO CMS", href: "/admin/artikel", icon: BookOpen },
     { name: "QR Barcode Meja", href: "/admin/qr-meja", icon: QrCode },
+    { name: "Kritik & Saran", href: "/admin/kritik-saran", icon: MessageSquareHeart },
     { name: "Pengaturan Cafe", href: "/admin/pengaturan", icon: Settings },
   ];
 

@@ -13,31 +13,44 @@ import {
   TrendingUp,
   Database,
   ExternalLink,
+  MessageSquareHeart,
+  Star,
+  Store,
+  Sparkles,
 } from "lucide-react";
 import {
   getMenuItems,
   getArticles,
+  getCafeSettings,
+  getFeedbacks,
   toggleMenuItemAvailability,
+  toggleStoreOpenStatus,
 } from "@/lib/data/store";
-import { MenuItem, Article } from "@/lib/types";
+import { MenuItem, Article, CafeSettings, Feedback } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function AdminDashboardPage() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
+  const [settings, setSettings] = useState<CafeSettings | null>(null);
+  const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [isSupabase, setIsSupabase] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadStats() {
       setLoading(true);
-      const [items, arts] = await Promise.all([
+      const [items, arts, sett, fbs] = await Promise.all([
         getMenuItems(),
         getArticles(),
+        getCafeSettings(),
+        getFeedbacks(),
       ]);
       setMenuItems(items);
       setArticles(arts);
+      setSettings(sett);
+      setFeedbacks(fbs);
       setIsSupabase(isSupabaseConfigured());
       setLoading(false);
     }
@@ -51,9 +64,25 @@ export default function AdminDashboardPage() {
     );
   };
 
+  const handleToggleCafeOpen = async () => {
+    if (!settings) return;
+    const nextStatus = settings.is_open_today === false ? true : false;
+    await toggleStoreOpenStatus(nextStatus);
+    setSettings({
+      ...settings,
+      is_open_today: nextStatus,
+      status_badge_text: nextStatus ? "Buka Hari Ini" : "Tutup Sementara",
+      status_badge_subtext: nextStatus ? "10:00 - 23:00 WIB" : "Akan buka kembali besok",
+    });
+  };
+
   const totalAvailable = menuItems.filter((i) => i.is_available).length;
   const totalSoldOut = menuItems.filter((i) => !i.is_available).length;
   const bestSellers = menuItems.filter((i) => i.is_bestseller);
+  const avgRating =
+    feedbacks.length > 0
+      ? (feedbacks.reduce((acc, curr) => acc + curr.rating, 0) / feedbacks.length).toFixed(1)
+      : "5.0";
 
   return (
     <div className="space-y-8 max-w-7xl">
@@ -64,11 +93,11 @@ export default function AdminDashboardPage() {
             Halo, Admin Mene Ngopi! 👋
           </h1>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-            Kelola katalog menu, update stok habis/tersedia, tulis artikel SEO, dan unduh barcode meja cafe.
+            Kelola status cafe, katalog menu, update stok habis/tersedia, kritik saran pelanggan, dan artikel SEO.
           </p>
         </div>
 
-        {/* Database Status indicator */}
+        {/* Database Status indicator & Quick Web Link */}
         <div className="flex items-center gap-3">
           <div
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border ${
@@ -80,7 +109,7 @@ export default function AdminDashboardPage() {
             <Database className="w-4 h-4 text-emerald-600" />
             <span>
               {isSupabase
-                ? "Supabase Connected (Live Database)"
+                ? "Supabase Connected"
                 : "Local Storage Mode"}
             </span>
           </div>
@@ -96,8 +125,72 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* Quick Cafe Operational Status Bar */}
+      <div className="bg-gradient-to-r from-orange-50/80 via-amber-50/50 to-orange-50/80 border border-orange-200/90 p-5 sm:p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-white border border-orange-200 flex items-center justify-center text-mene-orange shadow-xs shrink-0">
+            <Store className="w-6 h-6" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-zinc-800">Status Operasional Hari Ini:</span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${
+                  settings?.is_open_today !== false
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                    : "bg-red-100 text-red-800 border-red-300"
+                }`}
+              >
+                <span className="relative flex h-2 w-2">
+                  {settings?.is_open_today !== false && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      settings?.is_open_today !== false
+                        ? "bg-emerald-500"
+                        : "bg-red-500"
+                    }`}
+                  />
+                </span>
+                <span>
+                  {settings?.status_badge_text ||
+                    (settings?.is_open_today !== false
+                      ? "Buka Hari Ini"
+                      : "Tutup Sementara")}
+                </span>
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-500 mt-0.5">
+              Teks ini tampil otomatis pada badge Hero di halaman utama dan halaman menu customer.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={handleToggleCafeOpen}
+            className={`px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xs transition-all active:scale-95 flex items-center gap-1.5 ${
+              settings?.is_open_today !== false
+                ? "bg-red-600 hover:bg-red-700 text-white"
+                : "bg-emerald-600 hover:bg-emerald-700 text-white"
+            }`}
+          >
+            {settings?.is_open_today !== false
+              ? "Tutup Cafe Sekarang"
+              : "Buka Cafe Sekarang"}
+          </button>
+          <Link
+            href="/admin/pengaturan"
+            className="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition-colors"
+          >
+            Edit Keterangan Jam
+          </Link>
+        </div>
+      </div>
+
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Total Menu */}
         <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
           <div className="flex items-center justify-between text-zinc-500">
@@ -112,7 +205,7 @@ export default function AdminDashboardPage() {
             {menuItems.length}
           </div>
           <p className="text-xs text-zinc-500">
-            <span className="text-emerald-600 font-bold">{totalAvailable} Tersedia</span> •{" "}
+            <span className="text-emerald-600 font-bold">{totalAvailable} Ada</span> •{" "}
             <span className="text-red-500 font-bold">{totalSoldOut} Habis</span>
           </p>
         </div>
@@ -121,7 +214,7 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
           <div className="flex items-center justify-between text-zinc-500">
             <span className="text-xs font-bold uppercase tracking-wider">
-              Menu Best Seller
+              Best Seller
             </span>
             <div className="p-2 bg-amber-100 text-amber-600 rounded-xl">
               <TrendingUp className="w-4 h-4" />
@@ -130,14 +223,39 @@ export default function AdminDashboardPage() {
           <div className="text-3xl font-extrabold text-zinc-900 font-display">
             {bestSellers.length}
           </div>
-          <p className="text-xs text-zinc-500">Menu unggulan meja customer</p>
+          <p className="text-xs text-zinc-500">Unggulan meja customer</p>
+        </div>
+
+        {/* Kritik & Saran */}
+        <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
+          <div className="flex items-center justify-between text-zinc-500">
+            <span className="text-xs font-bold uppercase tracking-wider">
+              Kritik & Saran
+            </span>
+            <div className="p-2 bg-pink-100 text-pink-600 rounded-xl">
+              <MessageSquareHeart className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-3xl font-extrabold text-zinc-900 font-display flex items-baseline gap-1.5">
+            <span>{feedbacks.length}</span>
+            <span className="text-xs font-bold text-amber-600 flex items-center gap-0.5">
+              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+              {avgRating}
+            </span>
+          </div>
+          <Link
+            href="/admin/kritik-saran"
+            className="text-xs text-mene-orange hover:underline font-bold block"
+          >
+            Lihat semua ulasan →
+          </Link>
         </div>
 
         {/* Total Articles */}
         <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-sm space-y-2">
           <div className="flex items-center justify-between text-zinc-500">
             <span className="text-xs font-bold uppercase tracking-wider">
-              Artikel SEO Terbit
+              Artikel SEO
             </span>
             <div className="p-2 bg-sky-100 text-sky-600 rounded-xl">
               <BookOpen className="w-4 h-4" />
@@ -146,7 +264,7 @@ export default function AdminDashboardPage() {
           <div className="text-3xl font-extrabold text-zinc-900 font-display">
             {articles.length}
           </div>
-          <p className="text-xs text-zinc-500">Mendongkrak traffic organik Google</p>
+          <p className="text-xs text-zinc-500">Traffic organik Google</p>
         </div>
 
         {/* Universal Table QR */}
@@ -160,9 +278,14 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <div className="text-2xl font-extrabold text-zinc-900 font-display">
-            1 QR Universal
+            1 QR
           </div>
-          <p className="text-xs text-zinc-500">Siap cetak untuk semua meja</p>
+          <Link
+            href="/admin/qr-meja"
+            className="text-xs text-mene-orange hover:underline font-bold block"
+          >
+            Cetak stand meja →
+          </Link>
         </div>
       </div>
 
@@ -246,7 +369,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Quick Navigation Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Link
           href="/admin/menu"
           className="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
@@ -264,6 +387,27 @@ export default function AdminDashboardPage() {
           </div>
           <div className="mt-4 pt-4 border-t border-zinc-100 text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline">
             <span>Buka Menu Management</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </div>
+        </Link>
+
+        <Link
+          href="/admin/kritik-saran"
+          className="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
+        >
+          <div className="space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
+              <MessageSquareHeart className="w-5 h-5" />
+            </div>
+            <h3 className="font-bold text-zinc-900 text-base font-display">
+              Kritik & Saran Pelanggan
+            </h3>
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              Pantau ulasan kepuasan pengunjung, follow up nomor WhatsApp pelanggan, dan evaluasi layanan.
+            </p>
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-100 text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline">
+            <span>Buka Kritik & Saran ({feedbacks.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </Link>

@@ -140,7 +140,7 @@ function MenuContent() {
             </div>
 
             {/* Quick Segment Filter */}
-            <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none no-scrollbar">
               <button
                 type="button"
                 onClick={() => {
@@ -195,7 +195,7 @@ function MenuContent() {
           </div>
 
           {/* Category Tabs Carousel */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
             <button
               type="button"
               onClick={() => {

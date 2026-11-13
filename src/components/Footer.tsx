@@ -42,11 +42,11 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
-                href="https://instagram.com"
+                href="https://instagram.com/mene.ngopi"
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-mene-orange hover:bg-zinc-700 transition-colors"
-                aria-label="Instagram"
+                aria-label="Instagram @mene.ngopi"
               >
                 <Instagram className="w-4 h-4" />
               </a>

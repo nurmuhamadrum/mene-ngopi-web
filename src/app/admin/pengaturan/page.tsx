@@ -46,6 +46,95 @@ export default function AdminSettingsPage() {
       )}
 
       <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-3xl border border-zinc-200/80 shadow-sm space-y-6 text-xs">
+        {/* Dynamic Status Buka Hari Ini Section */}
+        <div className="p-5 rounded-2xl bg-orange-50/70 border border-orange-200/90 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold text-orange-900 block">
+                Status Operasional Toko Hari Ini (Tampil di Hero Website)
+              </span>
+              <p className="text-[11px] text-zinc-600 mt-0.5">
+                Atur apakah cafe sedang buka atau tutup sementara hari ini.
+              </p>
+            </div>
+
+            {/* Toggle Switch */}
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.is_open_today !== false}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    is_open_today: e.target.checked,
+                    status_badge_text: e.target.checked ? "Buka Hari Ini" : "Tutup Sementara",
+                  })
+                }
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500" />
+              <span className="ml-2.5 text-xs font-bold text-zinc-800">
+                {settings.is_open_today !== false ? "Buka (Open)" : "Tutup (Closed)"}
+              </span>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label className="block text-zinc-700 font-semibold mb-1">
+                Teks Status Utama
+              </label>
+              <input
+                type="text"
+                value={settings.status_badge_text || "Buka Hari Ini"}
+                onChange={(e) =>
+                  setSettings({ ...settings, status_badge_text: e.target.value })
+                }
+                placeholder="Contoh: Buka Hari Ini / Tutup Sementara"
+                className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
+              />
+            </div>
+
+            <div>
+              <label className="block text-zinc-700 font-semibold mb-1">
+                Keterangan Subteks / Jam
+              </label>
+              <input
+                type="text"
+                value={settings.status_badge_subtext || "10:00 - 23:00 WIB"}
+                onChange={(e) =>
+                  setSettings({ ...settings, status_badge_subtext: e.target.value })
+                }
+                placeholder="Contoh: 10:00 - 23:00 WIB / Buka kembali besok"
+                className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
+              />
+            </div>
+          </div>
+
+          {/* Live Preview of Badge */}
+          <div className="pt-2 border-t border-orange-200/60 flex items-center gap-3">
+            <span className="text-[11px] text-zinc-500 font-medium">Preview Badge:</span>
+            <div className="bg-white rounded-xl p-2 px-3.5 shadow-sm border border-zinc-200 flex items-center gap-2">
+              <span className="relative flex h-2.5 w-2.5">
+                {settings.is_open_today !== false ? (
+                  <>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                  </>
+                ) : (
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500" />
+                )}
+              </span>
+              <span className="text-xs font-bold text-zinc-800">
+                {settings.status_badge_text || (settings.is_open_today !== false ? "Buka Hari Ini" : "Tutup Sementara")}
+              </span>
+              <span className="text-[10px] text-zinc-400">
+                • {settings.status_badge_subtext || "10:00 - 23:00 WIB"}
+              </span>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-zinc-700 font-semibold mb-1">

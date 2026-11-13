@@ -15,13 +15,24 @@ import {
   Star,
   CheckCircle2,
   Utensils,
+  MessageSquareHeart,
 } from "lucide-react";
-import { getMenuItems, getArticles } from "@/lib/data/store";
+import { getMenuItems, getArticles, getCafeSettings, getFeedbacks } from "@/lib/data/store";
 import { formatRupiah } from "@/lib/utils";
+import FeedbackSection from "@/components/FeedbackSection";
+import InstagramGallery from "@/components/InstagramGallery";
 
 export default async function HomePage() {
-  const menuItems = await getMenuItems();
-  const articles = await getArticles();
+  const [menuItems, articles, settings, feedbacks] = await Promise.all([
+    getMenuItems(),
+    getArticles(),
+    getCafeSettings(),
+    getFeedbacks(),
+  ]);
+
+  const isOpenToday = settings.is_open_today !== false;
+  const statusText = settings.status_badge_text || (isOpenToday ? "Buka Hari Ini" : "Tutup Sementara");
+  const statusSubtext = settings.status_badge_subtext || (isOpenToday ? "Dine-in & Takeaway" : "Buka kembali besok");
 
   // Pick top 6 best seller items
   const bestSellers = menuItems
@@ -131,21 +142,51 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Column: Hero Visual Card */}
+            {/* Right Column: Hero Visual Card with Animations */}
             <div className="lg:col-span-5 relative">
               <div className="relative mx-auto max-w-md lg:max-w-none">
-                {/* Background decorative blob */}
-                <div className="absolute -inset-4 bg-gradient-to-tr from-mene-orange/20 to-amber-200/40 rounded-3xl blur-2xl transform -rotate-2" />
+                {/* Background decorative blob with pulse-glow animation */}
+                <div className="absolute -inset-4 bg-gradient-to-tr from-mene-orange/30 via-amber-200/50 to-orange-100/40 rounded-3xl blur-2xl transform -rotate-2 animate-pulse-glow" />
+
+                {/* Floating Top-Right Status Badge (Dynamic from Admin) */}
+                <div className="absolute -top-4 -right-2 sm:-right-4 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 px-4 shadow-xl border border-zinc-200/80 flex items-center gap-2 animate-float-slow z-20">
+                  <span className="relative flex h-2.5 w-2.5">
+                    {isOpenToday ? (
+                      <>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                      </>
+                    ) : (
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500" />
+                    )}
+                  </span>
+                  <span className="text-xs font-bold text-zinc-800">{statusText}</span>
+                  <span className="text-[10px] text-zinc-400">• {statusSubtext}</span>
+                </div>
+
+                {/* Floating Bottom-Left Review Badge */}
+                <div className="absolute -bottom-5 -left-3 sm:-left-5 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 px-4 shadow-2xl border border-zinc-200/80 flex items-center gap-3 animate-float z-20">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold shadow-sm shrink-0">
+                    <Star className="w-5 h-5 fill-current" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-zinc-900">
+                      <span>4.9 / 5.0</span>
+                      <span className="text-amber-500 text-[10px]">★★★★★</span>
+                    </div>
+                    <p className="text-[11px] text-zinc-500 font-medium">Favorit Kopi & Steak</p>
+                  </div>
+                </div>
 
                 {/* Main Card */}
-                <div className="relative bg-white rounded-3xl p-6 shadow-2xl border border-zinc-200/70 space-y-6">
+                <div className="relative bg-white rounded-3xl p-6 shadow-2xl border border-zinc-200/70 space-y-6 transition-transform duration-500 hover:scale-[1.01]">
                   {/* Top Image Banner */}
-                  <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden shadow-inner bg-zinc-900">
+                  <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden shadow-inner bg-zinc-900 group">
                     <Image
                       src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop"
                       alt="Suasana Cafe Mene Ngopi"
                       fill
-                      className="object-cover"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
                       priority
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -581,6 +622,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* KRITIK & SARAN SECTION */}
+      <FeedbackSection initialFeedbacks={feedbacks} />
+
+      {/* INSTAGRAM GALLERY (FORE COFFEE STYLE) */}
+      <InstagramGallery />
 
       {/* CTA BANNER */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

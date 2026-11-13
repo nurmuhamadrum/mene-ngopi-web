@@ -3,8 +3,9 @@ import {
   initialMenuItems,
   initialArticles,
   initialCafeSettings,
+  initialFeedbacks,
 } from "./initial-data";
-import { Category, MenuItem, Article, CafeSettings, TableInfo } from "../types";
+import { Category, MenuItem, Article, CafeSettings, TableInfo, Feedback } from "../types";
 import { createClient, isSupabaseConfigured } from "../supabase/client";
 
 const STORAGE_KEYS = {
@@ -12,6 +13,7 @@ const STORAGE_KEYS = {
   MENU_ITEMS: "mene_menu_items_v1",
   ARTICLES: "mene_articles_v1",
   SETTINGS: "mene_settings_v1",
+  FEEDBACKS: "mene_feedbacks_v1",
 };
 
 // Helper for client-side local storage fallback
@@ -289,5 +291,88 @@ export async function saveCafeSettings(settings: CafeSettings): Promise<boolean>
   }
 
   setLocal(STORAGE_KEYS.SETTINGS, settings);
+  return true;
+}
+
+export async function toggleStoreOpenStatus(is_open: boolean): Promise<boolean> {
+  const settings = await getCafeSettings();
+  const updated: CafeSettings = {
+    ...settings,
+    is_open_today: is_open,
+    status_badge_text: is_open ? "Buka Hari Ini" : "Tutup Sementara",
+    status_badge_subtext: is_open ? "10:00 - 23:00 WIB" : "Akan buka kembali besok",
+  };
+  return saveCafeSettings(updated);
+}
+
+// ----------------- FEEDBACK / KRITIK & SARAN -----------------
+export async function getFeedbacks(): Promise<Feedback[]> {
+  if (typeof window !== "undefined") {
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("feedbacks")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (!error && data && data.length > 0) return data;
+      } catch (e) {
+        console.warn("Supabase feedbacks query error", e);
+      }
+    }
+  }
+  return getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, initialFeedbacks);
+}
+
+export async function saveFeedback(fb: {
+  name: string;
+  contact?: string;
+  category: string;
+  rating: number;
+  message: string;
+}): Promise<Feedback> {
+  const newFeedback: Feedback = {
+    id: `fb-${Date.now()}`,
+    name: fb.name.trim() || "Anonim",
+    contact: fb.contact?.trim() || undefined,
+    category: fb.category,
+    rating: fb.rating,
+    message: fb.message.trim(),
+    created_at: new Date().toISOString(),
+  };
+
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("feedbacks")
+        .insert([newFeedback])
+        .select()
+        .single();
+      if (!error && data) return data;
+    } catch (e) {
+      console.warn("Supabase insert feedback error", e);
+    }
+  }
+
+  const list = getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, initialFeedbacks);
+  list.unshift(newFeedback);
+  setLocal(STORAGE_KEYS.FEEDBACKS, list);
+  return newFeedback;
+}
+
+export async function deleteFeedback(id: string): Promise<boolean> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      await supabase.from("feedbacks").delete().eq("id", id);
+    } catch (e) {
+      console.warn("Supabase delete feedback error", e);
+    }
+  }
+
+  const list = getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, initialFeedbacks);
+  const updated = list.filter((f) => f.id !== id);
+  setLocal(STORAGE_KEYS.FEEDBACKS, updated);
   return true;
 }

@@ -1088,8 +1088,8 @@ export const initialCafeSettings: CafeSettings = {
   postal_code: "15144",
   phone: "+62 812-3456-7890",
   whatsapp: "6281234567890",
-  instagram: "https://instagram.com/mene.coffee",
-  tiktok: "https://tiktok.com/@mene.coffee",
+  instagram: "https://instagram.com/mene.ngopi",
+  tiktok: "https://tiktok.com/@mene.ngopi",
   gmaps_embed_url: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126922.118!2d106.75!3d-6.22!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTMnMTIuMCJTIDEwNsKwNDUnMDAuMCJF!5e0!3m2!1sid!2sid!4v1600000000000!5m2!1sid!2sid",
   gmaps_link: "https://maps.google.com/?q=mene+coffee+steak+noodle",
   opening_hours: {
@@ -1097,5 +1097,37 @@ export const initialCafeSettings: CafeSettings = {
     weekends: "09:00 - 24:00 WIB",
   },
   announcement: "🎉 Selamat datang di Mene! Scan barcode di meja Anda untuk melihat menu digital & buat catatan pesanan langsung ke kasir.",
+  is_open_today: true,
+  status_badge_text: "Buka Hari Ini",
+  status_badge_subtext: "10:00 - 23:00 WIB",
 };
+
+export const initialFeedbacks = [
+  {
+    id: "fb-1",
+    name: "Rizky Pratama",
+    contact: "081298765432",
+    category: "Rasa Menu",
+    rating: 5,
+    message: "Kopi MENE gula arennya juara banget! Creamy dan ga bikin eneg. Beef Steak Mene juga empuk saus jamurnya mantap.",
+    created_at: "2026-11-12T14:20:00Z",
+  },
+  {
+    id: "fb-2",
+    name: "Dinda Aulia",
+    contact: "dinda@gmail.com",
+    category: "Fasilitas (Wi-Fi/Colokan)",
+    rating: 5,
+    message: "Tempatnya super pewe buat WFC! Wi-Fi kenceng, colokan di tiap meja, plus barcode menunya praktis banget tinggal scan dari meja.",
+    created_at: "2026-11-10T11:05:00Z",
+  },
+  {
+    id: "fb-3",
+    name: "Farhan Hakim",
+    category: "Pelayanan",
+    rating: 4,
+    message: "Barista ramah dan informatif. Saran sedikit untuk bakmie kuah kari kalau bisa ada pilihan level pedasnya. Overall 9/10!",
+    created_at: "2026-11-08T19:45:00Z",
+  },
+];
 

@@ -48,8 +48,11 @@ export const metadata: Metadata = {
     images: ["/images/logo.jpg"],
   },
   icons: {
-    icon: "/images/logo-icon.png",
-    apple: "/images/logo-icon.png",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.svg" },
+    ],
+    apple: "/favicon.svg",
   },
 };
 

@@ -5,6 +5,8 @@ import Footer from "@/components/Footer";
 import { ToastContainer } from "@/components/Toast";
 import VisitorTracker from "@/components/VisitorTracker";
 import { Suspense } from "react";
+import { OrderCartProvider } from "@/lib/OrderCartContext";
+import OrderCartDrawer from "@/components/OrderCartDrawer";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mene-ngopi.vercel.app"),
@@ -67,13 +69,16 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className="min-h-screen flex flex-col bg-mene-cream text-zinc-900 antialiased selection:bg-mene-orange selection:text-white">
-        <Suspense fallback={null}>
-          <VisitorTracker />
-        </Suspense>
-        <ToastContainer />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <OrderCartProvider>
+          <Suspense fallback={null}>
+            <VisitorTracker />
+          </Suspense>
+          <ToastContainer />
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <OrderCartDrawer />
+        </OrderCartProvider>
       </body>
     </html>
   );

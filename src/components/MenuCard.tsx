@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { MenuItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
-import { Flame, Snowflake, Star, AlertCircle, Eye } from "lucide-react";
+import { Flame, Snowflake, Star, AlertCircle, Eye, Plus, Check } from "lucide-react";
+import { useOrderCart } from "@/lib/OrderCartContext";
 
 interface MenuCardProps {
   item: MenuItem;
@@ -16,6 +17,19 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
     item.category_id === "cat-bakehouse" ||
     item.category_name?.toLowerCase().includes("bakehouse") ||
     item.category_name?.toLowerCase().includes("pastry");
+
+  const { addItem, items } = useOrderCart();
+  const cartItemCount = items
+    .filter((i) => i.menuItem.id === item.id)
+    .reduce((acc, curr) => acc + curr.quantity, 0);
+
+  const handleQuickAdd = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isAvailable) return;
+    // Default to Ice if it has temperature options
+    const defaultTemp = item.has_temperature_options ? "Ice" : undefined;
+    addItem(item, defaultTemp);
+  };
 
   return (
     <div
@@ -100,21 +114,45 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
         </div>
 
         {/* Price & Action */}
-        <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between">
-          <div>
+        <div className="mt-4 pt-3 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="min-w-0">
             <span className="text-[10px] text-zinc-400 block font-medium">Harga</span>
-            <span className="text-base font-extrabold text-mene-dark font-display">
+            <span className="text-sm sm:text-base font-extrabold text-mene-dark font-display truncate block">
               {formatRupiah(item.price)}
             </span>
           </div>
 
-          <button
-            type="button"
-            className="flex items-center gap-1 bg-zinc-100 group-hover:bg-mene-orange text-zinc-700 group-hover:text-white px-3 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 shadow-sm"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Detail</span>
-          </button>
+          <div className="flex items-center gap-1.5 w-full sm:w-auto">
+            {isAvailable && (
+              <button
+                type="button"
+                onClick={handleQuickAdd}
+                aria-label={`Tambah ${item.name} ke pesanan`}
+                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-2xs ${
+                  cartItemCount > 0
+                    ? "bg-mene-orange text-white shadow-orange-950/20"
+                    : "bg-orange-50 text-mene-orange hover:bg-orange-100 border border-orange-200/80"
+                }`}
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
+                <span>Pesan</span>
+                {cartItemCount > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 bg-white text-mene-orange rounded-full text-[10px] font-black flex items-center justify-center leading-none ml-0.5 shrink-0 shadow-2xs">
+                    {cartItemCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="flex items-center justify-center gap-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-2.5 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95 shrink-0"
+              aria-label="Lihat detail menu"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Detail</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

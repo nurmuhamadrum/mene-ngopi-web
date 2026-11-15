@@ -125,6 +125,31 @@ export function LocationView({ initialSettings }: LocationViewProps) {
               </div>
             </div>
 
+            {/* Mene Bakehouse Info Card */}
+            <div className="bg-gradient-to-br from-amber-50 via-orange-50/50 to-stone-50 rounded-3xl p-6 shadow-sm border border-amber-200/80 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">
+                  🥐
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-base text-zinc-900 font-display">
+                      Mene Bakehouse Stand
+                    </h3>
+                    <span className="text-[10px] bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-full uppercase">
+                      Di Dalam Gerai
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-600 mt-0.5">
+                    Fresh Pastry, Viennoiserie & Croissant
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Mene Bakehouse berada di satu area gerai dengan Mene Ngopi (menempati stand khusus). Anda dapat memesan pastry hangat langsung di stand saat berkunjung.
+              </p>
+            </div>
+
             {/* Operating Hours Card */}
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/80 space-y-4">
               <div className="flex items-center gap-3">

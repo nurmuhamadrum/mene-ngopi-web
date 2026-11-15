@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { MenuItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
-import { X, Flame, Snowflake, Star, Utensils, Info } from "lucide-react";
+import { X, Flame, Snowflake, Star, Utensils, Info, Plus, Check } from "lucide-react";
+import { useOrderCart } from "@/lib/OrderCartContext";
 
 interface MenuItemModalProps {
   item: MenuItem | null;
@@ -13,6 +14,17 @@ interface MenuItemModalProps {
 
 export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
   const [isClosing, setIsClosing] = useState(false);
+  const [selectedTemp, setSelectedTemp] = useState<"Hot" | "Ice">("Ice");
+  const [notes, setNotes] = useState("");
+  const [addedSuccess, setAddedSuccess] = useState(false);
+
+  const { addItem, setIsCartOpen } = useOrderCart();
+
+  useEffect(() => {
+    setSelectedTemp("Ice");
+    setNotes("");
+    setAddedSuccess(false);
+  }, [item]);
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -135,18 +147,59 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
           {item.has_temperature_options && (
             <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-600 block">
-                Pilihan Temperatur Tersedia:
+                Pilih Varian Suhu:
               </span>
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-sky-50 border border-sky-100 text-sky-800 font-semibold">
-                  <Snowflake className="w-4 h-4 text-sky-500 shrink-0" />
-                  <span className="truncate">Dingin: {item.price_ice ? formatRupiah(item.price_ice) : formatRupiah(item.price)}</span>
-                </div>
-                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-800 font-semibold">
-                  <Flame className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span className="truncate">Panas: {item.price_hot ? formatRupiah(item.price_hot) : formatRupiah(item.price)}</span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTemp("Ice")}
+                  className={`flex items-center justify-between p-3 rounded-xl border font-bold transition-all ${selectedTemp === "Ice"
+                      ? "bg-sky-500 text-white border-sky-600 shadow-sm"
+                      : "bg-white text-zinc-700 hover:bg-sky-50/50 border-zinc-200"
+                    }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <Snowflake className="w-4 h-4 shrink-0" />
+                    <span>Dingin (Ice)</span>
+                  </div>
+                  <span className="text-[11px] opacity-90">
+                    {formatRupiah(item.price_ice || item.price)}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedTemp("Hot")}
+                  className={`flex items-center justify-between p-3 rounded-xl border font-bold transition-all ${selectedTemp === "Hot"
+                      ? "bg-amber-500 text-white border-amber-600 shadow-sm"
+                      : "bg-white text-zinc-700 hover:bg-amber-50/50 border-zinc-200"
+                    }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <Flame className="w-4 h-4 shrink-0" />
+                    <span>Panas (Hot)</span>
+                  </div>
+                  <span className="text-[11px] opacity-90">
+                    {formatRupiah(item.price_hot || item.price)}
+                  </span>
+                </button>
               </div>
+            </div>
+          )}
+
+          {/* Special Notes input */}
+          {item.is_available && (
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
+                Catatan Khusus Pesanan (Opsional)
+              </label>
+              <input
+                type="text"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Misal: Less sugar / Sedang / Saus dipisah"
+                className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs text-zinc-900 focus:outline-none focus:border-mene-orange"
+              />
             </div>
           )}
 
@@ -184,17 +237,59 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
           <div>
             <span className="text-[11px] text-zinc-400 block font-medium">Harga</span>
             <span className="text-lg sm:text-xl font-black text-mene-dark font-display">
-              {formatRupiah(item.price)}
+              {formatRupiah(
+                item.has_temperature_options
+                  ? selectedTemp === "Hot"
+                    ? item.price_hot || item.price
+                    : item.price_ice || item.price
+                  : item.price
+              )}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            className="flex-1 bg-zinc-900 hover:bg-black text-white py-3 px-5 rounded-2xl font-bold text-xs sm:text-sm shadow transition-all active:scale-98 text-center"
-          >
-            Tutup & Lihat Menu Lainnya
-          </button>
+          <div className="flex items-center gap-2 flex-1 justify-end">
+            {item.is_available && (
+              <button
+                type="button"
+                onClick={() => {
+                  addItem(
+                    item,
+                    item.has_temperature_options ? selectedTemp : undefined,
+                    notes.trim() || undefined
+                  );
+                  setAddedSuccess(true);
+                  setTimeout(() => {
+                    handleClose();
+                    setIsCartOpen(true);
+                  }, 400);
+                }}
+                className={`py-3 px-5 rounded-2xl font-bold text-xs sm:text-sm shadow transition-all active:scale-95 flex items-center justify-center gap-1.5 ${addedSuccess
+                    ? "bg-emerald-600 text-white"
+                    : "bg-mene-orange hover:bg-mene-orange-dark text-white"
+                  }`}
+              >
+                {addedSuccess ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Ditambahkan!</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4" />
+                    <span>Tambah Pesanan</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="bg-zinc-200 hover:bg-zinc-300 text-zinc-800 py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm transition-all active:scale-95 text-center"
+            >
+              Tutup
+            </button>
+          </div>
         </div>
       </div>
     </div>

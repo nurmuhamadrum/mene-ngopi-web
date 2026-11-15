@@ -274,6 +274,12 @@ function MenuContent() {
             {categories.map((cat) => {
               const count = menuItems.filter((i) => i.category_id === cat.id).length;
               const isSelected = selectedCategory === cat.id;
+              const isPastryCat =
+                cat.id === "cat-bakehouse" ||
+                cat.slug === "bakehouse" ||
+                cat.name.toLowerCase().includes("bakehouse") ||
+                cat.type === "pastry";
+
               return (
                 <button
                   key={cat.id}
@@ -282,13 +288,19 @@ function MenuContent() {
                     setSelectedCategory(cat.id);
                     setTypeFilter("all");
                   }}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                     isSelected
-                      ? "bg-mene-orange text-white shadow-sm"
+                      ? isPastryCat
+                        ? "bg-amber-600 text-white shadow-sm"
+                        : "bg-mene-orange text-white shadow-sm"
+                      : isPastryCat
+                      ? "bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100"
                       : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
                   }`}
                 >
-                  {cat.name} ({count})
+                  {isPastryCat && <span>🥐</span>}
+                  <span>{cat.name}</span>
+                  <span className="opacity-80">({count})</span>
                 </button>
               );
             })}

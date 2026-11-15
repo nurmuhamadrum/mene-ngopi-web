@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { QrCode, Menu, X, ArrowRight, Clock, MapPin } from "lucide-react";
+import { QrCode, Menu, X, ArrowRight, Clock, MapPin, ShoppingBag } from "lucide-react";
 import { getCafeSettings } from "@/lib/data/store";
 import { BrandName } from "@/components/BrandName";
 import { getCafeLiveStatus, CafeLiveStatus } from "@/lib/opening-hours";
+import { useOrderCart } from "@/lib/OrderCartContext";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,6 +16,7 @@ export default function Navbar() {
   const [tagline, setTagline] = useState("Coffee • Steak • Noodle");
   const [liveStatus, setLiveStatus] = useState<CafeLiveStatus | null>(null);
   const pathname = usePathname();
+  const { totalQuantity, setIsCartOpen } = useOrderCart();
 
   useEffect(() => {
     async function loadSettings() {
@@ -114,8 +116,8 @@ export default function Navbar() {
                     key={link.name}
                     href={link.href}
                     className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${active
-                        ? "text-mene-orange bg-mene-orange/10 font-semibold"
-                        : "text-zinc-700 hover:text-mene-orange hover:bg-zinc-100/70"
+                      ? "text-mene-orange bg-mene-orange/10 font-semibold"
+                      : "text-zinc-700 hover:text-mene-orange hover:bg-zinc-100/70"
                       }`}
                   >
                     {link.name}
@@ -124,8 +126,40 @@ export default function Navbar() {
               })}
             </nav>
 
-            {/* Action CTA Button */}
+            {/* Live Operational Status Pill & Action CTA */}
             <div className="hidden md:flex items-center gap-3">
+              {liveStatus && (
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${liveStatus.isOpen
+                      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                      : "bg-zinc-100 text-zinc-600 border-zinc-200"
+                    }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${liveStatus.isOpen ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"
+                      }`}
+                  />
+                  <span>{liveStatus.isOpen ? "Buka Hari Ini" : "Tutup"}</span>
+                </div>
+              )}
+
+              {/* Order Cart trigger button if items in cart */}
+              {totalQuantity > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsCartOpen(true)}
+                  className="flex items-center gap-2 bg-zinc-900/95 hover:bg-black text-white pl-3.5 pr-4 py-2 rounded-full text-xs font-bold shadow-md transition-all active:scale-95 border border-zinc-700/80"
+                >
+                  <div className="relative p-1.5 rounded-lg bg-mene-orange text-white flex items-center justify-center">
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 bg-white text-zinc-950 text-[10px] font-black rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
+                      {totalQuantity}
+                    </span>
+                  </div>
+                  <span className="ml-1 text-xs">Pesanan Meja</span>
+                </button>
+              )}
+
               <Link
                 href="/menu"
                 className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm hover:shadow-md transition-all active:scale-95"
@@ -137,6 +171,20 @@ export default function Navbar() {
 
             {/* Mobile Menu Button */}
             <div className="md:hidden flex items-center gap-2">
+              {totalQuantity > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsCartOpen(true)}
+                  className="relative p-2 rounded-xl bg-mene-orange text-white shadow-sm flex items-center justify-center transition-all active:scale-95"
+                  aria-label="Lihat pesanan meja"
+                >
+                  <ShoppingBag className="w-5 h-5" />
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-zinc-950 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-md border-2 border-white leading-none">
+                    {totalQuantity}
+                  </span>
+                </button>
+              )}
+
               <Link
                 href="/menu"
                 className="flex items-center gap-1 bg-mene-orange text-white px-3 py-1.5 rounded-full shadow-sm text-xs font-semibold"
@@ -169,8 +217,8 @@ export default function Navbar() {
                   href={link.href}
                   onClick={() => setIsOpen(false)}
                   className={`flex items-center justify-between px-4 py-3 rounded-2xl text-base font-medium transition-all ${active
-                      ? "text-mene-orange bg-mene-orange/10 font-bold"
-                      : "text-zinc-800 hover:bg-zinc-50 hover:text-mene-orange"
+                    ? "text-mene-orange bg-mene-orange/10 font-bold"
+                    : "text-zinc-800 hover:bg-zinc-50 hover:text-mene-orange"
                     }`}
                 >
                   <span>{link.name}</span>

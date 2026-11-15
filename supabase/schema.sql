@@ -164,3 +164,41 @@ VALUES (
   '{"weekdays": "10:00 - 23:00 WIB", "weekends": "09:00 - 24:00 WIB"}',
   'Selamat datang di Mene Ngopi! Silakan pilih menu di sini lalu antri ke kasir untuk memesan.'
 ) ON CONFLICT (id) DO NOTHING;
+
+-- ==============================================================
+-- 8. STORAGE BUCKET UNTUK GAMBAR / FOTO: mene-images
+-- ==============================================================
+-- Buat bucket penyimpanan foto publik
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'mene-images',
+  'mene-images',
+  true,
+  5242880, -- Maksimal 5 MB
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = true,
+  file_size_limit = 5242880,
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+
+-- Policy RLS Storage: Publik bisa melihat/membaca foto
+DROP POLICY IF EXISTS "Public read mene-images" ON storage.objects;
+CREATE POLICY "Public read mene-images" ON storage.objects
+  FOR SELECT USING (bucket_id = 'mene-images');
+
+-- Policy RLS Storage: Izinkan upload foto ke bucket mene-images
+DROP POLICY IF EXISTS "Allow upload mene-images" ON storage.objects;
+CREATE POLICY "Allow upload mene-images" ON storage.objects
+  FOR INSERT WITH CHECK (bucket_id = 'mene-images');
+
+-- Policy RLS Storage: Izinkan update foto
+DROP POLICY IF EXISTS "Allow update mene-images" ON storage.objects;
+CREATE POLICY "Allow update mene-images" ON storage.objects
+  FOR UPDATE USING (bucket_id = 'mene-images');
+
+-- Policy RLS Storage: Izinkan hapus foto
+DROP POLICY IF EXISTS "Allow delete mene-images" ON storage.objects;
+CREATE POLICY "Allow delete mene-images" ON storage.objects
+  FOR DELETE USING (bucket_id = 'mene-images');
+

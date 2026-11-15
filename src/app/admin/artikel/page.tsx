@@ -18,6 +18,8 @@ import { Article } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import ConfirmModal from "@/components/ConfirmModal";
 import { toast } from "@/components/Toast";
+import { ImageUpload } from "@/components/ImageUpload";
+import { DEFAULT_ARTICLE_IMAGE } from "@/lib/image-upload";
 
 export default function AdminArticlesPage() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -46,7 +48,7 @@ export default function AdminArticlesPage() {
       slug: "",
       category: "Coffee Guide",
       author: "Mene Editorial",
-      cover_image: "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=1200&auto=format&fit=crop",
+      cover_image: DEFAULT_ARTICLE_IMAGE,
       excerpt: "",
       content: "",
       tags: ["Kopi", "Steak", "Mene"],
@@ -176,7 +178,7 @@ export default function AdminArticlesPage() {
                     <td className="py-3 px-4">
                       <div className="relative w-16 h-10 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
                         <Image
-                          src={art.cover_image}
+                          src={art.cover_image || DEFAULT_ARTICLE_IMAGE}
                           alt={art.title}
                           fill
                           className="object-cover"
@@ -239,8 +241,12 @@ export default function AdminArticlesPage() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-zinc-400">
-                    Belum ada artikel yang dibuat.
+                  <td colSpan={7} className="text-center py-14 text-zinc-500">
+                    <BookOpen className="w-8 h-8 text-zinc-300 mx-auto mb-2" />
+                    <p className="font-semibold text-zinc-700">Belum Ada Artikel di Database</p>
+                    <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+                      Daftar artikel blog masih kosong. Klik tombol &ldquo;Tulis Artikel Baru&rdquo; di atas untuk mempublikasikan artikel edukasi atau promo.
+                    </p>
                   </td>
                 </tr>
               )}
@@ -321,23 +327,21 @@ export default function AdminArticlesPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-zinc-700 font-semibold mb-1">
-                  URL Cover Gambar
-                </label>
-                <input
-                  type="url"
-                  value={editingArticle.cover_image || ""}
-                  onChange={(e) =>
-                    setEditingArticle({
-                      ...editingArticle,
-                      cover_image: e.target.value,
-                    })
-                  }
-                  placeholder="https://..."
-                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
-                />
-              </div>
+              <ImageUpload
+                label="Cover Artikel (Header & Thumbnail)"
+                value={editingArticle.cover_image || ""}
+                onChange={(url) =>
+                  setEditingArticle({ ...editingArticle, cover_image: url })
+                }
+                defaultImage={DEFAULT_ARTICLE_IMAGE}
+                folder="articles"
+                aspectRatio="video"
+                onNotify={(type, msg) => {
+                  if (type === "success") toast.success(msg);
+                  else if (type === "error") toast.error(msg);
+                  else toast.info(msg);
+                }}
+              />
 
               <div>
                 <label className="block text-zinc-700 font-semibold mb-1">

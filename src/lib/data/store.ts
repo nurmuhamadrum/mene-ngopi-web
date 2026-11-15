@@ -3,10 +3,14 @@ import {
   initialMenuItems,
   initialArticles,
   initialCafeSettings,
-  initialFeedbacks,
 } from "./initial-data";
 import { Category, MenuItem, Article, CafeSettings, TableInfo, Feedback } from "../types";
 import { createClient, isSupabaseConfigured } from "../supabase/client";
+import {
+  DEFAULT_MENU_IMAGE,
+  DEFAULT_ARTICLE_IMAGE,
+  deleteImageFromStorage,
+} from "../image-upload";
 
 const STORAGE_KEYS = {
   CATEGORIES: "mene_categories_v1",
@@ -43,40 +47,48 @@ function setLocal<T>(key: string, value: T): void {
 
 // ----------------- CATEGORIES -----------------
 export async function getCategories(): Promise<Category[]> {
-  if (typeof window !== "undefined") {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("categories")
-          .select("*")
-          .order("sort_order", { ascending: true });
-        if (!error && data && data.length > 0) return data;
-      } catch (e) {
-        console.warn("Supabase categories query fallback", e);
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (!error && data) {
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.CATEGORIES, data);
+        return data;
       }
+      if (error) {
+        console.warn("Supabase categories error, fallback to local:", error.message);
+      }
+    } catch (e) {
+      console.warn("Supabase categories query exception:", e);
     }
   }
-  return getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
+  return getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, []);
 }
 
 // ----------------- MENU ITEMS -----------------
 export async function getMenuItems(): Promise<MenuItem[]> {
-  if (typeof window !== "undefined") {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("menu_items")
-          .select("*")
-          .order("sort_order", { ascending: true });
-        if (!error && data && data.length > 0) return data;
-      } catch (e) {
-        console.warn("Supabase menu_items query fallback", e);
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("menu_items")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (!error && data) {
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.MENU_ITEMS, data);
+        return data;
       }
+      if (error) {
+        console.warn("Supabase menu_items error, fallback to local:", error.message);
+      }
+    } catch (e) {
+      console.warn("Supabase menu_items query exception:", e);
     }
   }
-  return getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, initialMenuItems);
+  return getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
 }
 
 export async function getMenuItemBySlug(slug: string): Promise<MenuItem | undefined> {
@@ -97,7 +109,7 @@ export async function toggleMenuItemAvailability(id: string, is_available: boole
     }
   }
 
-  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, initialMenuItems);
+  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
   const updated = items.map((item) => (item.id === id ? { ...item, is_available } : item));
   setLocal(STORAGE_KEYS.MENU_ITEMS, updated);
   return true;
@@ -129,8 +141,12 @@ export async function saveMenuItem(item: Partial<MenuItem> & { name: string; pri
     }
   }
 
-  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, initialMenuItems);
+  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
   if (item.id) {
+    const existing = items.find((i) => i.id === item.id);
+    if (existing?.image_url && item.image_url && existing.image_url !== item.image_url) {
+      deleteImageFromStorage(existing.image_url);
+    }
     const updated = items.map((i) => (i.id === item.id ? ({ ...i, ...item } as MenuItem) : i));
     setLocal(STORAGE_KEYS.MENU_ITEMS, updated);
     return savedItem;
@@ -143,7 +159,7 @@ export async function saveMenuItem(item: Partial<MenuItem> & { name: string; pri
       slug: item.slug || item.name.toLowerCase().replace(/\s+/g, "-"),
       description: item.description || "",
       price: item.price,
-      image_url: item.image_url || "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop",
+      image_url: item.image_url || DEFAULT_MENU_IMAGE,
       is_bestseller: !!item.is_bestseller,
       is_available: item.is_available !== false,
       sort_order: items.length + 1,
@@ -155,6 +171,14 @@ export async function saveMenuItem(item: Partial<MenuItem> & { name: string; pri
 }
 
 export async function deleteMenuItem(id: string): Promise<boolean> {
+  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
+  const targetItem = items.find((i) => i.id === id);
+
+  // Jika item memiliki foto kustom di Supabase Storage, hapus filenya
+  if (targetItem?.image_url) {
+    await deleteImageFromStorage(targetItem.image_url);
+  }
+
   const supabase = createClient();
   if (supabase) {
     try {
@@ -164,7 +188,6 @@ export async function deleteMenuItem(id: string): Promise<boolean> {
     }
   }
 
-  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, initialMenuItems);
   const updated = items.filter((i) => i.id !== id);
   setLocal(STORAGE_KEYS.MENU_ITEMS, updated);
   return true;
@@ -172,21 +195,25 @@ export async function deleteMenuItem(id: string): Promise<boolean> {
 
 // ----------------- ARTICLES -----------------
 export async function getArticles(): Promise<Article[]> {
-  if (typeof window !== "undefined") {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("articles")
-          .select("*")
-          .order("published_at", { ascending: false });
-        if (!error && data && data.length > 0) return data;
-      } catch (e) {
-        console.warn("Supabase articles query error", e);
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("articles")
+        .select("*")
+        .order("published_at", { ascending: false });
+      if (!error && data) {
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.ARTICLES, data);
+        return data;
       }
+      if (error) {
+        console.warn("Supabase articles error, fallback to local:", error.message);
+      }
+    } catch (e) {
+      console.warn("Supabase articles query error", e);
     }
   }
-  return getLocal<Article[]>(STORAGE_KEYS.ARTICLES, initialArticles);
+  return getLocal<Article[]>(STORAGE_KEYS.ARTICLES, []);
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
@@ -220,8 +247,12 @@ export async function saveArticle(article: Partial<Article> & { title: string; c
     }
   }
 
-  const articles = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, initialArticles);
+  const articles = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, []);
   if (article.id) {
+    const existing = articles.find((a) => a.id === article.id);
+    if (existing?.cover_image && article.cover_image && existing.cover_image !== article.cover_image) {
+      deleteImageFromStorage(existing.cover_image);
+    }
     const updated = articles.map((a) => (a.id === article.id ? ({ ...a, ...article } as Article) : a));
     setLocal(STORAGE_KEYS.ARTICLES, updated);
     return saved;
@@ -232,7 +263,7 @@ export async function saveArticle(article: Partial<Article> & { title: string; c
       slug: article.slug || article.title.toLowerCase().replace(/\s+/g, "-"),
       excerpt: article.excerpt || article.content.slice(0, 150) + "...",
       content: article.content,
-      cover_image: article.cover_image || "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=1200&auto=format&fit=crop",
+      cover_image: article.cover_image || DEFAULT_ARTICLE_IMAGE,
       author: article.author || "Mene Coffee",
       category: article.category || "Coffee",
       tags: article.tags || ["Kopi", "Mene"],
@@ -249,6 +280,14 @@ export async function saveArticle(article: Partial<Article> & { title: string; c
 }
 
 export async function deleteArticle(id: string): Promise<boolean> {
+  const articles = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, []);
+  const targetArticle = articles.find((a) => a.id === id);
+
+  // Jika artikel memiliki foto cover kustom di Supabase Storage, hapus filenya
+  if (targetArticle?.cover_image) {
+    await deleteImageFromStorage(targetArticle.cover_image);
+  }
+
   const supabase = createClient();
   if (supabase) {
     try {
@@ -258,10 +297,17 @@ export async function deleteArticle(id: string): Promise<boolean> {
     }
   }
 
-  const articles = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, initialArticles);
   const updated = articles.filter((a) => a.id !== id);
   setLocal(STORAGE_KEYS.ARTICLES, updated);
   return true;
+}
+
+function ensureHttps(url?: string): string {
+  if (!url) return "";
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
 }
 
 // ----------------- CAFE SETTINGS -----------------
@@ -276,27 +322,47 @@ export async function getCafeSettings(): Promise<CafeSettings> {
         .maybeSingle();
 
       if (!error && data) {
-        return {
+        const merged: CafeSettings = {
           ...initialCafeSettings,
           ...data,
+          gmaps_link: ensureHttps(data.gmaps_link || initialCafeSettings.gmaps_link),
+          instagram: ensureHttps(data.instagram || initialCafeSettings.instagram),
           is_open_today: data.is_open_today !== undefined ? data.is_open_today : true,
           status_badge_text: data.status_badge_text || "Buka Hari Ini",
           status_badge_subtext: data.status_badge_subtext || "10:00 - 23:00 WIB",
         };
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.SETTINGS, merged);
+        return merged;
+      }
+      if (error) {
+        console.warn("Supabase cafe_settings error, fallback to local:", error.message);
       }
     } catch (e) {
-      console.warn("Supabase settings error", e);
+      console.warn("Supabase settings exception:", e);
     }
   }
-  return getLocal<CafeSettings>(STORAGE_KEYS.SETTINGS, initialCafeSettings);
+  const local = getLocal<CafeSettings>(STORAGE_KEYS.SETTINGS, initialCafeSettings);
+  return {
+    ...initialCafeSettings,
+    ...local,
+    gmaps_link: ensureHttps(local.gmaps_link || initialCafeSettings.gmaps_link),
+    instagram: ensureHttps(local.instagram || initialCafeSettings.instagram),
+  };
 }
 
 export async function saveCafeSettings(settings: CafeSettings): Promise<boolean> {
+  const sanitizedSettings: CafeSettings = {
+    ...settings,
+    gmaps_link: ensureHttps(settings.gmaps_link),
+    instagram: ensureHttps(settings.instagram),
+    tiktok: ensureHttps(settings.tiktok),
+  };
+
   const supabase = createClient();
   if (supabase) {
     try {
       const payload = {
-        ...settings,
+        ...sanitizedSettings,
         id: "default",
         updated_at: new Date().toISOString(),
       };
@@ -316,9 +382,9 @@ export async function saveCafeSettings(settings: CafeSettings): Promise<boolean>
     }
   }
 
-  setLocal(STORAGE_KEYS.SETTINGS, settings);
+  setLocal(STORAGE_KEYS.SETTINGS, sanitizedSettings);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("mene_settings_updated", { detail: settings }));
+    window.dispatchEvent(new CustomEvent("mene_settings_updated", { detail: sanitizedSettings }));
   }
   return true;
 }
@@ -336,21 +402,25 @@ export async function toggleStoreOpenStatus(is_open: boolean): Promise<boolean> 
 
 // ----------------- FEEDBACK / KRITIK & SARAN -----------------
 export async function getFeedbacks(): Promise<Feedback[]> {
-  if (typeof window !== "undefined") {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("feedbacks")
-          .select("*")
-          .order("created_at", { ascending: false });
-        if (!error && data && data.length > 0) return data;
-      } catch (e) {
-        console.warn("Supabase feedbacks query error", e);
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("feedbacks")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) {
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.FEEDBACKS, data);
+        return data;
       }
+      if (error) {
+        console.warn("Supabase feedbacks error, fallback to local:", error.message);
+      }
+    } catch (e) {
+      console.warn("Supabase feedbacks query error", e);
     }
   }
-  return getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, initialFeedbacks);
+  return getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, []);
 }
 
 export async function saveFeedback(fb: {
@@ -384,7 +454,7 @@ export async function saveFeedback(fb: {
     }
   }
 
-  const list = getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, initialFeedbacks);
+  const list = getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, []);
   list.unshift(newFeedback);
   setLocal(STORAGE_KEYS.FEEDBACKS, list);
   return newFeedback;
@@ -400,7 +470,7 @@ export async function deleteFeedback(id: string): Promise<boolean> {
     }
   }
 
-  const list = getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, initialFeedbacks);
+  const list = getLocal<Feedback[]>(STORAGE_KEYS.FEEDBACKS, []);
   const updated = list.filter((f) => f.id !== id);
   setLocal(STORAGE_KEYS.FEEDBACKS, updated);
   return true;

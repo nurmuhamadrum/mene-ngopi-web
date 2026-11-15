@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Utensils,
   MessageSquareHeart,
+  BookOpen,
 } from "lucide-react";
 import { getMenuItems, getArticles, getCafeSettings, getFeedbacks } from "@/lib/data/store";
 import { formatRupiah } from "@/lib/utils";
@@ -380,54 +381,73 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {bestSellers.map((item) => (
-              <div
-                key={item.id}
-                className="bg-zinc-800/80 rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-mene-orange/60 transition-all flex flex-col justify-between"
+          {bestSellers.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {bestSellers.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-zinc-800/80 rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-mene-orange/60 transition-all flex flex-col justify-between"
+                >
+                  <div className="relative aspect-[16/10] w-full bg-zinc-900">
+                    <Image
+                      src={item.image_url}
+                      alt={item.name}
+                      fill
+                      className="object-cover"
+                      loading="lazy"
+                    />
+                    <div className="absolute top-3 left-3 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow">
+                      <Star className="w-3 h-3 fill-current" />
+                      <span>Best Seller</span>
+                    </div>
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] uppercase font-bold text-mene-orange tracking-wider">
+                        {item.category_name}
+                      </span>
+                      <h3 className="text-lg font-bold text-white font-display mt-0.5">
+                        {item.name}
+                      </h3>
+                      <p className="text-xs text-zinc-400 line-clamp-2 mt-1.5 leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-zinc-700/60 flex items-center justify-between">
+                      <span className="text-lg font-extrabold text-white font-display">
+                        {formatRupiah(item.price)}
+                      </span>
+                      <Link
+                        href="/menu"
+                        className="text-xs font-semibold text-mene-orange hover:text-white transition-colors"
+                      >
+                        Lihat di Menu &rarr;
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-zinc-800/60 rounded-3xl p-10 text-center border border-zinc-700/60 space-y-3 max-w-lg mx-auto">
+              <Coffee className="w-10 h-10 text-mene-orange mx-auto opacity-80" />
+              <h3 className="text-lg font-bold text-white font-display">
+                Menu Pilihan Sedang Disiapkan
+              </h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Daftar menu andalan kami sedang diperbarui. Anda dapat menjelajahi katalog menu lengkap atau menghubungi barista kami di outlet.
+              </p>
+              <Link
+                href="/menu"
+                className="inline-flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow"
               >
-                <div className="relative aspect-[16/10] w-full bg-zinc-900">
-                  <Image
-                    src={item.image_url}
-                    alt={item.name}
-                    fill
-                    className="object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-3 left-3 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow">
-                    <Star className="w-3 h-3 fill-current" />
-                    <span>Best Seller</span>
-                  </div>
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[10px] uppercase font-bold text-mene-orange tracking-wider">
-                      {item.category_name}
-                    </span>
-                    <h3 className="text-lg font-bold text-white font-display mt-0.5">
-                      {item.name}
-                    </h3>
-                    <p className="text-xs text-zinc-400 line-clamp-2 mt-1.5 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-zinc-700/60 flex items-center justify-between">
-                    <span className="text-lg font-extrabold text-white font-display">
-                      {formatRupiah(item.price)}
-                    </span>
-                    <Link
-                      href="/menu"
-                      className="text-xs font-semibold text-mene-orange hover:text-white transition-colors"
-                    >
-                      Lihat di Menu &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                <span>Buka Katalog Menu</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -514,53 +534,65 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {latestArticles.map((art) => (
-            <article
-              key={art.id}
-              className="bg-white rounded-3xl overflow-hidden border border-zinc-200/80 hover:shadow-lg transition-all flex flex-col justify-between group"
-            >
-              <div>
-                <div className="relative aspect-[16/9] w-full bg-zinc-100 overflow-hidden">
-                  <Image
-                    src={art.cover_image}
-                    alt={art.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-zinc-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                    {art.category}
+        {latestArticles.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {latestArticles.map((art) => (
+              <article
+                key={art.id}
+                className="bg-white rounded-3xl overflow-hidden border border-zinc-200/80 hover:shadow-lg transition-all flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="relative aspect-[16/9] w-full bg-zinc-100 overflow-hidden">
+                    <Image
+                      src={art.cover_image}
+                      alt={art.title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-zinc-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                      {art.category}
+                    </div>
+                  </div>
+
+                  <div className="p-6">
+                    <div className="flex items-center gap-2 text-xs text-zinc-500 mb-2">
+                      <span>{art.reading_time_minutes} menit baca</span>
+                      <span>•</span>
+                      <span>{art.author}</span>
+                    </div>
+                    <h3 className="font-bold text-lg text-zinc-900 group-hover:text-mene-orange transition-colors font-display line-clamp-2">
+                      {art.title}
+                    </h3>
+                    <p className="text-xs text-zinc-600 line-clamp-3 mt-2 leading-relaxed">
+                      {art.excerpt}
+                    </p>
                   </div>
                 </div>
 
-                <div className="p-6">
-                  <div className="flex items-center gap-2 text-xs text-zinc-500 mb-2">
-                    <span>{art.reading_time_minutes} menit baca</span>
-                    <span>•</span>
-                    <span>{art.author}</span>
-                  </div>
-                  <h3 className="font-bold text-lg text-zinc-900 group-hover:text-mene-orange transition-colors font-display line-clamp-2">
-                    {art.title}
-                  </h3>
-                  <p className="text-xs text-zinc-600 line-clamp-3 mt-2 leading-relaxed">
-                    {art.excerpt}
-                  </p>
+                <div className="p-6 pt-0">
+                  <Link
+                    href={`/artikel/${art.slug}`}
+                    className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
+                  >
+                    <span>Baca Selengkapnya</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
-              </div>
-
-              <div className="p-6 pt-0">
-                <Link
-                  href={`/artikel/${art.slug}`}
-                  className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
-                >
-                  <span>Baca Selengkapnya</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-3xl p-10 text-center border border-dashed border-zinc-200 space-y-2 max-w-lg mx-auto">
+            <BookOpen className="w-8 h-8 text-zinc-300 mx-auto" />
+            <p className="text-sm font-bold text-zinc-700">
+              Belum Ada Artikel yang Diterbitkan
+            </p>
+            <p className="text-xs text-zinc-500">
+              Artikel edukasi kopi dan cerita menarik akan segera dipublikasikan di sini.
+            </p>
+          </div>
+        )}
       </section>
 
       {/* FACILITIES & AMBIANCE */}

@@ -284,6 +284,14 @@ function MenuContent() {
               <MenuCard key={item.id} item={item} onSelect={(i) => setActiveItem(i)} />
             ))}
           </div>
+        ) : menuItems.length === 0 ? (
+          <div className="text-center py-20 bg-white rounded-3xl border border-zinc-200/80 p-8 space-y-3">
+            <Coffee className="w-12 h-12 text-zinc-300 mx-auto" />
+            <h3 className="text-lg font-bold text-zinc-800">Belum Ada Menu yang Tersedia</h3>
+            <p className="text-xs text-zinc-500 max-w-sm mx-auto leading-relaxed">
+              Daftar menu digital sedang disiapkan oleh admin. Silakan tanyakan langsung kepada barista atau staf kami di outlet Mene Ngopi.
+            </p>
+          </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-3xl border border-zinc-200/80 p-8 space-y-3">
             <Coffee className="w-12 h-12 text-zinc-300 mx-auto" />
@@ -298,7 +306,7 @@ function MenuContent() {
                 setSelectedCategory("all");
                 setTypeFilter("all");
               }}
-              className="mt-2 text-xs font-bold text-mene-orange hover:underline"
+              className="mt-2 text-xs font-bold text-mene-orange hover:underline cursor-pointer"
             >
               Reset Filter Pencarian
             </button>

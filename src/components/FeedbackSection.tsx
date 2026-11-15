@@ -242,37 +242,49 @@ export default function FeedbackSection({ initialFeedbacks = [] }: FeedbackSecti
             </div>
 
             <div className="space-y-4">
-              {feedbacks.slice(0, 3).map((fb) => (
-                <div
-                  key={fb.id}
-                  className="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200/80 shadow-sm space-y-2.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-orange-100 text-mene-orange font-bold text-xs flex items-center justify-center">
-                        {fb.name.charAt(0).toUpperCase()}
+              {feedbacks.length > 0 ? (
+                feedbacks.slice(0, 3).map((fb) => (
+                  <div
+                    key={fb.id}
+                    className="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200/80 shadow-sm space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-full bg-orange-100 text-mene-orange font-bold text-xs flex items-center justify-center">
+                          {fb.name.charAt(0).toUpperCase()}
+                        </div>
+                        <span className="font-bold text-zinc-900 text-xs">{fb.name}</span>
                       </div>
-                      <span className="font-bold text-zinc-900 text-xs">{fb.name}</span>
+                      <div className="flex text-amber-400">
+                        {Array.from({ length: fb.rating }).map((_, i) => (
+                          <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex text-amber-400">
-                      {Array.from({ length: fb.rating }).map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                      ))}
+
+                    <p className="text-xs text-zinc-600 italic leading-relaxed">
+                      &ldquo;{fb.message}&rdquo;
+                    </p>
+
+                    <div className="pt-2 border-t border-zinc-100 flex items-center justify-between text-[10px] text-zinc-400">
+                      <span className="bg-zinc-100 px-2 py-0.5 rounded-md font-semibold text-zinc-600">
+                        {fb.category}
+                      </span>
+                      <span>Tervalidasi Pelanggan</span>
                     </div>
                   </div>
-
-                  <p className="text-xs text-zinc-600 italic leading-relaxed">
-                    &ldquo;{fb.message}&rdquo;
+                ))
+              ) : (
+                <div className="bg-white/90 p-6 rounded-2xl border border-dashed border-zinc-200 text-center space-y-2">
+                  <MessageSquareHeart className="w-7 h-7 text-zinc-300 mx-auto" />
+                  <p className="text-xs font-bold text-zinc-700">
+                    Belum ada ulasan yang ditampilkan
                   </p>
-
-                  <div className="pt-2 border-t border-zinc-100 flex items-center justify-between text-[10px] text-zinc-400">
-                    <span className="bg-zinc-100 px-2 py-0.5 rounded-md font-semibold text-zinc-600">
-                      {fb.category}
-                    </span>
-                    <span>Tervalidasi Pelanggan</span>
-                  </div>
+                  <p className="text-[11px] text-zinc-500 leading-relaxed">
+                    Kirim ulasan atau saran pertama Anda melalui formulir di samping!
+                  </p>
                 </div>
-              ))}
+              )}
             </div>
 
             {/* Privacy note */}

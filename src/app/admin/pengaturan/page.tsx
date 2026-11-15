@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Settings, CheckCircle2, Loader2, Clock, Sparkles } from "lucide-react";
+import { Save, Settings, CheckCircle2, Loader2, Clock, Sparkles, ExternalLink } from "lucide-react";
 import { getCafeSettings, saveCafeSettings } from "@/lib/data/store";
 import { CafeSettings } from "@/lib/types";
 import { toast } from "@/components/Toast";
@@ -368,17 +368,38 @@ export default function AdminSettingsPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-zinc-700 font-semibold mb-1">
-              Tautan Google Maps
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-zinc-700 font-semibold">
+                Tautan Google Maps
+              </label>
+              {settings.gmaps_link && (
+                <a
+                  href={
+                    settings.gmaps_link.startsWith("http")
+                      ? settings.gmaps_link
+                      : `https://${settings.gmaps_link}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] text-mene-orange hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  <span>Uji Buka Maps</span>
+                </a>
+              )}
+            </div>
             <input
               type="text"
-              value={settings.gmaps_link}
+              value={settings.gmaps_link || ""}
+              placeholder="https://google.com/maps/..."
               onChange={(e) =>
                 setSettings({ ...settings, gmaps_link: e.target.value })
               }
               className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
             />
+            <p className="text-[10px] text-zinc-400 mt-1">
+              Masukkan tautan Google Maps outlet atau tautan pendek maps.app.goo.gl.
+            </p>
           </div>
 
           <div>

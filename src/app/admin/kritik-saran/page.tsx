@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Sparkles,
+  ChevronDown,
 } from "lucide-react";
 import { getFeedbacks, deleteFeedback } from "@/lib/data/store";
 import { Feedback } from "@/lib/types";
@@ -208,40 +209,47 @@ export default function AdminFeedbackPage() {
           />
         </div>
 
-        {/* Rating Filter */}
-        <div className="flex items-center gap-2">
-          <select
-            value={selectedRating}
-            onChange={(e) =>
-              setSelectedRating(
-                e.target.value === "all" ? "all" : Number(e.target.value)
-              )
-            }
-            className="bg-zinc-50 border border-zinc-200 rounded-2xl px-3.5 py-2.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-mene-orange"
-          >
-            <option value="all">Semua Bintang</option>
-            <option value="5">⭐⭐⭐⭐⭐ (5 Bintang)</option>
-            <option value="4">⭐⭐⭐⭐ (4 Bintang)</option>
-            <option value="3">⭐⭐⭐ (3 Bintang)</option>
-            <option value="2">⭐⭐ (2 Bintang)</option>
-            <option value="1">⭐ (1 Bintang)</option>
-          </select>
+        {/* Rating & Category Filters */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          {/* Rating Filter */}
+          <div className="relative">
+            <select
+              value={selectedRating}
+              onChange={(e) =>
+                setSelectedRating(
+                  e.target.value === "all" ? "all" : Number(e.target.value)
+                )
+              }
+              className="w-full sm:w-auto appearance-none bg-zinc-50 border border-zinc-200 rounded-2xl pl-3.5 pr-8 py-2.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-mene-orange cursor-pointer"
+            >
+              <option value="all">Semua Bintang</option>
+              <option value="5">⭐⭐⭐⭐⭐ (5 Bintang)</option>
+              <option value="4">⭐⭐⭐⭐ (4 Bintang)</option>
+              <option value="3">⭐⭐⭐ (3 Bintang)</option>
+              <option value="2">⭐⭐ (2 Bintang)</option>
+              <option value="1">⭐ (1 Bintang)</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
 
           {/* Category Filter */}
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-zinc-50 border border-zinc-200 rounded-2xl px-3.5 py-2.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-mene-orange"
-          >
-            <option value="all">Semua Kategori</option>
-            {categories
-              .filter((c) => c !== "all")
-              .map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-          </select>
+          <div className="relative">
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full sm:w-auto appearance-none bg-zinc-50 border border-zinc-200 rounded-2xl pl-3.5 pr-8 py-2.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-mene-orange cursor-pointer"
+            >
+              <option value="all">Semua Kategori</option>
+              {categories
+                .filter((c) => c !== "all")
+                .map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
       </div>
 

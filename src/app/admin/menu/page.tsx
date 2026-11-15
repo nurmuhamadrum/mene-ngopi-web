@@ -16,9 +16,12 @@ import {
   Flame,
   Snowflake,
   Loader2,
+  ChevronDown,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal";
 import { toast } from "@/components/Toast";
+import { ImageUpload } from "@/components/ImageUpload";
+import { DEFAULT_MENU_IMAGE } from "@/lib/image-upload";
 import {
   getMenuItems,
   getCategories,
@@ -115,7 +118,7 @@ export default function AdminMenuPage() {
       category_name: categories[0]?.name || "Signature",
       price: 20000,
       description: "",
-      image_url: "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop",
+      image_url: DEFAULT_MENU_IMAGE,
       is_available: true,
       is_bestseller: false,
       has_temperature_options: false,
@@ -195,29 +198,35 @@ export default function AdminMenuPage() {
 
           <div className="grid grid-cols-2 gap-2 w-full md:w-auto md:flex md:items-center">
             {/* Category Select */}
-            <select
-              value={selectedCat}
-              onChange={(e) => setSelectedCat(e.target.value)}
-              className="bg-zinc-50 border border-zinc-300 text-xs text-zinc-800 py-2 px-3 rounded-xl focus:outline-none focus:border-mene-orange font-medium"
-            >
-              <option value="all">Semua Kategori ({items.length})</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={selectedCat}
+                onChange={(e) => setSelectedCat(e.target.value)}
+                className="w-full md:w-auto appearance-none bg-zinc-50 border border-zinc-300 text-xs text-zinc-800 py-2 pl-3.5 pr-8 rounded-xl focus:outline-none focus:border-mene-orange font-medium cursor-pointer"
+              >
+                <option value="all">Semua Kategori ({items.length})</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
 
             {/* Status Filter */}
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="bg-zinc-50 border border-zinc-300 text-xs text-zinc-800 py-2 px-3 rounded-xl focus:outline-none focus:border-mene-orange font-medium"
-            >
-              <option value="all">Semua Status</option>
-              <option value="available">Tersedia Saja</option>
-              <option value="soldout">Habis Saja</option>
-            </select>
+            <div className="relative">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as any)}
+                className="w-full md:w-auto appearance-none bg-zinc-50 border border-zinc-300 text-xs text-zinc-800 py-2 pl-3.5 pr-8 rounded-xl focus:outline-none focus:border-mene-orange font-medium cursor-pointer"
+              >
+                <option value="all">Semua Status</option>
+                <option value="available">Tersedia Saja</option>
+                <option value="soldout">Habis Saja</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
           </div>
         </div>
       </div>
@@ -274,7 +283,7 @@ export default function AdminMenuPage() {
                     <td className="py-3 px-4">
                       <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
                         <Image
-                          src={item.image_url}
+                          src={item.image_url || DEFAULT_MENU_IMAGE}
                           alt={item.name}
                           fill
                           className="object-cover"
@@ -360,6 +369,16 @@ export default function AdminMenuPage() {
                     </td>
                   </tr>
                 ))
+              ) : items.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="text-center py-14 text-zinc-500">
+                    <Coffee className="w-8 h-8 text-zinc-300 mx-auto mb-2" />
+                    <p className="font-semibold text-zinc-700">Belum Ada Menu di Database</p>
+                    <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+                      Daftar menu masih kosong. Klik tombol &ldquo;Tambah Menu Baru&rdquo; di atas untuk mulai memasukkan menu.
+                    </p>
+                  </td>
+                </tr>
               ) : (
                 <tr>
                   <td colSpan={7} className="text-center py-12 text-zinc-400">
@@ -411,19 +430,22 @@ export default function AdminMenuPage() {
                   <label className="block text-zinc-700 font-semibold mb-1">
                     Kategori *
                   </label>
-                  <select
-                    value={editingItem.category_id || categories[0]?.id}
-                    onChange={(e) =>
-                      setEditingItem({ ...editingItem, category_id: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-medium"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={editingItem.category_id || categories[0]?.id}
+                      onChange={(e) =>
+                        setEditingItem({ ...editingItem, category_id: e.target.value })
+                      }
+                      className="w-full appearance-none px-3.5 py-2 pr-9 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-medium cursor-pointer"
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
                 </div>
 
                 <div>
@@ -463,20 +485,21 @@ export default function AdminMenuPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-zinc-700 font-semibold mb-1">
-                  URL Gambar (Foto Menu)
-                </label>
-                <input
-                  type="url"
-                  value={editingItem.image_url || ""}
-                  onChange={(e) =>
-                    setEditingItem({ ...editingItem, image_url: e.target.value })
-                  }
-                  placeholder="https://..."
-                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
-                />
-              </div>
+              <ImageUpload
+                label="Foto Menu"
+                value={editingItem.image_url || ""}
+                onChange={(url) =>
+                  setEditingItem({ ...editingItem, image_url: url })
+                }
+                defaultImage={DEFAULT_MENU_IMAGE}
+                folder="menu"
+                aspectRatio="square"
+                onNotify={(type, msg) => {
+                  if (type === "success") toast.success(msg);
+                  else if (type === "error") toast.error(msg);
+                  else toast.info(msg);
+                }}
+              />
 
               <div className="flex items-center gap-6 pt-2">
                 <label className="flex items-center gap-2 cursor-pointer">

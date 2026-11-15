@@ -81,9 +81,9 @@ export default async function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-5 flex justify-center">
               <div className="w-full max-w-sm bg-white rounded-2xl p-6 border border-amber-200 shadow-sm text-center space-y-4">
-                <div className="relative aspect-[16/9] w-full bg-[#fdfbf7] rounded-xl overflow-hidden border border-amber-100 flex items-center justify-center p-4">
+                <div className="relative aspect-[16/9] w-full bg-white rounded-xl overflow-hidden border border-amber-100 flex items-center justify-center p-4">
                   <Image
-                    src="/images/mene-bakehouse.jpg"
+                    src="/images/mene-bakehouse.png"
                     alt="mene. BAKEHOUSE"
                     fill
                     className="object-contain p-2"

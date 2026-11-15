@@ -305,7 +305,7 @@ function MenuContent() {
           <div className="mb-6 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-stone-50 border border-amber-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-4">
             <div className="relative w-36 h-14 bg-white rounded-xl border border-amber-200/60 p-2 shrink-0 flex items-center justify-center shadow-xs">
               <Image
-                src="/images/mene-bakehouse.jpg"
+                src="/images/mene-bakehouse.png"
                 alt="Mene Bakehouse"
                 fill
                 className="object-contain p-1.5"

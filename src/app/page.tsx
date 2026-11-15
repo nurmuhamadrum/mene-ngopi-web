@@ -444,9 +444,9 @@ export default async function HomePage() {
             {/* Right: Visual Brand Card */}
             <div className="lg:col-span-5 flex flex-col items-center">
               <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border border-amber-200/80 shadow-xl space-y-6">
-                <div className="relative aspect-[16/9] w-full bg-[#fdfbf7] rounded-2xl overflow-hidden border border-amber-100 flex items-center justify-center p-6">
+                <div className="relative aspect-[16/9] w-full bg-white rounded-2xl overflow-hidden border border-amber-100 flex items-center justify-center p-6">
                   <Image
-                    src="/images/mene-bakehouse.jpg"
+                    src="/images/mene-bakehouse.png"
                     alt="mene. BAKEHOUSE Logo"
                     fill
                     className="object-contain p-4"

@@ -87,7 +87,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
+            <Link href="/" className="flex items-center gap-3 group shrink-0">
               <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-mene-border group-hover:scale-105 transition-transform bg-white">
                 <Image
                   src="/images/logo-icon.png"
@@ -108,14 +108,14 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Nav Links */}
-            <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+            <nav className="hidden md:flex items-center gap-0.5 lg:gap-1.5">
               {navLinks.map((link) => {
                 const active = isActive(link.href);
                 return (
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${active
+                    className={`px-3 lg:px-4 py-2 rounded-full text-xs lg:text-sm font-medium transition-all whitespace-nowrap ${active
                       ? "text-mene-orange bg-mene-orange/10 font-semibold"
                       : "text-zinc-700 hover:text-mene-orange hover:bg-zinc-100/70"
                       }`}
@@ -127,10 +127,10 @@ export default function Navbar() {
             </nav>
 
             {/* Live Operational Status Pill & Action CTA */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
               {liveStatus && (
                 <div
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${liveStatus.isOpen
+                  className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border shrink-0 ${liveStatus.isOpen
                       ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                       : "bg-zinc-100 text-zinc-600 border-zinc-200"
                     }`}
@@ -143,43 +143,17 @@ export default function Navbar() {
                 </div>
               )}
 
-              {/* Order Cart trigger button if items in cart */}
+              {/* Compact Cart Icon Button on Desktop */}
               {totalQuantity > 0 && (
                 <button
                   type="button"
                   onClick={() => setIsCartOpen(true)}
-                  className="flex items-center gap-2 bg-zinc-900/95 hover:bg-black text-white pl-3.5 pr-4 py-2 rounded-full text-xs font-bold shadow-md transition-all active:scale-95 border border-zinc-700/80"
-                >
-                  <div className="relative p-1.5 rounded-lg bg-mene-orange text-white flex items-center justify-center">
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 bg-white text-zinc-950 text-[10px] font-black rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
-                      {totalQuantity}
-                    </span>
-                  </div>
-                  <span className="ml-1 text-xs">Pesanan Meja</span>
-                </button>
-              )}
-
-              <Link
-                href="/menu"
-                className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm hover:shadow-md transition-all active:scale-95"
-              >
-                <QrCode className="w-4 h-4" />
-                <span>Lihat Menu Digital</span>
-              </Link>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center gap-2">
-              {totalQuantity > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsCartOpen(true)}
-                  className="relative p-2 rounded-xl bg-mene-orange text-white shadow-sm flex items-center justify-center transition-all active:scale-95"
                   aria-label="Lihat pesanan meja"
+                  title="Daftar Pesanan Meja"
+                  className="relative p-2.5 rounded-full bg-zinc-900/95 hover:bg-black text-white shadow-sm flex items-center justify-center transition-all active:scale-95 border border-zinc-700/80 shrink-0 group"
                 >
-                  <ShoppingBag className="w-5 h-5" />
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-zinc-950 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-md border-2 border-white leading-none">
+                  <ShoppingBag className="w-4 h-4 text-mene-orange" />
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-black rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
                     {totalQuantity}
                   </span>
                 </button>
@@ -187,14 +161,43 @@ export default function Navbar() {
 
               <Link
                 href="/menu"
-                className="flex items-center gap-1 bg-mene-orange text-white px-3 py-1.5 rounded-full shadow-sm text-xs font-semibold"
+                className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-4 lg:px-5 py-2.5 rounded-full text-xs lg:text-sm font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 shrink-0 whitespace-nowrap"
               >
-                <QrCode className="w-3.5 h-3.5" />
-                <span>Menu</span>
+                <QrCode className="w-4 h-4" />
+                <span>Lihat Menu Digital</span>
               </Link>
+            </div>
+
+            {/* Mobile Actions & Menu Button */}
+            <div className="md:hidden flex items-center gap-2">
+              {totalQuantity > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setIsCartOpen(true)}
+                  className="relative p-2.5 rounded-full bg-zinc-900/95 text-white shadow-sm flex items-center justify-center transition-all active:scale-95 border border-zinc-700/80"
+                  aria-label="Lihat pesanan meja"
+                  title="Daftar Pesanan Meja"
+                >
+                  <ShoppingBag className="w-4 h-4 text-mene-orange" />
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-black rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
+                    {totalQuantity}
+                  </span>
+                </button>
+              ) : (
+                pathname !== "/menu" && (
+                  <Link
+                    href="/menu"
+                    className="flex items-center gap-1.5 bg-mene-orange text-white px-3 py-1.5 rounded-full shadow-sm text-xs font-semibold"
+                  >
+                    <QrCode className="w-3.5 h-3.5" />
+                    <span>Menu</span>
+                  </Link>
+                )
+              )}
+
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2.5 rounded-xl text-zinc-700 hover:bg-zinc-100/80 focus:outline-none transition-colors"
+                className="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100/80 focus:outline-none transition-colors"
                 aria-label="Toggle menu"
               >
                 {isOpen ? <X className="w-6 h-6 text-mene-orange" /> : <Menu className="w-6 h-6" />}

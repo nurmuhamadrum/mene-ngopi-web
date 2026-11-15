@@ -73,6 +73,20 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
           )}
         </div>
 
+        {/* Detail View Button on Image Top-Right */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect(item);
+          }}
+          className="absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/50 hover:bg-black/75 text-white backdrop-blur-md flex items-center justify-center transition-all active:scale-90 shadow-sm z-10"
+          aria-label="Lihat detail menu"
+          title="Lihat detail menu"
+        >
+          <Eye className="w-3.5 h-3.5" />
+        </button>
+
         {/* Availability Badge */}
         {!isAvailable && (
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center z-20">
@@ -99,7 +113,7 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
       <div className="p-4 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-bold text-zinc-900 group-hover:text-mene-orange transition-colors text-base line-clamp-1">
+            <h3 className="font-bold text-zinc-900 group-hover:text-mene-orange transition-colors text-sm sm:text-base line-clamp-2 min-h-[2.5rem] leading-snug">
               {item.name}
             </h3>
           </div>
@@ -114,45 +128,34 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
         </div>
 
         {/* Price & Action */}
-        <div className="mt-4 pt-3 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="min-w-0">
-            <span className="text-[10px] text-zinc-400 block font-medium">Harga</span>
-            <span className="text-sm sm:text-base font-extrabold text-mene-dark font-display truncate block">
+        <div className="mt-3 pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-2">
+          <div className="shrink-0 min-w-0">
+            <span className="text-[10px] text-zinc-400 block font-medium leading-none mb-0.5">Harga</span>
+            <span className="text-xs sm:text-sm lg:text-base font-extrabold text-mene-dark font-display whitespace-nowrap block">
               {formatRupiah(item.price)}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 w-full sm:w-auto">
-            {isAvailable && (
-              <button
-                type="button"
-                onClick={handleQuickAdd}
-                aria-label={`Tambah ${item.name} ke pesanan`}
-                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-2xs ${
-                  cartItemCount > 0
-                    ? "bg-mene-orange text-white shadow-orange-950/20"
-                    : "bg-orange-50 text-mene-orange hover:bg-orange-100 border border-orange-200/80"
-                }`}
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
-                <span>Pesan</span>
-                {cartItemCount > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1 bg-white text-mene-orange rounded-full text-[10px] font-black flex items-center justify-center leading-none ml-0.5 shrink-0 shadow-2xs">
-                    {cartItemCount}
-                  </span>
-                )}
-              </button>
-            )}
-
+          {isAvailable && (
             <button
               type="button"
-              className="flex items-center justify-center gap-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-2.5 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95 shrink-0"
-              aria-label="Lihat detail menu"
+              onClick={handleQuickAdd}
+              aria-label={`Tambah ${item.name} ke pesanan`}
+              className={`relative flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-2xs whitespace-nowrap shrink-0 ${
+                cartItemCount > 0
+                  ? "bg-mene-orange text-white shadow-orange-950/20"
+                  : "bg-orange-50 text-mene-orange hover:bg-orange-100 border border-orange-200/80"
+              }`}
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Detail</span>
+              <Plus className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
+              <span>Pesan</span>
+              {cartItemCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 bg-zinc-950 text-white rounded-full text-[10px] font-black flex items-center justify-center leading-none ml-0.5 shadow-2xs">
+                  {cartItemCount}
+                </span>
+              )}
             </button>
-          </div>
+          )}
         </div>
       </div>
     </div>

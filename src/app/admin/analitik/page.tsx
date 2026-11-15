@@ -32,6 +32,8 @@ export default function AdminAnalyticsPage() {
   const [filterSource, setFilterSource] = useState<string>("all");
   const [filterDevice, setFilterDevice] = useState<string>("all");
   const [searchLog, setSearchLog] = useState("");
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
 
   const loadData = async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -71,6 +73,17 @@ export default function AdminAnalyticsPage() {
       return true;
     });
   }, [summary.recentVisits, filterSource, filterDevice, searchLog]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchLog, filterSource, filterDevice, pageSize]);
+
+  const totalPages = Math.ceil(filteredVisits.length / pageSize) || 1;
+  const paginatedVisits = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredVisits.slice(startIndex, startIndex + pageSize);
+  }, [filteredVisits, currentPage, pageSize]);
 
   // Calculate highest traffic day in chart for relative height
   const maxViews = useMemo(() => {
@@ -455,6 +468,18 @@ export default function AdminAnalyticsPage() {
               <option value="desktop">Desktop</option>
               <option value="tablet">Tablet</option>
             </select>
+
+            {/* Rows Per Page */}
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="bg-zinc-50 border border-zinc-200 text-xs text-zinc-700 py-1.5 px-2.5 rounded-xl focus:outline-none"
+              title="Jumlah baris per halaman"
+            >
+              <option value={10}>10 baris</option>
+              <option value={20}>20 baris</option>
+              <option value={50}>50 baris</option>
+            </select>
           </div>
         </div>
 
@@ -472,14 +497,14 @@ export default function AdminAnalyticsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {filteredVisits.length === 0 ? (
+              {paginatedVisits.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-zinc-400">
                     Tidak ada catatan kunjungan yang cocok dengan filter.
                   </td>
                 </tr>
               ) : (
-                filteredVisits.map((item) => {
+                paginatedVisits.map((item) => {
                   const visitDate = new Date(item.created_at);
                   const formattedTime = visitDate.toLocaleTimeString("id-ID", {
                     hour: "2-digit",
@@ -540,6 +565,48 @@ export default function AdminAnalyticsPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Pagination & Count Controls */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-zinc-100 text-xs text-zinc-500">
+          <div>
+            Menampilkan{" "}
+            <span className="font-bold text-zinc-800">
+              {filteredVisits.length === 0
+                ? "0"
+                : `${(currentPage - 1) * pageSize + 1} - ${Math.min(
+                    currentPage * pageSize,
+                    filteredVisits.length
+                  )}`}
+            </span>{" "}
+            dari <span className="font-bold text-zinc-800">{filteredVisits.length}</span> kunjungan
+          </div>
+
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 disabled:opacity-40 disabled:hover:bg-white text-xs font-semibold transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+              >
+                ← Sebelumnya
+              </button>
+
+              <span className="px-2 font-medium text-zinc-600">
+                Halaman {currentPage} dari {totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                className="px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 disabled:opacity-40 disabled:hover:bg-white text-xs font-semibold transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+              >
+                Selanjutnya →
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

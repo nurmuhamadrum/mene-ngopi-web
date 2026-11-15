@@ -179,3 +179,26 @@ html {
 .animate-toast-out {
   animation: toast-out 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Print Styles for QR Card & Clean Printing */
+@media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* Force hide all administrative headers, sidebars, navigations, and buttons */
+  header,
+  nav,
+  aside,
+  footer,
+  .print\:hidden {
+    display: none !important;
+  }
+}
+

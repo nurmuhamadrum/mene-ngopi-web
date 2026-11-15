@@ -93,16 +93,16 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="flex min-h-screen bg-zinc-50 text-zinc-900 print:bg-white print:block print:min-h-0">
       {/* Sidebar handles both desktop static & mobile slide-over */}
       <AdminSidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto min-h-screen">
-        {/* Responsive Admin Header */}
-        <header className="h-16 border-b border-zinc-200 bg-white/95 backdrop-blur px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto min-h-screen print:overflow-visible print:min-h-0 print:block">
+        {/* Responsive Admin Header - Always hidden on print */}
+        <header className="print:hidden h-16 border-b border-zinc-200 bg-white/95 backdrop-blur px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
           <div className="flex items-center gap-2.5">
             {/* Hamburger Button on Mobile */}
             <button
@@ -150,7 +150,7 @@ export default function AdminLayout({
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 lg:p-8 flex-1 min-w-0">{children}</main>
+        <main className="p-4 sm:p-6 lg:p-8 flex-1 min-w-0 print:p-0 print:m-0 print:block">{children}</main>
       </div>
     </div>
   );

@@ -221,13 +221,13 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
   return (
     <>
       {/* 1. Desktop Static Sidebar */}
-      <aside className="hidden md:flex w-64 bg-white text-zinc-900 flex-col justify-between border-r border-zinc-200 shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
+      <aside className="print:hidden hidden md:flex w-64 bg-white text-zinc-900 flex-col justify-between border-r border-zinc-200 shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
         {renderSidebarContent(false)}
       </aside>
 
       {/* 2. Mobile Slide-in Drawer */}
       <div
-        className={`fixed inset-0 z-50 md:hidden transition-all duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        className={`print:hidden fixed inset-0 z-50 md:hidden transition-all duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
           }`}
       >
         {/* Backdrop */}

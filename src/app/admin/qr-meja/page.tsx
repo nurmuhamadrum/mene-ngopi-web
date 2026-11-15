@@ -79,7 +79,7 @@ export default function AdminTableQRPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-5xl print:space-y-0 print:max-w-none print:w-full print:m-0 print:p-0">
       {/* Top Header - Hidden on Print */}
       <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -144,8 +144,8 @@ export default function AdminTableQRPage() {
       </div>
 
       {/* Printable Card Preview / Print Container */}
-      <div className="flex justify-center">
-        <div className="bg-white border-2 border-zinc-300 rounded-3xl p-8 sm:p-10 shadow-xl max-w-sm w-full flex flex-col items-center text-center relative overflow-hidden print:border-zinc-500 print:shadow-none print:w-[380px] print:m-0 print:p-6 print:rounded-2xl">
+      <div className="flex justify-center print:flex print:items-center print:justify-center print:w-full print:m-0 print:p-0">
+        <div className="bg-white border-2 border-zinc-300 rounded-3xl p-8 sm:p-10 shadow-xl max-w-sm w-full flex flex-col items-center text-center relative overflow-hidden print:border-2 print:border-zinc-800 print:shadow-none print:w-[360px] print:mx-auto print:my-0 print:p-8 print:rounded-3xl">
           {/* Header Brand */}
           <div className="space-y-1.5">
             <div className="relative w-16 h-16 mx-auto">

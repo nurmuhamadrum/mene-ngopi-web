@@ -76,6 +76,57 @@ export default async function AboutPage() {
           </div>
         </div>
 
+        {/* Mene Bakehouse Sub-Brand Section */}
+        <div className="bg-gradient-to-br from-amber-50 via-orange-50/40 to-stone-50 rounded-3xl p-8 sm:p-12 border border-amber-200/80 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div className="md:col-span-5 flex justify-center">
+              <div className="w-full max-w-sm bg-white rounded-2xl p-6 border border-amber-200 shadow-sm text-center space-y-4">
+                <div className="relative aspect-[16/9] w-full bg-[#fdfbf7] rounded-xl overflow-hidden border border-amber-100 flex items-center justify-center p-4">
+                  <Image
+                    src="/images/mene-bakehouse.jpg"
+                    alt="mene. BAKEHOUSE"
+                    fill
+                    className="object-contain p-2"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full inline-block">
+                    Stand Khusus Pastry & Bakery
+                  </span>
+                  <p className="text-xs text-zinc-500">
+                    Masih dalam satu gerai Mene — stand terpisah untuk pengalaman viennoiserie terbaik.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-7 space-y-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-200/60 px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+                <span>🥐</span>
+                <span>Sub-Brand Baru Kami</span>
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display">
+                Mene Bakehouse: Sentuhan Artisan Viennoiserie
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                Untuk melengkapi pengalaman kuliner Anda di Mene, kami menghadirkan sub-brand khusus: <strong>Mene Bakehouse</strong>. Berada dalam satu gerai yang sama dengan Mene, Mene Bakehouse berfokus pada aneka pastry artisanal, butter croissant, cromboloni, dan bakery lezat.
+              </p>
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                Setiap adonan difermentasi dengan cermat dan dipanggang segar setiap pagi (*freshly baked*) menggunakan 100% French butter untuk memastikan lapisan yang renyah (*flaky*) dan aroma harum yang menggugah selera. Anda dapat langsung mengunjungi stand Mene Bakehouse di area gerai kami.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/menu?type=pastry"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-amber-800 hover:text-amber-950 bg-white border border-amber-300 hover:bg-amber-100/60 px-4 py-2.5 rounded-xl shadow-xs transition-all"
+                >
+                  <span>Lihat Menu Mene Bakehouse</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Brand Values */}
         <div className="bg-white rounded-3xl p-8 sm:p-12 border border-zinc-200/80 space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">

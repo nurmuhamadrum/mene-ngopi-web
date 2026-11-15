@@ -361,6 +361,121 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* MENE BAKEHOUSE SUB-BRAND SPOTLIGHT */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[32px] sm:rounded-[40px] bg-gradient-to-br from-amber-50 via-orange-50/40 to-stone-50 border border-amber-200/80 p-8 sm:p-12 lg:p-16 shadow-lg">
+          {/* Subtle background decoration */}
+          <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-amber-200/30 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-80 h-80 bg-orange-200/20 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left: Brand Intro & Story */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-amber-300/80 text-amber-900 text-xs font-bold shadow-xs">
+                <span className="text-sm">🥐</span>
+                <span className="uppercase tracking-wider">Sub-Brand Spesial</span>
+                <span className="text-amber-300">•</span>
+                <span className="text-zinc-600 font-medium">Satu Lokasi, Stand Khusus</span>
+              </div>
+
+              <div className="space-y-3">
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-900 font-display tracking-tight leading-tight">
+                  mene. <span className="text-amber-800">BAKEHOUSE</span>
+                </h2>
+                <p className="text-base sm:text-lg text-zinc-700 font-medium">
+                  Artisan Pastry & Bakery — Dipanggang Hangat Setiap Hari di Gerai Mene
+                </p>
+                <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
+                  Menikmati kopi kini makin sempurna dengan aneka viennoiserie dan pastry renyah khas <strong>Mene Bakehouse</strong>. Hadir di stand khusus dalam gerai Mene, kami menyajikan butter croissant autentik, cromboloni lumer, dan aneka artisan pastry yang dipanggang segar setiap pagi menggunakan bahan premium terbaik.
+                </p>
+              </div>
+
+              {/* Feature Points */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                <div className="flex items-start gap-3 bg-white/90 p-3.5 rounded-2xl border border-amber-200/70 shadow-xs">
+                  <span className="text-lg">🥐</span>
+                  <div>
+                    <h4 className="text-xs font-bold text-zinc-900">Fresh from the Oven</h4>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">Dipanggang segar setiap pagi dengan aroma buttery yang memikat.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 bg-white/90 p-3.5 rounded-2xl border border-amber-200/70 shadow-xs">
+                  <span className="text-lg">🧈</span>
+                  <div>
+                    <h4 className="text-xs font-bold text-zinc-900">100% French Butter</h4>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">Tekstur berlapis renyah (flaky) di luar, lembut lumer di dalam.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 bg-white/90 p-3.5 rounded-2xl border border-amber-200/70 shadow-xs">
+                  <span className="text-lg">☕</span>
+                  <div>
+                    <h4 className="text-xs font-bold text-zinc-900">Perfect Coffee Pairing</h4>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">Pasangan serasi untuk secangkir Latte, Americano, maupun Kopi MENE.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 bg-white/90 p-3.5 rounded-2xl border border-amber-200/70 shadow-xs">
+                  <span className="text-lg">📍</span>
+                  <div>
+                    <h4 className="text-xs font-bold text-zinc-900">Satu Tempat, Berbeda Stand</h4>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">Berada di dalam outlet Mene. Pesan kopi di kasir, pastry di stand Bakehouse!</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* CTAs */}
+              <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                <Link
+                  href="/menu?type=pastry"
+                  className="inline-flex items-center gap-2 bg-zinc-900 hover:bg-black text-white px-6 py-3.5 rounded-2xl font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95"
+                >
+                  <span>Lihat Menu Mene Bakehouse</span>
+                  <ArrowRight className="w-4 h-4 text-amber-400" />
+                </Link>
+                <Link
+                  href="/lokasi"
+                  className="inline-flex items-center gap-2 bg-white hover:bg-amber-100/50 text-amber-950 border border-amber-300 px-5 py-3.5 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-xs"
+                >
+                  <MapPin className="w-4 h-4 text-amber-600" />
+                  <span>Kunjungi Stand di Outlet</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right: Visual Brand Card */}
+            <div className="lg:col-span-5 flex flex-col items-center">
+              <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border border-amber-200/80 shadow-xl space-y-6">
+                <div className="relative aspect-[16/9] w-full bg-[#fdfbf7] rounded-2xl overflow-hidden border border-amber-100 flex items-center justify-center p-6">
+                  <Image
+                    src="/images/mene-bakehouse.jpg"
+                    alt="mene. BAKEHOUSE Logo"
+                    fill
+                    className="object-contain p-4"
+                    priority
+                  />
+                </div>
+
+                <div className="space-y-3 text-center">
+                  <span className="inline-block text-[11px] font-bold tracking-widest uppercase text-amber-800 bg-amber-100/80 px-3 py-1 rounded-full">
+                    Artisan Viennoiserie & Bakery
+                  </span>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    Nikmati croissant hangat langsung dari oven kami saat Anda bekerja, santai, atau berkumpul bersama sahabat di Mene.
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    Tersedia Setiap Hari
+                  </span>
+                  <span className="font-semibold text-amber-900">Stand Khusus Pastry</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* BEST SELLER MENU SHOWCASE */}
       <section className="bg-zinc-900 text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">

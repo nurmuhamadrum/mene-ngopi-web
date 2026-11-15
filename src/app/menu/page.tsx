@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, Suspense } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
   QrCode,
@@ -20,14 +21,32 @@ import { MenuItem, Category, CafeSettings } from "@/lib/types";
 import { getCategories, getMenuItems, getCafeSettings } from "@/lib/data/store";
 
 function MenuContent() {
+  const searchParams = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [typeFilter, setTypeFilter] = useState<"all" | "beverage" | "food" | "bestseller">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | "beverage" | "food" | "pastry" | "bestseller">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState<MenuItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Sync initial filter from URL params (e.g. ?type=pastry or ?category=cat-bakehouse)
+  useEffect(() => {
+    const typeParam = searchParams.get("type");
+    const catParam = searchParams.get("category");
+    if (typeParam === "pastry" || catParam === "bakehouse" || catParam === "cat-bakehouse") {
+      setTypeFilter("pastry");
+    } else if (typeParam === "beverage") {
+      setTypeFilter("beverage");
+    } else if (typeParam === "food") {
+      setTypeFilter("food");
+    } else if (typeParam === "bestseller") {
+      setTypeFilter("bestseller");
+    } else if (catParam) {
+      setSelectedCategory(catParam);
+    }
+  }, [searchParams]);
 
   // Load menu & category data
   useEffect(() => {
@@ -83,6 +102,15 @@ function MenuContent() {
       if (typeFilter === "food") {
         const cat = categories.find((c) => c.id === item.category_id);
         if (cat && cat.type !== "food" && cat.type !== "dessert") return false;
+      }
+      if (typeFilter === "pastry") {
+        const cat = categories.find((c) => c.id === item.category_id);
+        const isPastry =
+          item.category_id === "cat-bakehouse" ||
+          cat?.type === "pastry" ||
+          item.category_name?.toLowerCase().includes("bakehouse") ||
+          item.category_name?.toLowerCase().includes("pastry");
+        if (!isPastry) return false;
       }
 
       // Category tab filter
@@ -209,6 +237,21 @@ function MenuContent() {
                 <UtensilsCrossed className="w-3 h-3" />
                 <span>Makanan</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTypeFilter("pastry");
+                  setSelectedCategory("all");
+                }}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                  typeFilter === "pastry"
+                    ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-sm"
+                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                }`}
+              >
+                <span>🥐</span>
+                <span>Mene Bakehouse</span>
+              </button>
             </div>
           </div>
 
@@ -255,6 +298,35 @@ function MenuContent() {
 
       {/* Menu Cards Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        {/* Mene Bakehouse Spotlight Banner when pastry filter is active */}
+        {(typeFilter === "pastry" ||
+          selectedCategory === "cat-bakehouse" ||
+          selectedCategory.toLowerCase().includes("bakehouse")) && (
+          <div className="mb-6 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-stone-50 border border-amber-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+            <div className="relative w-36 h-14 bg-white rounded-xl border border-amber-200/60 p-2 shrink-0 flex items-center justify-center shadow-xs">
+              <Image
+                src="/images/mene-bakehouse.jpg"
+                alt="Mene Bakehouse"
+                fill
+                className="object-contain p-1.5"
+              />
+            </div>
+            <div className="text-center sm:text-left flex-1">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-900 bg-amber-200/60 px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
+                <span>🥐 Stand Pastry Khusus</span>
+                <span>•</span>
+                <span>Freshly Baked Everyday</span>
+              </div>
+              <h3 className="font-bold text-sm sm:text-base text-zinc-900">
+                Mene Bakehouse — Artisan Pastry & Bakery
+              </h3>
+              <p className="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+                Aneka croissant buttery, cromboloni renyah, dan pastry artisanal yang dipanggang hangat setiap hari. Nikmati dan pesan langsung di stand khusus Mene Bakehouse di dalam gerai Mene.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Results Info */}
         <div className="flex items-center justify-between text-xs text-zinc-500 mb-6">
           <span>Menampilkan {filteredItems.length} menu</span>

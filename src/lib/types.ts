@@ -1,4 +1,4 @@
-export type CategoryType = "beverage" | "food" | "dessert" | "additional";
+export type CategoryType = "beverage" | "food" | "dessert" | "additional" | "pastry";
 
 export interface Category {
   id: string;

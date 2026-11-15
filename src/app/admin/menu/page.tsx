@@ -296,7 +296,16 @@ export default function AdminMenuPage() {
                         {item.description}
                       </p>
                     </td>
-                    <td className="py-3 px-4 text-zinc-600 font-medium">{item.category_name}</td>
+                    <td className="py-3 px-4 text-zinc-600 font-medium">
+                      <span>{item.category_name}</span>
+                      {(item.category_id === "cat-bakehouse" ||
+                        item.category_name?.toLowerCase().includes("bakehouse") ||
+                        item.category_name?.toLowerCase().includes("pastry")) && (
+                        <span className="block mt-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60 w-fit">
+                          🥐 Stand Bakehouse
+                        </span>
+                      )}
+                    </td>
                     <td className="py-3 px-4 font-bold text-zinc-800 font-display">
                       {formatRupiah(item.price)}
                       {item.has_temperature_options && (

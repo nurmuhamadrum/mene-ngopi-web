@@ -127,6 +127,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/menu?type=pastry" className="hover:text-amber-400 transition-colors flex items-center gap-1.5 text-amber-200/90 font-medium">
+                  <span>🥐</span>
+                  <span>Mene Bakehouse (Pastry)</span>
+                </Link>
+              </li>
+              <li>
                 <Link href="/artikel" className="hover:text-mene-orange transition-colors">
                   Artikel & Cerita Kopi
                 </Link>

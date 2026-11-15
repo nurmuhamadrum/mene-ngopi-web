@@ -147,7 +147,8 @@ INSERT INTO categories (id, name, slug, type, sort_order) VALUES
 ('cat-dimsum', 'Dimsum', 'dimsum', 'food', 10),
 ('cat-cemilan', 'Cemilan', 'cemilan', 'food', 11),
 ('cat-dessert', 'Dessert', 'dessert', 'dessert', 12),
-('cat-additional', 'Additional', 'additional', 'additional', 13)
+('cat-bakehouse', 'Mene Bakehouse (Pastry)', 'bakehouse', 'pastry', 13),
+('cat-additional', 'Additional', 'additional', 'additional', 14)
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, type = EXCLUDED.type, sort_order = EXCLUDED.sort_order;
 
 INSERT INTO cafe_settings (id, name, tagline, description, address, city, postal_code, phone, whatsapp, instagram, opening_hours, announcement)

@@ -12,6 +12,10 @@ interface MenuCardProps {
 
 export default function MenuCard({ item, onSelect }: MenuCardProps) {
   const isAvailable = item.is_available;
+  const isBakehouse =
+    item.category_id === "cat-bakehouse" ||
+    item.category_name?.toLowerCase().includes("bakehouse") ||
+    item.category_name?.toLowerCase().includes("pastry");
 
   return (
     <div
@@ -46,6 +50,11 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
           {item.is_recommended && !item.is_bestseller && (
             <span className="bg-mene-orange text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
               Rekomendasi
+            </span>
+          )}
+          {isBakehouse && (
+            <span className="flex items-center gap-1 bg-zinc-900/90 text-amber-300 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm backdrop-blur-sm">
+              <span>🥐 Bakehouse</span>
             </span>
           )}
         </div>
@@ -83,6 +92,11 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
           <p className="text-xs text-zinc-500 line-clamp-2 mt-1 leading-relaxed">
             {item.description}
           </p>
+          {isBakehouse && (
+            <div className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70">
+              <span>🥐 Stand Mene Bakehouse</span>
+            </div>
+          )}
         </div>
 
         {/* Price & Action */}

@@ -37,6 +37,11 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
 
   if (!item) return null;
 
+  const isBakehouse =
+    item.category_id === "cat-bakehouse" ||
+    item.category_name?.toLowerCase().includes("bakehouse") ||
+    item.category_name?.toLowerCase().includes("pastry");
+
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
@@ -78,9 +83,16 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
           </button>
 
           <div className="absolute bottom-4 left-4 right-4 text-white">
-            <span className="text-[11px] uppercase font-bold tracking-wider text-mene-orange bg-black/50 px-2.5 py-1 rounded-md backdrop-blur-sm">
-              {item.category_name}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] uppercase font-bold tracking-wider text-mene-orange bg-black/50 px-2.5 py-1 rounded-md backdrop-blur-sm">
+                {item.category_name}
+              </span>
+              {isBakehouse && (
+                <span className="text-[11px] font-bold text-amber-300 bg-black/60 border border-amber-500/30 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
+                  🥐 Mene Bakehouse
+                </span>
+              )}
+            </div>
             <h2 className="text-2xl font-bold font-display mt-1.5 text-white drop-shadow-sm">
               {item.name}
             </h2>
@@ -92,6 +104,26 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
 
         {/* Content Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5">
+          {/* Sub-brand highlight for Bakehouse */}
+          {isBakehouse && (
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3.5">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 text-lg shadow-sm">
+                🥐
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-bold text-amber-950 text-xs">Mene Bakehouse</span>
+                  <span className="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-bold">
+                    Stand Khusus Pastry
+                  </span>
+                </div>
+                <p className="text-[11px] text-amber-900/80 leading-relaxed">
+                  Pastry artisanal ini dipanggang fresh setiap hari. Pemesanan dan pengambilan langsung di stand khusus Mene Bakehouse (masih dalam satu gerai dengan Mene).
+                </p>
+              </div>
+            </div>
+          )}
+
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
               Deskripsi Menu

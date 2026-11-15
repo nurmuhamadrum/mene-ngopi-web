@@ -18,16 +18,20 @@ import {
   Store,
   Sparkles,
   Loader2,
+  BarChart3,
+  Users,
+  Eye,
 } from "lucide-react";
 import {
   getMenuItems,
   getArticles,
   getCafeSettings,
   getFeedbacks,
+  getVisitorLogs,
   toggleMenuItemAvailability,
   toggleStoreOpenStatus,
 } from "@/lib/data/store";
-import { MenuItem, Article, CafeSettings, Feedback } from "@/lib/types";
+import { MenuItem, Article, CafeSettings, Feedback, VisitorLog } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { toast } from "@/components/Toast";
@@ -38,6 +42,7 @@ export default function AdminDashboardPage() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
+  const [visitorLogs, setVisitorLogs] = useState<VisitorLog[]>([]);
   const [isSupabase, setIsSupabase] = useState(false);
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -46,16 +51,18 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     async function loadStats() {
       setLoading(true);
-      const [items, arts, sett, fbs] = await Promise.all([
+      const [items, arts, sett, fbs, visits] = await Promise.all([
         getMenuItems(),
         getArticles(),
         getCafeSettings(),
         getFeedbacks(),
+        getVisitorLogs(300),
       ]);
       setMenuItems(items);
       setArticles(arts);
       setSettings(sett);
       setFeedbacks(fbs);
+      setVisitorLogs(visits);
       setIsSupabase(isSupabaseConfigured());
       setLoading(false);
     }
@@ -288,6 +295,27 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
+            {/* Visitor Traffic */}
+            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2">
+              <div className="flex items-center justify-between text-zinc-500">
+                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+                  Kunjungan Web
+                </span>
+                <div className="p-1.5 sm:p-2 bg-sky-100 text-sky-600 rounded-xl">
+                  <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                </div>
+              </div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display">
+                {visitorLogs.length}
+              </div>
+              <Link
+                href="/admin/analitik"
+                className="text-[11px] sm:text-xs text-sky-600 hover:underline font-bold block"
+              >
+                Lihat analitik →
+              </Link>
+            </div>
+
             {/* Best Sellers */}
             <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2">
               <div className="flex items-center justify-between text-zinc-500">
@@ -327,22 +355,6 @@ export default function AdminDashboardPage() {
               >
                 Lihat ulasan →
               </Link>
-            </div>
-
-            {/* Total Articles */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-1.5 sm:space-y-2">
-              <div className="flex items-center justify-between text-zinc-500">
-                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
-                  Artikel SEO
-                </span>
-                <div className="p-1.5 sm:p-2 bg-sky-100 text-sky-600 rounded-xl">
-                  <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </div>
-              </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 font-display">
-                {articles.length}
-              </div>
-              <p className="text-[11px] sm:text-xs text-zinc-500">Traffic Google</p>
             </div>
 
             {/* Universal Table QR */}

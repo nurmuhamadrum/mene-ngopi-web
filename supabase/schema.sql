@@ -97,12 +97,32 @@ CREATE TABLE IF NOT EXISTS feedbacks (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 7. ROW LEVEL SECURITY (RLS) POLICIES
+-- 7. TABEL VISITOR ANALYTICS (PENGUNJUNG WEB)
+CREATE TABLE IF NOT EXISTS analytics_visits (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  path TEXT NOT NULL DEFAULT '/',
+  referrer TEXT,
+  source VARCHAR(50) DEFAULT 'direct', -- 'qr_table', 'instagram', 'tiktok', 'google', 'direct', 'other'
+  table_number VARCHAR(50),
+  device_type VARCHAR(20) DEFAULT 'mobile', -- 'mobile', 'tablet', 'desktop'
+  browser VARCHAR(50),
+  os VARCHAR(50),
+  screen_resolution VARCHAR(50),
+  session_id VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_analytics_created_at ON analytics_visits(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_analytics_path ON analytics_visits(path);
+CREATE INDEX IF NOT EXISTS idx_analytics_source ON analytics_visits(source);
+
+-- 8. ROW LEVEL SECURITY (RLS) POLICIES
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE menu_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cafe_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE feedbacks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_visits ENABLE ROW LEVEL SECURITY;
 
 -- Drop policy lama jika ada
 DROP POLICY IF EXISTS "Public read categories" ON categories;
@@ -110,11 +130,14 @@ DROP POLICY IF EXISTS "Public read menu_items" ON menu_items;
 DROP POLICY IF EXISTS "Public read articles" ON articles;
 DROP POLICY IF EXISTS "Public read settings" ON cafe_settings;
 DROP POLICY IF EXISTS "Public read feedbacks" ON feedbacks;
+DROP POLICY IF EXISTS "Public read analytics" ON analytics_visits;
 DROP POLICY IF EXISTS "Allow write categories" ON categories;
 DROP POLICY IF EXISTS "Allow write menu_items" ON menu_items;
 DROP POLICY IF EXISTS "Allow write articles" ON articles;
 DROP POLICY IF EXISTS "Allow write settings" ON cafe_settings;
 DROP POLICY IF EXISTS "Allow write feedbacks" ON feedbacks;
+DROP POLICY IF EXISTS "Allow insert analytics" ON analytics_visits;
+DROP POLICY IF EXISTS "Allow write analytics" ON analytics_visits;
 
 -- Izinkan publik membaca semua menu, artikel, pengaturan, dan feedback
 CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
@@ -122,6 +145,7 @@ CREATE POLICY "Public read menu_items" ON menu_items FOR SELECT USING (true);
 CREATE POLICY "Public read articles" ON articles FOR SELECT USING (true);
 CREATE POLICY "Public read settings" ON cafe_settings FOR SELECT USING (true);
 CREATE POLICY "Public read feedbacks" ON feedbacks FOR SELECT USING (true);
+CREATE POLICY "Public read analytics" ON analytics_visits FOR SELECT USING (true);
 
 -- Izinkan authenticated user (Admin login) atau write access
 CREATE POLICY "Allow write categories" ON categories FOR ALL USING (true);
@@ -129,6 +153,7 @@ CREATE POLICY "Allow write menu_items" ON menu_items FOR ALL USING (true);
 CREATE POLICY "Allow write articles" ON articles FOR ALL USING (true);
 CREATE POLICY "Allow write settings" ON cafe_settings FOR ALL USING (true);
 CREATE POLICY "Allow write feedbacks" ON feedbacks FOR ALL USING (true);
+CREATE POLICY "Allow write analytics" ON analytics_visits FOR ALL USING (true);
 
 -- ==============================================================
 -- 7. SEED DATA AWAL (KATEGORI & 60+ MENU LENGKAP)

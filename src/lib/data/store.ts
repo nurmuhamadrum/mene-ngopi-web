@@ -4,7 +4,7 @@ import {
   initialArticles,
   initialCafeSettings,
 } from "./initial-data";
-import { Category, MenuItem, Article, CafeSettings, TableInfo, Feedback } from "../types";
+import { Category, MenuItem, Article, CafeSettings, TableInfo, Feedback, VisitorLog } from "../types";
 import { createClient, isSupabaseConfigured } from "../supabase/client";
 import {
   DEFAULT_MENU_IMAGE,
@@ -18,6 +18,7 @@ const STORAGE_KEYS = {
   ARTICLES: "mene_articles_v1",
   SETTINGS: "mene_settings_v1",
   FEEDBACKS: "mene_feedbacks_v1",
+  ANALYTICS: "mene_analytics_visits_v1",
 };
 
 // Helper for client-side local storage fallback
@@ -485,4 +486,70 @@ export async function deleteFeedback(id: string): Promise<boolean> {
   const updated = list.filter((f) => f.id !== id);
   setLocal(STORAGE_KEYS.FEEDBACKS, updated);
   return true;
+}
+
+// ----------------- VISITOR ANALYTICS -----------------
+export async function recordVisitorLog(visit: Omit<VisitorLog, "id" | "created_at">): Promise<void> {
+  const newLog: VisitorLog = {
+    id: `vis-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    ...visit,
+    created_at: new Date().toISOString(),
+  };
+
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { error } = await supabase.from("analytics_visits").insert([
+        {
+          path: newLog.path,
+          referrer: newLog.referrer,
+          source: newLog.source,
+          table_number: newLog.table_number || null,
+          device_type: newLog.device_type,
+          browser: newLog.browser,
+          os: newLog.os,
+          screen_resolution: newLog.screen_resolution,
+          session_id: newLog.session_id,
+        },
+      ]);
+      if (!error) return;
+    } catch (e) {
+      // Fail-safe: fallback to local cache
+      console.warn("Supabase record analytics error:", e);
+    }
+  }
+
+  // Fallback to local storage (keep latest 300 records)
+  try {
+    const list = getLocal<VisitorLog[]>(STORAGE_KEYS.ANALYTICS, []);
+    list.unshift(newLog);
+    if (list.length > 300) list.length = 300;
+    setLocal(STORAGE_KEYS.ANALYTICS, list);
+  } catch (err) {
+    console.error("Local analytics save error:", err);
+  }
+}
+
+export async function getVisitorLogs(limit: number = 1000): Promise<VisitorLog[]> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("analytics_visits")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (!error && data && data.length > 0) return data as VisitorLog[];
+    } catch (e) {
+      console.warn("Supabase fetch analytics error:", e);
+    }
+  }
+
+  return getLocal<VisitorLog[]>(STORAGE_KEYS.ANALYTICS, []);
+}
+
+export async function clearLocalVisitorLogs(): Promise<void> {
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem(STORAGE_KEYS.ANALYTICS);
+  }
 }

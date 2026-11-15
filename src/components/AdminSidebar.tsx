@@ -15,6 +15,7 @@ import {
   LogOut,
   User,
   MessageSquareHeart,
+  BarChart3,
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -93,6 +94,7 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
 
   const navItems = [
     { name: "Ringkasan Dashboard", href: "/admin", icon: LayoutDashboard },
+    { name: "Visitor Analytics", href: "/admin/analitik", icon: BarChart3 },
     { name: "Kelola Menu & Stok", href: "/admin/menu", icon: UtensilsCrossed },
     { name: "Artikel CMS", href: "/admin/artikel", icon: BookOpen },
     { name: "QR Barcode Meja", href: "/admin/qr-meja", icon: QrCode },

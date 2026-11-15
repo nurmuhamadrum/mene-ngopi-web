@@ -96,4 +96,32 @@ export interface Feedback {
   created_at: string;
 }
 
+export interface VisitorLog {
+  id: string;
+  path: string;
+  referrer: string;
+  source: string; // 'qr_table', 'instagram', 'tiktok', 'google', 'direct', 'other'
+  table_number?: string | null;
+  device_type: "mobile" | "tablet" | "desktop";
+  browser?: string;
+  os?: string;
+  screen_resolution?: string;
+  session_id: string;
+  created_at: string;
+}
+
+export interface AnalyticsSummary {
+  totalPageviews: number;
+  uniqueVisitors: number;
+  todayPageviews: number;
+  todayUniqueVisitors: number;
+  qrScansTotal: number;
+  todayQrScans: number;
+  topPages: { path: string; count: number }[];
+  sourceDistribution: { source: string; label: string; count: number; percentage: number }[];
+  deviceDistribution: { device: string; count: number; percentage: number }[];
+  dailyViews: { date: string; label: string; views: number; visitors: number }[];
+  recentVisits: VisitorLog[];
+}
+
 

@@ -80,6 +80,7 @@ export interface CafeSettings {
     weekends: string;
   };
   announcement?: string;
+  hero_image?: string;
   is_open_today?: boolean;
   status_badge_text?: string;
   status_badge_subtext?: string;

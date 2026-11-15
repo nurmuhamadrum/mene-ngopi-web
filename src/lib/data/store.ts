@@ -325,6 +325,7 @@ export async function getCafeSettings(): Promise<CafeSettings> {
         const merged: CafeSettings = {
           ...initialCafeSettings,
           ...data,
+          hero_image: data.hero_image || initialCafeSettings.hero_image,
           gmaps_link: ensureHttps(data.gmaps_link || initialCafeSettings.gmaps_link),
           instagram: ensureHttps(data.instagram || initialCafeSettings.instagram),
           is_open_today: data.is_open_today !== undefined ? data.is_open_today : true,
@@ -345,6 +346,7 @@ export async function getCafeSettings(): Promise<CafeSettings> {
   return {
     ...initialCafeSettings,
     ...local,
+    hero_image: local.hero_image || initialCafeSettings.hero_image,
     gmaps_link: ensureHttps(local.gmaps_link || initialCafeSettings.gmaps_link),
     instagram: ensureHttps(local.instagram || initialCafeSettings.instagram),
   };
@@ -357,6 +359,15 @@ export async function saveCafeSettings(settings: CafeSettings): Promise<boolean>
     instagram: ensureHttps(settings.instagram),
     tiktok: ensureHttps(settings.tiktok),
   };
+
+  const prevSettings = getLocal<CafeSettings>(STORAGE_KEYS.SETTINGS, initialCafeSettings);
+  if (
+    prevSettings.hero_image &&
+    sanitizedSettings.hero_image &&
+    prevSettings.hero_image !== sanitizedSettings.hero_image
+  ) {
+    deleteImageFromStorage(prevSettings.hero_image);
+  }
 
   const supabase = createClient();
   if (supabase) {
@@ -373,7 +384,7 @@ export async function saveCafeSettings(settings: CafeSettings): Promise<boolean>
       if (error) {
         console.warn("Supabase upsert settings error:", error);
         if (error.code === "PGRST204") {
-          const { is_open_today, status_badge_text, status_badge_subtext, ...fallbackPayload } = payload;
+          const { is_open_today, status_badge_text, status_badge_subtext, hero_image, ...fallbackPayload } = payload;
           await supabase.from("cafe_settings").upsert(fallbackPayload, { onConflict: "id" });
         }
       }

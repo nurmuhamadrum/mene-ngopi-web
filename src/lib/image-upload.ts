@@ -6,6 +6,9 @@ export const DEFAULT_MENU_IMAGE =
 export const DEFAULT_ARTICLE_IMAGE =
   "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=1200&auto=format&fit=crop";
 
+export const DEFAULT_HERO_IMAGE =
+  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop";
+
 export const MAX_IMAGE_FILE_SIZE_MB = 5;
 export const MAX_IMAGE_FILE_SIZE_BYTES = MAX_IMAGE_FILE_SIZE_MB * 1024 * 1024;
 export const STORAGE_BUCKET_NAME = "mene-images";
@@ -227,6 +230,7 @@ export async function deleteImageFromStorage(imageUrl?: string): Promise<boolean
   if (
     imageUrl === DEFAULT_MENU_IMAGE ||
     imageUrl === DEFAULT_ARTICLE_IMAGE ||
+    imageUrl === DEFAULT_HERO_IMAGE ||
     imageUrl.startsWith("data:") ||
     !imageUrl.includes(STORAGE_BUCKET_NAME)
   ) {

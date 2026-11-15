@@ -6,6 +6,8 @@ import { getCafeSettings, saveCafeSettings } from "@/lib/data/store";
 import { CafeSettings } from "@/lib/types";
 import { toast } from "@/components/Toast";
 import { getCafeLiveStatus } from "@/lib/opening-hours";
+import { ImageUpload } from "@/components/ImageUpload";
+import { DEFAULT_HERO_IMAGE } from "@/lib/image-upload";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<CafeSettings | null>(null);
@@ -415,6 +417,22 @@ export default function AdminSettingsPage() {
               className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
             />
           </div>
+        </div>
+
+        <div className="pt-2">
+          <ImageUpload
+            label="Foto Banner Hero Section (Kartu Utama Beranda)"
+            value={settings.hero_image || ""}
+            onChange={(url) => setSettings({ ...settings, hero_image: url })}
+            defaultImage={DEFAULT_HERO_IMAGE}
+            folder="cafe"
+            aspectRatio="video"
+            onNotify={(type, msg) => {
+              if (type === "success") toast.success(msg);
+              else if (type === "error") toast.error(msg);
+              else toast.info(msg);
+            }}
+          />
         </div>
 
         <div>

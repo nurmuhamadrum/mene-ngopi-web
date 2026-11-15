@@ -23,6 +23,7 @@ import { formatRupiah } from "@/lib/utils";
 import FeedbackSection from "@/components/FeedbackSection";
 import InstagramGallery from "@/components/InstagramGallery";
 import HeroStatusBadge from "@/components/HeroStatusBadge";
+import { DEFAULT_HERO_IMAGE } from "@/lib/image-upload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -131,7 +132,7 @@ export default async function HomePage() {
                   </div>
                   <div>
                     <span className="block text-xs font-bold text-zinc-900">Free High Wi-Fi</span>
-                    <span className="text-[11px] text-zinc-500">Colokan Banyak (WFC)</span>
+                    <span className="text-[11px] text-zinc-500">Colokan Banyak</span>
                   </div>
                 </div>
 
@@ -175,14 +176,14 @@ export default async function HomePage() {
                   {/* Top Image Banner */}
                   <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden shadow-inner bg-zinc-900 group">
                     <Image
-                      src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop"
-                      alt="Suasana Cafe Mene Ngopi"
+                      src={settings.hero_image || DEFAULT_HERO_IMAGE}
+                      alt={`Suasana Cafe ${settings.name || "Mene"}`}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       priority
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    
+
                     <div className="absolute top-4 left-4">
                       <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm">
                         <div className="relative w-5 h-5">

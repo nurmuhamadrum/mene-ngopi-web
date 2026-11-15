@@ -227,11 +227,11 @@ export function LocationView({ initialSettings }: LocationViewProps) {
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
                   <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Colokan di Setiap Meja</span>
+                  <span>Colokan Banyak</span>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
                   <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Musholla Nyaman</span>
+                  <span>Toilet Bersih</span>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
                   <CheckCircle2 className="w-4 h-4 text-mene-orange" />

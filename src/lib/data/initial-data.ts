@@ -24,6 +24,7 @@ export const initialCafeSettings: CafeSettings = {
     weekends: "09:00 - 24:00 WIB",
   },
   announcement: "Selamat datang di Mene Ngopi! Silakan pilih menu di sini lalu antri ke kasir untuk memesan.",
+  hero_image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop",
   is_open_today: true,
   status_badge_text: "Buka Hari Ini",
   status_badge_subtext: "10:00 - 23:00 WIB",

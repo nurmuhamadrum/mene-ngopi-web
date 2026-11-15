@@ -33,7 +33,7 @@ export default async function LocationPage() {
             Lokasi & Jam Buka
           </h1>
           <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto">
-            Temukan kenyamanan ngopi santai dan santap nikmat di outlet Mene. Kami siap menyambut Anda setiap hari.
+            Temukan kenyamanan ngopi santai dan santap nikmat di outlet {settings.name || "Mene"}. Kami siap menyambut Anda setiap hari.
           </p>
         </div>
       </div>
@@ -52,7 +52,7 @@ export default async function LocationPage() {
                   <h3 className="font-bold text-lg text-zinc-900 font-display">
                     Alamat Lengkap
                   </h3>
-                  <p className="text-xs text-zinc-500">Mene Coffee, Steak & Noodle</p>
+                  <p className="text-xs text-zinc-500">{settings.name} {settings.tagline ? `(${settings.tagline})` : ""}</p>
                 </div>
               </div>
 

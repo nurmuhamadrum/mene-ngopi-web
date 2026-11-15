@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { getFeedbacks, deleteFeedback } from "@/lib/data/store";
 import { Feedback } from "@/lib/types";
+import { ConfirmModal } from "@/components/ConfirmModal";
+import { toast } from "@/components/Toast";
 
 export default function AdminFeedbackPage() {
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
@@ -23,8 +25,16 @@ export default function AdminFeedbackPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRating, setSelectedRating] = useState<number | "all">("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    id: string | null;
+    name: string;
+  }>({
+    isOpen: false,
+    id: null,
+    name: "",
+  });
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -36,16 +46,20 @@ export default function AdminFeedbackPage() {
     load();
   }, []);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  const handleDelete = async (id: string) => {
-    await deleteFeedback(id);
-    setFeedbacks((prev) => prev.filter((f) => f.id !== id));
-    setDeleteConfirmId(null);
-    showToast("Ulasan/masukan berhasil dihapus.");
+  const handleConfirmDelete = async () => {
+    if (!deleteModal.id) return;
+    setIsDeleting(true);
+    try {
+      await deleteFeedback(deleteModal.id);
+      setFeedbacks((prev) => prev.filter((f) => f.id !== deleteModal.id));
+      setDeleteModal({ isOpen: false, id: null, name: "" });
+      toast.success("Ulasan/masukan pelanggan berhasil dihapus.", "Masukan Dihapus");
+    } catch (error) {
+      console.error("Gagal menghapus feedback:", error);
+      toast.error("Gagal menghapus masukan pelanggan. Silakan coba lagi.", "Gagal Menghapus");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const categories = [
@@ -83,14 +97,6 @@ export default function AdminFeedbackPage() {
 
   return (
     <div className="space-y-6 max-w-7xl">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold animate-in fade-in slide-in-from-bottom-2">
-          <CheckCircle2 className="w-4 h-4" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -119,9 +125,13 @@ export default function AdminFeedbackPage() {
               <MessageSquareHeart className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display">
-            {totalReviews}
-          </div>
+          {loading ? (
+            <div className="h-9 w-16 bg-zinc-200 animate-pulse rounded-xl" />
+          ) : (
+            <div className="text-3xl font-extrabold text-zinc-900 font-display">
+              {totalReviews}
+            </div>
+          )}
           <p className="text-xs text-zinc-500">Dari pengunjung & pelanggan meja</p>
         </div>
 
@@ -134,10 +144,14 @@ export default function AdminFeedbackPage() {
               <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display flex items-baseline gap-1.5">
-            <span>{avgRating}</span>
-            <span className="text-sm font-semibold text-zinc-400">/ 5.0</span>
-          </div>
+          {loading ? (
+            <div className="h-9 w-20 bg-zinc-200 animate-pulse rounded-xl" />
+          ) : (
+            <div className="text-3xl font-extrabold text-zinc-900 font-display flex items-baseline gap-1.5">
+              <span>{avgRating}</span>
+              <span className="text-sm font-semibold text-zinc-400">/ 5.0</span>
+            </div>
+          )}
           <p className="text-xs text-zinc-500">Tingkat kepuasan pengunjung</p>
         </div>
 
@@ -150,9 +164,13 @@ export default function AdminFeedbackPage() {
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display">
-            {fiveStarCount}
-          </div>
+          {loading ? (
+            <div className="h-9 w-16 bg-zinc-200 animate-pulse rounded-xl" />
+          ) : (
+            <div className="text-3xl font-extrabold text-zinc-900 font-display">
+              {fiveStarCount}
+            </div>
+          )}
           <p className="text-xs text-zinc-500">Pelanggan sangat puas</p>
         </div>
 
@@ -165,9 +183,13 @@ export default function AdminFeedbackPage() {
               <Phone className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-zinc-900 font-display">
-            {withContactCount}
-          </div>
+          {loading ? (
+            <div className="h-9 w-16 bg-zinc-200 animate-pulse rounded-xl" />
+          ) : (
+            <div className="text-3xl font-extrabold text-zinc-900 font-display">
+              {withContactCount}
+            </div>
+          )}
           <p className="text-xs text-zinc-500">Bisa di-follow up via WhatsApp</p>
         </div>
       </div>
@@ -226,8 +248,30 @@ export default function AdminFeedbackPage() {
       {/* Feedbacks List */}
       <div className="space-y-4">
         {loading ? (
-          <div className="p-12 text-center text-xs text-zinc-400 bg-white rounded-3xl border border-zinc-200/80">
-            Memuat data kritik dan saran...
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="bg-white p-5 sm:p-6 rounded-3xl border border-zinc-200/80 shadow-sm space-y-4 animate-pulse"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-zinc-200 shrink-0" />
+                    <div className="space-y-1.5">
+                      <div className="h-4 w-28 bg-zinc-200 rounded-md" />
+                      <div className="h-3 w-20 bg-zinc-100 rounded-md" />
+                    </div>
+                  </div>
+                  <div className="h-6 w-24 bg-zinc-200 rounded-xl shrink-0" />
+                </div>
+                <div className="h-5 w-20 bg-zinc-200 rounded-lg" />
+                <div className="h-14 w-full bg-zinc-100 rounded-2xl" />
+                <div className="pt-3 border-t border-zinc-100 flex items-center justify-between">
+                  <div className="h-4 w-28 bg-zinc-100 rounded-md" />
+                  <div className="h-6 w-6 bg-zinc-200 rounded-lg" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : filteredFeedbacks.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-3xl border border-zinc-200/80 space-y-2">
@@ -343,31 +387,20 @@ export default function AdminFeedbackPage() {
                       </span>
                     )}
 
-                    {/* Delete with confirmation */}
-                    {deleteConfirmId === fb.id ? (
-                      <div className="flex items-center gap-1.5 animate-in fade-in">
-                        <button
-                          onClick={() => handleDelete(fb.id)}
-                          className="px-2.5 py-1 bg-red-600 text-white rounded-xl text-[11px] font-bold hover:bg-red-700 transition-colors"
-                        >
-                          Hapus
-                        </button>
-                        <button
-                          onClick={() => setDeleteConfirmId(null)}
-                          className="px-2.5 py-1 bg-zinc-100 text-zinc-700 rounded-xl text-[11px] font-medium hover:bg-zinc-200 transition-colors"
-                        >
-                          Batal
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setDeleteConfirmId(fb.id)}
-                        className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
-                        title="Hapus ulasan ini"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    {/* Delete button triggering ConfirmModal */}
+                    <button
+                      onClick={() =>
+                        setDeleteModal({
+                          isOpen: true,
+                          id: fb.id,
+                          name: fb.name,
+                        })
+                      }
+                      className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                      title="Hapus ulasan ini"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               );
@@ -375,6 +408,21 @@ export default function AdminFeedbackPage() {
           </div>
         )}
       </div>
+
+      {/* Modal Konfirmasi Hapus */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        title="Hapus Masukan Pelanggan?"
+        message={`Apakah Anda yakin ingin menghapus masukan dari "${deleteModal.name}"? Data yang dihapus tidak dapat dipulihkan.`}
+        confirmText="Ya, Hapus Masukan"
+        cancelText="Batal"
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() =>
+          !isDeleting && setDeleteModal({ isOpen: false, id: null, name: "" })
+        }
+      />
     </div>
   );
 }

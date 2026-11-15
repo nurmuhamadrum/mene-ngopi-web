@@ -16,16 +16,26 @@ import {
 import { getArticles, saveArticle, deleteArticle } from "@/lib/data/store";
 import { Article } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import ConfirmModal from "@/components/ConfirmModal";
+import { toast } from "@/components/Toast";
 
 export default function AdminArticlesPage() {
   const [articles, setArticles] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<Partial<Article> | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     async function load() {
-      const arts = await getArticles();
-      setArticles(arts);
+      setLoading(true);
+      try {
+        const arts = await getArticles();
+        setArticles(arts);
+      } finally {
+        setLoading(false);
+      }
     }
     load();
   }, []);
@@ -52,10 +62,19 @@ export default function AdminArticlesPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (confirm(`Hapus artikel "${title}"?`)) {
-      await deleteArticle(id);
-      setArticles((prev) => prev.filter((a) => a.id !== id));
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await deleteArticle(deleteTarget.id);
+      setArticles((prev) => prev.filter((a) => a.id !== deleteTarget.id));
+      toast.success(`Artikel "${deleteTarget.title}" berhasil dihapus.`, "Artikel Dihapus");
+      setDeleteTarget(null);
+    } catch (err) {
+      console.error("Gagal menghapus artikel:", err);
+      toast.error("Gagal menghapus artikel. Silakan coba lagi.", "Gagal");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -63,15 +82,22 @@ export default function AdminArticlesPage() {
     e.preventDefault();
     if (!editingArticle || !editingArticle.title || !editingArticle.content) return;
 
-    const saved = await saveArticle(editingArticle as any);
-    if (editingArticle.id) {
-      setArticles((prev) => prev.map((a) => (a.id === saved.id ? saved : a)));
-    } else {
-      setArticles((prev) => [saved, ...prev]);
-    }
+    try {
+      const saved = await saveArticle(editingArticle as any);
+      if (editingArticle.id) {
+        setArticles((prev) => prev.map((a) => (a.id === saved.id ? saved : a)));
+        toast.success(`Artikel "${saved.title}" berhasil diperbarui.`, "Artikel Disimpan");
+      } else {
+        setArticles((prev) => [saved, ...prev]);
+        toast.success(`Artikel baru "${saved.title}" berhasil diterbitkan.`, "Artikel Diterbitkan");
+      }
 
-    setIsModalOpen(false);
-    setEditingArticle(null);
+      setIsModalOpen(false);
+      setEditingArticle(null);
+    } catch (err) {
+      console.error("Gagal menyimpan artikel:", err);
+      toast.error("Gagal menyimpan artikel. Silakan coba lagi.", "Gagal");
+    }
   };
 
   return (
@@ -113,71 +139,111 @@ export default function AdminArticlesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {articles.map((art) => (
-                <tr key={art.id} className="hover:bg-zinc-50/80 transition-colors">
-                  <td className="py-3 px-4">
-                    <div className="relative w-16 h-10 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
-                      <Image
-                        src={art.cover_image}
-                        alt={art.title}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 font-bold text-zinc-900 max-w-sm">
-                    <div className="line-clamp-1">{art.title}</div>
-                    <p className="text-[11px] text-zinc-500 font-normal line-clamp-1 mt-0.5">
-                      {art.excerpt}
-                    </p>
-                  </td>
-                  <td className="py-3 px-4 text-zinc-600 font-medium">{art.category}</td>
-                  <td className="py-3 px-4 text-zinc-500">
-                    {art.reading_time_minutes} mnt
-                  </td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase ${art.status === "published"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-amber-50 text-amber-700 border border-amber-200"
+              {loading ? (
+                Array.from({ length: 5 }).map((_, idx) => (
+                  <tr key={idx} className="animate-pulse">
+                    <td className="py-3 px-4">
+                      <div className="w-16 h-10 rounded-lg bg-zinc-200" />
+                    </td>
+                    <td className="py-3 px-4 space-y-2">
+                      <div className="h-4 bg-zinc-200 rounded w-48" />
+                      <div className="h-3 bg-zinc-100 rounded w-64" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-4 bg-zinc-200 rounded w-20" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-4 bg-zinc-200 rounded w-12" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-5 bg-zinc-200 rounded-full w-20" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-4 bg-zinc-200 rounded w-24" />
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-zinc-200" />
+                        <div className="w-8 h-8 rounded-lg bg-zinc-200" />
+                        <div className="w-8 h-8 rounded-lg bg-zinc-200" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : articles.length > 0 ? (
+                articles.map((art) => (
+                  <tr key={art.id} className="hover:bg-zinc-50/80 transition-colors">
+                    <td className="py-3 px-4">
+                      <div className="relative w-16 h-10 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
+                        <Image
+                          src={art.cover_image}
+                          alt={art.title}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 font-bold text-zinc-900 max-w-sm">
+                      <div className="line-clamp-1">{art.title}</div>
+                      <p className="text-[11px] text-zinc-500 font-normal line-clamp-1 mt-0.5">
+                        {art.excerpt}
+                      </p>
+                    </td>
+                    <td className="py-3 px-4 text-zinc-600 font-medium">{art.category}</td>
+                    <td className="py-3 px-4 text-zinc-500">
+                      {art.reading_time_minutes} mnt
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase ${
+                          art.status === "published"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-amber-50 text-amber-700 border border-amber-200"
                         }`}
-                    >
-                      {art.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-zinc-500">
-                    {formatDate(art.published_at)}
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Link
-                        href={`/artikel/${art.slug}`}
-                        target="_blank"
-                        className="p-2 rounded-lg bg-zinc-100 text-zinc-600 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
-                        title="Lihat Halaman Artikel"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(art)}
-                        className="p-2 rounded-lg bg-zinc-100 text-zinc-700 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
-                        title="Edit Artikel"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(art.id, art.title)}
-                        className="p-2 rounded-lg bg-zinc-100 text-zinc-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-zinc-200"
-                        title="Hapus"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                        {art.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-zinc-500">
+                      {formatDate(art.published_at)}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Link
+                          href={`/artikel/${art.slug}`}
+                          target="_blank"
+                          className="p-2 rounded-lg bg-zinc-100 text-zinc-600 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
+                          title="Lihat Halaman Artikel"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(art)}
+                          className="p-2 rounded-lg bg-zinc-100 text-zinc-700 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
+                          title="Edit Artikel"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ id: art.id, title: art.title })}
+                          className="p-2 rounded-lg bg-zinc-100 text-zinc-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-zinc-200"
+                          title="Hapus"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={7} className="text-center py-12 text-zinc-400">
+                    Belum ada artikel yang dibuat.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -370,6 +436,18 @@ export default function AdminArticlesPage() {
           </div>
         </div>
       )}
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Hapus Artikel SEO"
+        message={`Apakah Anda yakin ingin menghapus artikel "${deleteTarget?.title}"? Tindakan ini akan menghapus artikel dari website publik dan tidak dapat dikembalikan.`}
+        confirmLabel="Ya, Hapus Artikel"
+        cancelLabel="Batal"
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

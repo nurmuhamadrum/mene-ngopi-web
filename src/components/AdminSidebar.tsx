@@ -18,6 +18,9 @@ import {
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { ConfirmModal } from "@/components/ConfirmModal";
+import { getCafeSettings } from "@/lib/data/store";
+import { BrandName } from "@/components/BrandName";
 
 interface AdminSidebarProps {
   isOpen?: boolean;
@@ -28,6 +31,9 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
   const pathname = usePathname();
   const router = useRouter();
   const [adminEmail, setAdminEmail] = useState("admin@mene.coffee");
+  const [brandName, setBrandName] = useState("mene.");
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     async function checkUser() {
@@ -43,6 +49,23 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
       }
     }
     checkUser();
+
+    getCafeSettings().then((d) => {
+      if (d?.name) setBrandName(d.name);
+    });
+
+    const handleUpdate = (e?: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent?.detail?.name) {
+        setBrandName(customEvent.detail.name);
+      } else {
+        getCafeSettings().then((d) => {
+          if (d?.name) setBrandName(d.name);
+        });
+      }
+    };
+    window.addEventListener("mene_settings_updated", handleUpdate);
+    return () => window.removeEventListener("mene_settings_updated", handleUpdate);
   }, []);
 
   // Close mobile sidebar on route change
@@ -51,15 +74,21 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
   }, [pathname]);
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    if (supabase) {
-      await supabase.auth.signOut();
+    setIsLoggingOut(true);
+    try {
+      const supabase = createClient();
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem("mene_admin_auth");
+        window.localStorage.removeItem("mene_admin_email");
+      }
+      router.push("/admin/login");
+    } finally {
+      setIsLoggingOut(false);
+      setShowLogoutConfirm(false);
     }
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem("mene_admin_auth");
-      window.localStorage.removeItem("mene_admin_email");
-    }
-    router.push("/admin/login");
   };
 
   const navItems = [
@@ -87,7 +116,9 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-xl text-zinc-900 font-display">mene<span className="text-mene-orange">.</span></span>
+                <span className="font-extrabold text-xl text-zinc-900 font-display">
+                  <BrandName name={brandName} />
+                </span>
                 <span className="bg-mene-orange/10 text-mene-orange border border-mene-orange/20 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
                   Admin
                 </span>
@@ -176,7 +207,7 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
 
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setShowLogoutConfirm(true)}
             className="w-full flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 text-red-600 border border-zinc-200 hover:border-red-200 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -214,6 +245,19 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
           {renderSidebarContent(true)}
         </aside>
       </div>
+
+      {/* Logout Confirmation Modal */}
+      <ConfirmModal
+        isOpen={showLogoutConfirm}
+        title="Keluar dari Admin Panel?"
+        message="Sesi login Anda akan diakhiri. Anda perlu memasukkan kredensial lagi untuk mengakses panel admin."
+        confirmText="Ya, Keluar"
+        cancelText="Tetap Masuk"
+        variant="warning"
+        isLoading={isLoggingOut}
+        onConfirm={handleLogout}
+        onCancel={() => !isLoggingOut && setShowLogoutConfirm(false)}
+      />
     </>
   );
 }

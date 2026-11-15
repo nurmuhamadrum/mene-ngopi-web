@@ -317,6 +317,9 @@ export async function saveCafeSettings(settings: CafeSettings): Promise<boolean>
   }
 
   setLocal(STORAGE_KEYS.SETTINGS, settings);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mene_settings_updated", { detail: settings }));
+  }
   return true;
 }
 

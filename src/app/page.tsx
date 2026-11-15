@@ -56,7 +56,7 @@ export default async function HomePage() {
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-mene-orange/10 border border-mene-orange/20 text-mene-orange text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Modern Coffee, Steak & Noodle Bar</span>
+                <span>{settings.tagline || "Modern Coffee, Steak & Noodle Bar"}</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-zinc-900 font-display tracking-tight leading-[1.15]">
@@ -192,7 +192,7 @@ export default async function HomePage() {
                             className="object-contain"
                           />
                         </div>
-                        <span className="text-xs font-bold text-zinc-900">mene. Official</span>
+                        <span className="text-xs font-bold text-zinc-900">{settings.name || "mene."} Official</span>
                       </div>
                     </div>
 

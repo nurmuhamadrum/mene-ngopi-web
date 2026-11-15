@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Settings, CheckCircle2 } from "lucide-react";
+import { Save, Settings, CheckCircle2, Loader2, Clock, Sparkles } from "lucide-react";
 import { getCafeSettings, saveCafeSettings } from "@/lib/data/store";
 import { CafeSettings } from "@/lib/types";
+import { toast } from "@/components/Toast";
+import { getCafeLiveStatus } from "@/lib/opening-hours";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<CafeSettings | null>(null);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -20,12 +22,43 @@ export default function AdminSettingsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings) return;
-    await saveCafeSettings(settings);
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 3000);
+    setIsSaving(true);
+    try {
+      await saveCafeSettings(settings);
+      toast.success("Pengaturan profil & informasi cafe berhasil disimpan!", "Pengaturan Disimpan");
+    } catch (err) {
+      console.error("Gagal menyimpan pengaturan:", err);
+      toast.error("Gagal menyimpan pengaturan. Silakan periksa koneksi Anda.", "Gagal Menyimpan");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  if (!settings) return null;
+  if (!settings) {
+    return (
+      <div className="space-y-6 max-w-4xl animate-pulse">
+        <div>
+          <div className="h-7 w-72 bg-zinc-200 rounded-xl mb-2" />
+          <div className="h-4 w-96 max-w-full bg-zinc-100 rounded-md" />
+        </div>
+        <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-6">
+          <div className="h-28 bg-orange-50/60 rounded-2xl border border-orange-100" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="h-16 bg-zinc-100 rounded-xl" />
+            <div className="h-16 bg-zinc-100 rounded-xl" />
+          </div>
+          <div className="h-24 bg-zinc-100 rounded-xl" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="h-16 bg-zinc-100 rounded-xl" />
+            <div className="h-16 bg-zinc-100 rounded-xl" />
+          </div>
+          <div className="pt-4 border-t border-zinc-200 flex justify-end">
+            <div className="h-10 w-44 bg-zinc-200 rounded-xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -37,13 +70,6 @@ export default function AdminSettingsPage() {
           Ubah informasi kontak, jam operasional, tautan Google Maps, dan link media sosial.
         </p>
       </div>
-
-      {isSaved && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-xs font-bold text-emerald-800 shadow-xs">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>Pengaturan cafe berhasil disimpan!</span>
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-3xl border border-zinc-200/80 shadow-sm space-y-6 text-xs">
         {/* Dynamic Status Buka Hari Ini Section */}
@@ -96,43 +122,118 @@ export default function AdminSettingsPage() {
             </div>
 
             <div>
-              <label className="block text-zinc-700 font-semibold mb-1">
-                Keterangan Subteks / Jam
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-zinc-700 font-semibold">
+                  Keterangan Subteks / Jam
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setSettings({ ...settings, status_badge_subtext: "" })}
+                  className="text-[10px] text-mene-orange font-bold hover:underline"
+                >
+                  Reset Otomatis
+                </button>
+              </div>
               <input
                 type="text"
-                value={settings.status_badge_subtext || "10:00 - 23:00 WIB"}
+                value={settings.status_badge_subtext || ""}
                 onChange={(e) =>
                   setSettings({ ...settings, status_badge_subtext: e.target.value })
                 }
-                placeholder="Contoh: 10:00 - 23:00 WIB / Buka kembali besok"
+                placeholder="Kosongkan untuk otomatis (cth: 10:00 - 23:00 / Buka kembali besok)"
                 className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
               />
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                <span className="text-[10px] text-zinc-400">Pilihan cepat:</span>
+                <button
+                  type="button"
+                  onClick={() => setSettings({ ...settings, status_badge_subtext: "" })}
+                  className={`text-[10px] px-2 py-0.5 rounded-lg border font-medium transition-colors ${
+                    !settings.status_badge_subtext
+                      ? "bg-orange-100 text-mene-orange border-orange-200 font-bold"
+                      : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100"
+                  }`}
+                >
+                  ⚡ Otomatis (Tutup jika di luar jam operasional)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      status_badge_subtext:
+                        settings.opening_hours?.weekdays || "10:00 - 23:00 WIB",
+                    })
+                  }
+                  className="text-[10px] px-2 py-0.5 rounded-lg bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100 font-medium"
+                >
+                  ⏰ Jam Weekdays
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      status_badge_subtext:
+                        settings.opening_hours?.weekends || "09:00 - 24:00 WIB",
+                    })
+                  }
+                  className="text-[10px] px-2 py-0.5 rounded-lg bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100 font-medium"
+                >
+                  ⏰ Jam Weekend
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Live Preview of Badge */}
-          <div className="pt-2 border-t border-orange-200/60 flex items-center gap-3">
-            <span className="text-[11px] text-zinc-500 font-medium">Preview Badge:</span>
-            <div className="bg-white rounded-xl p-2 px-3.5 shadow-sm border border-zinc-200 flex items-center gap-2">
-              <span className="relative flex h-2.5 w-2.5">
-                {settings.is_open_today !== false ? (
-                  <>
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                  </>
-                ) : (
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500" />
-                )}
-              </span>
-              <span className="text-xs font-bold text-zinc-800">
-                {settings.status_badge_text || (settings.is_open_today !== false ? "Buka Hari Ini" : "Tutup Sementara")}
-              </span>
-              <span className="text-[10px] text-zinc-400">
-                • {settings.status_badge_subtext || "10:00 - 23:00 WIB"}
-              </span>
-            </div>
-          </div>
+          {(() => {
+            const live = getCafeLiveStatus(settings);
+            return (
+              <div className="pt-3 border-t border-orange-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] text-zinc-500 font-medium">Preview Tampilan Web:</span>
+                  <div className="bg-white rounded-xl p-2 px-3.5 shadow-sm border border-zinc-200 flex items-center gap-2">
+                    <span className="relative flex h-2.5 w-2.5">
+                      {live.isOpen ? (
+                        <>
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                        </>
+                      ) : (
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
+                      )}
+                    </span>
+                    <span className="text-xs font-bold text-zinc-800">
+                      {live.statusText}
+                    </span>
+                    <span className="text-[10px] text-zinc-400">
+                      • {live.subtext}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-[10px] bg-white/90 px-2.5 py-1 rounded-xl border border-orange-200/70 inline-flex items-center gap-1.5 self-start sm:self-auto">
+                  {live.isOpen ? (
+                    <span className="text-emerald-700 font-bold flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      Status Saat Ini: Buka (Sesuai Jam Operasional)
+                    </span>
+                  ) : live.isOutsideHours ? (
+                    <span className="text-red-700 font-bold flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                      Status Saat Ini: Tutup Otomatis (Di Luar Jam Buka)
+                    </span>
+                  ) : (
+                    <span className="text-amber-800 font-bold flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                      Status: Tutup Sementara (Manual Admin)
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -144,8 +245,11 @@ export default function AdminSettingsPage() {
               type="text"
               value={settings.name}
               onChange={(e) => setSettings({ ...settings, name: e.target.value })}
-              className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
+              className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-medium"
             />
+            <p className="text-[11px] text-zinc-400 mt-1">
+              Otomatis diterapkan di Navbar, Footer, Tentang, Menu, dan seluruh web.
+            </p>
           </div>
 
           <div>
@@ -158,8 +262,11 @@ export default function AdminSettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, tagline: e.target.value })
               }
-              className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
+              className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-medium"
             />
+            <p className="text-[11px] text-zinc-400 mt-1">
+              Slogan singkat cafe (misal: Coffee • Steak • Noodle).
+            </p>
           </div>
         </div>
 
@@ -307,10 +414,22 @@ export default function AdminSettingsPage() {
         <div className="pt-4 border-t border-zinc-200 flex justify-end">
           <button
             type="submit"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-6 py-2.5 rounded-xl shadow active:scale-95 transition-all text-xs"
+            disabled={isSaving}
+            className={`w-full sm:w-auto flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-6 py-2.5 rounded-xl shadow active:scale-95 transition-all text-xs ${
+              isSaving ? "opacity-75 cursor-not-allowed" : ""
+            }`}
           >
-            <Save className="w-4 h-4" />
-            <span>Simpan Pengaturan Cafe</span>
+            {isSaving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Menyimpan Pengaturan...</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4" />
+                <span>Simpan Pengaturan Cafe</span>
+              </>
+            )}
           </button>
         </div>
       </form>

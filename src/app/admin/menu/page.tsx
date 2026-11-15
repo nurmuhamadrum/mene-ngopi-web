@@ -15,7 +15,10 @@ import {
   Save,
   Flame,
   Snowflake,
+  Loader2,
 } from "lucide-react";
+import ConfirmModal from "@/components/ConfirmModal";
+import { toast } from "@/components/Toast";
 import {
   getMenuItems,
   getCategories,
@@ -34,12 +37,21 @@ export default function AdminMenuPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "available" | "soldout">("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Partial<MenuItem> | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     async function loadData() {
-      const [mItems, mCats] = await Promise.all([getMenuItems(), getCategories()]);
-      setItems(mItems);
-      setCategories(mCats);
+      setLoading(true);
+      try {
+        const [mItems, mCats] = await Promise.all([getMenuItems(), getCategories()]);
+        setItems(mItems);
+        setCategories(mCats);
+      } finally {
+        setLoading(false);
+      }
     }
     loadData();
   }, []);
@@ -60,16 +72,39 @@ export default function AdminMenuPage() {
   }, [items, search, selectedCat, statusFilter]);
 
   const handleToggle = async (id: string, current: boolean) => {
-    await toggleMenuItemAvailability(id, !current);
-    setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, is_available: !current } : i))
-    );
+    setTogglingId(id);
+    try {
+      await toggleMenuItemAvailability(id, !current);
+      setItems((prev) =>
+        prev.map((i) => (i.id === id ? { ...i, is_available: !current } : i))
+      );
+      toast.success(
+        !current
+          ? "Status menu diubah menjadi Tersedia."
+          : "Status menu diubah menjadi Habis (Sold Out).",
+        "Stok Diperbarui"
+      );
+    } catch (err) {
+      console.error("Gagal mengubah status ketersediaan:", err);
+      toast.error("Gagal mengubah status ketersediaan menu.", "Gagal");
+    } finally {
+      setTogglingId(null);
+    }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Yakin ingin menghapus menu "${name}"?`)) {
-      await deleteMenuItem(id);
-      setItems((prev) => prev.filter((i) => i.id !== id));
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await deleteMenuItem(deleteTarget.id);
+      setItems((prev) => prev.filter((i) => i.id !== deleteTarget.id));
+      toast.success(`Menu "${deleteTarget.name}" berhasil dihapus.`, "Menu Dihapus");
+      setDeleteTarget(null);
+    } catch (err) {
+      console.error("Gagal menghapus menu:", err);
+      toast.error("Gagal menghapus menu. Silakan coba lagi.", "Gagal");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -103,15 +138,22 @@ export default function AdminMenuPage() {
       category_name: cat ? cat.name : editingItem.category_name,
     };
 
-    const saved = await saveMenuItem(itemToSave as any);
+    try {
+      const saved = await saveMenuItem(itemToSave as any);
 
-    if (editingItem.id) {
-      setItems((prev) => prev.map((i) => (i.id === saved.id ? saved : i)));
-    } else {
-      setItems((prev) => [saved, ...prev]);
+      if (editingItem.id) {
+        setItems((prev) => prev.map((i) => (i.id === saved.id ? saved : i)));
+        toast.success(`Menu "${saved.name}" berhasil diperbarui.`, "Menu Disimpan");
+      } else {
+        setItems((prev) => [saved, ...prev]);
+        toast.success(`Menu baru "${saved.name}" berhasil ditambahkan.`, "Menu Ditambahkan");
+      }
+      setIsModalOpen(false);
+      setEditingItem(null);
+    } catch (err) {
+      console.error("Gagal menyimpan menu:", err);
+      toast.error("Gagal menyimpan data menu. Silakan coba lagi.", "Gagal");
     }
-    setIsModalOpen(false);
-    setEditingItem(null);
   };
 
   return (
@@ -196,89 +238,135 @@ export default function AdminMenuPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-zinc-50/80 transition-colors">
-                  <td className="py-3 px-4">
-                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
-                      <Image
-                        src={item.image_url}
-                        alt={item.name}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 font-bold text-zinc-900 max-w-xs">
-                    <div>{item.name}</div>
-                    <p className="text-[11px] text-zinc-500 font-normal line-clamp-1 mt-0.5">
-                      {item.description}
-                    </p>
-                  </td>
-                  <td className="py-3 px-4 text-zinc-600 font-medium">{item.category_name}</td>
-                  <td className="py-3 px-4 font-bold text-zinc-800 font-display">
-                    {formatRupiah(item.price)}
-                    {item.has_temperature_options && (
-                      <span className="block text-[10px] text-zinc-400 font-normal">
-                        Hot: {formatRupiah(item.price_hot || item.price)} / Ice:{" "}
-                        {formatRupiah(item.price_ice || item.price)}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4">
-                    <button
-                      type="button"
-                      onClick={() => handleToggle(item.id, item.is_available)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold transition-all border ${
-                        item.is_available
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                          : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
-                      }`}
-                    >
-                      {item.is_available ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Tersedia</span>
-                        </>
-                      ) : (
-                        <>
-                          <AlertCircle className="w-3.5 h-3.5 text-red-600" />
-                          <span>Habis</span>
-                        </>
+              {loading ? (
+                Array.from({ length: 6 }).map((_, idx) => (
+                  <tr key={idx} className="animate-pulse">
+                    <td className="py-3 px-4">
+                      <div className="w-12 h-12 rounded-xl bg-zinc-200" />
+                    </td>
+                    <td className="py-3 px-4 space-y-2">
+                      <div className="h-4 bg-zinc-200 rounded w-36" />
+                      <div className="h-3 bg-zinc-100 rounded w-48" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-4 bg-zinc-200 rounded w-20" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-4 bg-zinc-200 rounded w-16" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-6 bg-zinc-200 rounded-full w-24" />
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="h-4 bg-zinc-100 rounded w-8 mx-auto" />
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-zinc-200" />
+                        <div className="w-8 h-8 rounded-lg bg-zinc-200" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : filteredItems.length > 0 ? (
+                filteredItems.map((item) => (
+                  <tr key={item.id} className="hover:bg-zinc-50/80 transition-colors">
+                    <td className="py-3 px-4">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
+                        <Image
+                          src={item.image_url}
+                          alt={item.name}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 font-bold text-zinc-900 max-w-xs">
+                      <div>{item.name}</div>
+                      <p className="text-[11px] text-zinc-500 font-normal line-clamp-1 mt-0.5">
+                        {item.description}
+                      </p>
+                    </td>
+                    <td className="py-3 px-4 text-zinc-600 font-medium">{item.category_name}</td>
+                    <td className="py-3 px-4 font-bold text-zinc-800 font-display">
+                      {formatRupiah(item.price)}
+                      {item.has_temperature_options && (
+                        <span className="block text-[10px] text-zinc-400 font-normal">
+                          Hot: {formatRupiah(item.price_hot || item.price)} / Ice:{" "}
+                          {formatRupiah(item.price_ice || item.price)}
+                        </span>
                       )}
-                    </button>
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    {item.is_bestseller ? (
-                      <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold text-[10px]">
-                        <Star className="w-3 h-3 fill-current text-amber-600" />
-                        <span>Ya</span>
-                      </span>
-                    ) : (
-                      <span className="text-zinc-400">-</span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    </td>
+                    <td className="py-3 px-4">
                       <button
                         type="button"
-                        onClick={() => handleOpenEdit(item)}
-                        className="p-2 rounded-lg bg-zinc-100 text-zinc-700 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
-                        title="Edit Menu"
+                        disabled={togglingId === item.id}
+                        onClick={() => handleToggle(item.id, item.is_available)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold transition-all border ${
+                          togglingId === item.id
+                            ? "opacity-60 cursor-not-allowed bg-zinc-100 text-zinc-500 border-zinc-200"
+                            : item.is_available
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 active:scale-95"
+                            : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100 active:scale-95"
+                        }`}
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        {togglingId === item.id ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-500" />
+                            <span>Menyimpan...</span>
+                          </>
+                        ) : item.is_available ? (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Tersedia</span>
+                          </>
+                        ) : (
+                          <>
+                            <AlertCircle className="w-3.5 h-3.5 text-red-600" />
+                            <span>Habis</span>
+                          </>
+                        )}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item.id, item.name)}
-                        className="p-2 rounded-lg bg-zinc-100 text-zinc-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-zinc-200"
-                        title="Hapus Menu"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      {item.is_bestseller ? (
+                        <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold text-[10px]">
+                          <Star className="w-3 h-3 fill-current text-amber-600" />
+                          <span>Ya</span>
+                        </span>
+                      ) : (
+                        <span className="text-zinc-400">-</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(item)}
+                          className="p-2 rounded-lg bg-zinc-100 text-zinc-700 hover:text-mene-orange hover:bg-zinc-200 transition-colors border border-zinc-200"
+                          title="Edit Menu"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ id: item.id, name: item.name })}
+                          className="p-2 rounded-lg bg-zinc-100 text-zinc-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-zinc-200"
+                          title="Hapus Menu"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={7} className="text-center py-12 text-zinc-400">
+                    Tidak ada menu yang sesuai dengan filter pencarian.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -442,6 +530,18 @@ export default function AdminMenuPage() {
           </div>
         </div>
       )}
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Hapus Menu Makanan / Minuman"
+        message={`Apakah Anda yakin ingin menghapus menu "${deleteTarget?.name}"? Tindakan ini akan menghapusnya dari katalog menu dan tidak dapat dikembalikan.`}
+        confirmLabel="Ya, Hapus Menu"
+        cancelLabel="Batal"
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

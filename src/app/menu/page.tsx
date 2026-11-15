@@ -16,12 +16,13 @@ import {
 } from "lucide-react";
 import MenuCard from "@/components/MenuCard";
 import MenuItemModal from "@/components/MenuItemModal";
-import { MenuItem, Category } from "@/lib/types";
-import { getCategories, getMenuItems } from "@/lib/data/store";
+import { MenuItem, Category, CafeSettings } from "@/lib/types";
+import { getCategories, getMenuItems, getCafeSettings } from "@/lib/data/store";
 
 function MenuContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<"all" | "beverage" | "food" | "bestseller">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -33,9 +34,14 @@ function MenuContent() {
     async function loadData() {
       setIsLoading(true);
       try {
-        const [cats, items] = await Promise.all([getCategories(), getMenuItems()]);
+        const [cats, items, cafeData] = await Promise.all([
+          getCategories(),
+          getMenuItems(),
+          getCafeSettings(),
+        ]);
         setCategories(cats);
         setMenuItems(items);
+        setSettings(cafeData);
       } catch (err) {
         console.error("Error loading menu data:", err);
       } finally {
@@ -43,6 +49,17 @@ function MenuContent() {
       }
     }
     loadData();
+
+    const handleUpdate = (e?: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent?.detail) {
+        setSettings(customEvent.detail);
+      } else {
+        getCafeSettings().then(setSettings);
+      }
+    };
+    window.addEventListener("mene_settings_updated", handleUpdate);
+    return () => window.removeEventListener("mene_settings_updated", handleUpdate);
   }, []);
 
   // Filtered menu items
@@ -89,10 +106,11 @@ function MenuContent() {
                 <span>Buku Menu Digital Meja</span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold font-display">
-                Katalog Menu Mene Ngopi
+                Katalog Menu {settings?.name || "Mene Ngopi"}
               </h1>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
-                Jelajahi racikan kopi spesial, aneka hidangan steak lezat, bakmie kenyal, dan cemilan asik langsung dari layar smartphone Anda.
+                {settings?.description ||
+                  "Jelajahi racikan kopi spesial, aneka hidangan steak lezat, bakmie kenyal, dan cemilan asik langsung dari layar smartphone Anda."}
               </p>
             </div>
 

@@ -14,11 +14,31 @@ import {
   QrCode,
   Utensils,
 } from "lucide-react";
+import { getCafeSettings } from "@/lib/data/store";
+import { CafeSettings } from "@/lib/types";
+import { BrandName } from "@/components/BrandName";
+import { toast } from "@/components/Toast";
 
 export default function AdminTableQRPage() {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [baseUrl, setBaseUrl] = useState<string>("https://mene-ngopi.vercel.app");
   const [copied, setCopied] = useState(false);
+  const [settings, setSettings] = useState<CafeSettings | null>(null);
+
+  useEffect(() => {
+    getCafeSettings().then(setSettings);
+
+    const handleUpdate = (e?: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent?.detail) {
+        setSettings(customEvent.detail);
+      } else {
+        getCafeSettings().then(setSettings);
+      }
+    };
+    window.addEventListener("mene_settings_updated", handleUpdate);
+    return () => window.removeEventListener("mene_settings_updated", handleUpdate);
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -54,6 +74,7 @@ export default function AdminTableQRPage() {
   const handleCopyLink = () => {
     navigator.clipboard.writeText(targetMenuUrl);
     setCopied(true);
+    toast.success("Tautan menu digital meja berhasil disalin!", "Link Tersalin");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -137,10 +158,10 @@ export default function AdminTableQRPage() {
               />
             </div>
             <h2 className="text-3xl font-black font-display tracking-tight text-mene-dark">
-              mene<span className="text-mene-orange">.</span>
+              <BrandName name={settings?.name || "mene."} />
             </h2>
             <p className="text-[11px] uppercase font-bold tracking-widest text-mene-orange">
-              Coffee • Steak • Noodle
+              {settings?.tagline || "Coffee • Steak • Noodle"}
             </p>
           </div>
 
@@ -170,8 +191,9 @@ export default function AdminTableQRPage() {
                 />
               </div>
             ) : (
-              <div className="w-56 h-56 bg-zinc-100 flex items-center justify-center text-xs text-zinc-400">
-                Membuat QR Code...
+              <div className="w-56 h-56 bg-zinc-100 rounded-2xl flex flex-col items-center justify-center gap-2 text-xs text-zinc-400 animate-pulse">
+                <QrCode className="w-8 h-8 text-zinc-300 animate-bounce" />
+                <span>Membuat QR Code...</span>
               </div>
             )}
           </div>

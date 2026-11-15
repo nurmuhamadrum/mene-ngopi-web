@@ -5,10 +5,44 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { QrCode, Menu, X, ArrowRight, Clock, MapPin } from "lucide-react";
+import { getCafeSettings } from "@/lib/data/store";
+import { BrandName } from "@/components/BrandName";
+import { getCafeLiveStatus, CafeLiveStatus } from "@/lib/opening-hours";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [brandName, setBrandName] = useState("mene.");
+  const [tagline, setTagline] = useState("Coffee • Steak • Noodle");
+  const [liveStatus, setLiveStatus] = useState<CafeLiveStatus | null>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    async function loadSettings() {
+      const data = await getCafeSettings();
+      if (data?.name) setBrandName(data.name);
+      if (data?.tagline) setTagline(data.tagline);
+      setLiveStatus(getCafeLiveStatus(data));
+    }
+    loadSettings();
+
+    const handleUpdate = (e?: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent?.detail) {
+        if (customEvent.detail.name) setBrandName(customEvent.detail.name);
+        if (customEvent.detail.tagline) setTagline(customEvent.detail.tagline);
+        setLiveStatus(getCafeLiveStatus(customEvent.detail));
+      } else {
+        loadSettings();
+      }
+    };
+
+    window.addEventListener("mene_settings_updated", handleUpdate);
+    window.addEventListener("storage", handleUpdate);
+    return () => {
+      window.removeEventListener("mene_settings_updated", handleUpdate);
+      window.removeEventListener("storage", handleUpdate);
+    };
+  }, []);
 
   // Prevent background scroll when mobile drawer is open
   useEffect(() => {
@@ -63,10 +97,10 @@ export default function Navbar() {
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-2xl tracking-tight text-mene-dark font-display leading-none">
-                  mene<span className="text-mene-orange">.</span>
+                  <BrandName name={brandName} />
                 </span>
                 <span className="text-[11px] font-medium tracking-wider text-mene-orange uppercase mt-1">
-                  Coffee • Steak • Noodle
+                  {tagline}
                 </span>
               </div>
             </Link>
@@ -159,7 +193,11 @@ export default function Navbar() {
               <div className="flex items-center justify-between px-3 text-[11px] text-zinc-500 font-medium">
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-mene-orange" />
-                  10:00 - 23:00 WIB
+                  <span>
+                    {liveStatus?.isOpen
+                      ? liveStatus.subtext
+                      : `${liveStatus?.statusText || "Tutup"} • ${liveStatus?.subtext || "Di luar jam buka"}`}
+                  </span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-mene-orange" />

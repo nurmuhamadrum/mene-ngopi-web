@@ -6,6 +6,8 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import AdminSidebar from "@/components/AdminSidebar";
 import { createClient } from "@/lib/supabase/client";
+import { getCafeSettings } from "@/lib/data/store";
+import { BrandName } from "@/components/BrandName";
 import { Menu, ExternalLink } from "lucide-react";
 
 export default function AdminLayout({
@@ -18,6 +20,26 @@ export default function AdminLayout({
   const [mounted, setMounted] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [brandName, setBrandName] = useState("mene.");
+
+  useEffect(() => {
+    getCafeSettings().then((d) => {
+      if (d?.name) setBrandName(d.name);
+    });
+
+    const handleUpdate = (e?: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent?.detail?.name) {
+        setBrandName(customEvent.detail.name);
+      } else {
+        getCafeSettings().then((d) => {
+          if (d?.name) setBrandName(d.name);
+        });
+      }
+    };
+    window.addEventListener("mene_settings_updated", handleUpdate);
+    return () => window.removeEventListener("mene_settings_updated", handleUpdate);
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -102,7 +124,7 @@ export default function AdminLayout({
                 />
               </div>
               <span className="font-extrabold text-base text-zinc-900 font-display">
-                mene<span className="text-mene-orange">.</span>
+                <BrandName name={brandName} />
               </span>
             </div>
 
@@ -110,7 +132,7 @@ export default function AdminLayout({
             <div className="hidden sm:flex items-center gap-2">
               <span className="text-xs font-bold text-zinc-500">Panel Kontrol</span>
               <span className="text-zinc-300">/</span>
-              <span className="text-xs font-semibold text-mene-orange">Mene Management CMS</span>
+              <span className="text-xs font-semibold text-mene-orange">{brandName} Management CMS</span>
             </div>
           </div>
 

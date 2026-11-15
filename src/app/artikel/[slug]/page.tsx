@@ -14,7 +14,7 @@ import {
   ChevronRight,
   MessageCircle,
 } from "lucide-react";
-import { getArticleBySlug, getArticles, getMenuItems } from "@/lib/data/store";
+import { getArticleBySlug, getArticles, getMenuItems, getCafeSettings } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -26,15 +26,19 @@ interface ArticlePageProps {
 }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
-  const article = await getArticleBySlug(params.slug);
+  const [article, settings] = await Promise.all([
+    getArticleBySlug(params.slug),
+    getCafeSettings(),
+  ]);
+  const brand = settings.name || "mene.";
   if (!article) {
     return {
-      title: "Artikel Tidak Ditemukan | mene. Coffee",
+      title: `Artikel Tidak Ditemukan | ${brand}`,
     };
   }
 
   return {
-    title: `${article.meta_title || article.title} | mene. Coffee`,
+    title: `${article.meta_title || article.title} | ${brand}`,
     description: article.meta_description || article.excerpt,
     keywords: article.tags,
     openGraph: {
@@ -62,7 +66,10 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 }
 
 export default async function SingleArticlePage({ params }: ArticlePageProps) {
-  const article = await getArticleBySlug(params.slug);
+  const [article, settings] = await Promise.all([
+    getArticleBySlug(params.slug),
+    getCafeSettings(),
+  ]);
   if (!article) {
     notFound();
   }
@@ -89,7 +96,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
     },
     publisher: {
       "@type": "Organization",
-      name: "mene. Coffee / Steak / Noodle",
+      name: `${settings?.name || "mene."} ${settings?.tagline || "Coffee / Steak / Noodle"}`,
       logo: {
         "@type": "ImageObject",
         url: "https://mene-ngopi.vercel.app/images/logo.jpg",

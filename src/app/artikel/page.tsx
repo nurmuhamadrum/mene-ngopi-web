@@ -1,20 +1,21 @@
 import Link from "next/link";
 import Image from "next/image";
 import { BookOpen, Clock, Calendar, ArrowRight, Sparkles, Tag, ChevronRight } from "lucide-react";
-import { getArticles } from "@/lib/data/store";
+import { getArticles, getCafeSettings } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = {
   title: "Artikel & Cerita Kopi | mene. Coffee, Steak & Noodle",
   description:
-    "Kumpulan artikel, tips barista, panduan menikmati kopi gula aren, hingga rekomendasi steak dan bakmie lezat ala Mene Ngopi.",
+    "Kumpulan artikel, tips barista, panduan menikmati kopi gula aren, hingga rekomendasi hidangan lezat.",
 };
 
 export default async function ArticlesPage() {
-  const articles = await getArticles();
+  const [articles, settings] = await Promise.all([getArticles(), getCafeSettings()]);
   const publishedArticles = articles.filter((a) => a.status === "published");
   const featuredArticle = publishedArticles[0];
   const regularArticles = publishedArticles.slice(1);
+  const brandName = settings.name || "Mene";
 
   return (
     <div className="min-h-screen pb-24">
@@ -23,13 +24,13 @@ export default async function ArticlesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-mene-orange/10 border border-mene-orange/20 text-mene-orange text-xs font-bold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Mene Coffee Journal & Lifestyle</span>
+            <span>{brandName} Journal & Lifestyle</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight">
             Cerita Kopi, Steak & Gaya Hidup
           </h1>
           <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-            Eksplorasi wawasan seputar dunia perkopian, rekomendasi hidangan lezat, dan ragam tips nongkrong seru terinspirasi dari dapur dan bar Mene.
+            Eksplorasi wawasan seputar dunia perkopian, rekomendasi hidangan lezat, dan ragam tips nongkrong seru terinspirasi dari dapur dan bar {brandName}.
           </p>
         </div>
       </div>

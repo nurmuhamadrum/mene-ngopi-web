@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { saveFeedback } from "@/lib/data/store";
 import { Feedback } from "@/lib/types";
+import { toast } from "@/components/Toast";
 
 interface FeedbackSectionProps {
   initialFeedbacks?: Feedback[];
@@ -60,12 +61,14 @@ export default function FeedbackSection({ initialFeedbacks = [] }: FeedbackSecti
 
       setFeedbacks([newFb, ...feedbacks]);
       setIsSuccess(true);
+      toast.success("Terima kasih! Ulasan dan masukan Anda berhasil dikirim.", "Ulasan Terkirim");
       setName("");
       setContact("");
       setMessage("");
       setRating(5);
     } catch (err) {
       console.error("Gagal mengirim feedback:", err);
+      toast.error("Gagal mengirim ulasan. Silakan coba kembali.", "Gagal Mengirim");
     } finally {
       setIsSubmitting(false);
     }

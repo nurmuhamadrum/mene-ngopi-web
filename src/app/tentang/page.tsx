@@ -1,14 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Coffee, Utensils, Heart, Sparkles, Award, ArrowRight } from "lucide-react";
+import { getCafeSettings } from "@/lib/data/store";
+import { BrandName } from "@/components/BrandName";
 
 export const metadata = {
   title: "Tentang Kami | mene. Coffee, Steak & Noodle",
   description:
-    "Cerita di balik lahirnya mene. Coffee / Steak / Noodle. Dedikasi kami menyajikan racikan kopi artisan terbaik, steak lezat, dan bakmie kenyal dalam suasana hangat.",
+    "Cerita di balik lahirnya racikan kopi artisan terbaik, steak lezat, dan bakmie kenyal dalam suasana hangat.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const settings = await getCafeSettings();
+  const brandName = settings.name || "mene.";
+  const tagline = settings.tagline || "Coffee / Steak / Noodle";
+
   return (
     <div className="min-h-screen pb-24 space-y-16">
       {/* Header */}
@@ -19,7 +25,7 @@ export default function AboutPage() {
             <span>Cerita di Balik Rasa</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold font-display">
-            Lebih Dekat dengan <span className="text-mene-orange">mene.</span>
+            Lebih Dekat dengan <BrandName name={brandName} />
           </h1>
           <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
             Menghadirkan kehangatan obrolan lewat seduhan kopi berkualitas dan sajian comfort food yang memuaskan lidah.
@@ -33,7 +39,7 @@ export default function AboutPage() {
           <div className="relative aspect-square rounded-3xl overflow-hidden shadow-2xl bg-zinc-900 border border-zinc-200">
             <Image
               src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=1000&auto=format&fit=crop"
-              alt="Barista Menyeduh Kopi Mene"
+              alt={`Barista Menyeduh Kopi ${brandName}`}
               fill
               className="object-cover"
             />
@@ -47,10 +53,10 @@ export default function AboutPage() {
               Bukan Sekadar Kedai Kopi Biasa
             </h2>
             <p className="text-sm text-zinc-600 leading-relaxed">
-              <strong>mene.</strong> lahir dari keinginan sederhana: menciptakan ruang santai di mana orang-orang bisa menikmati kopi artisan bermutu tinggi tanpa harus mengorbankan pilihan makanan berat yang mengenyangkan.
+              <strong>{brandName}</strong> lahir dari keinginan sederhana: menciptakan ruang santai di mana orang-orang bisa menikmati kopi artisan bermutu tinggi tanpa harus mengorbankan pilihan makanan berat yang mengenyangkan.
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed">
-              Banyak coffee shop modern hanya menyajikan roti atau pastry ringan. Kami mendobrak kebiasaan tersebut dengan menggabungkan <strong>tiga pilar kenyamanan rasa: Coffee, Steak, dan Noodle</strong>.
+              Banyak coffee shop modern hanya menyajikan roti atau pastry ringan. Kami mendobrak kebiasaan tersebut dengan menggabungkan <strong>tiga pilar kenyamanan rasa: {tagline}</strong>.
             </p>
 
             <div className="pt-2 grid grid-cols-3 gap-3 text-center">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +15,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { getCafeSettings } from "@/lib/data/store";
+import { BrandName } from "@/components/BrandName";
+import { toast } from "@/components/Toast";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -22,6 +25,13 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [brandName, setBrandName] = useState("mene.");
+
+  useEffect(() => {
+    getCafeSettings().then((d) => {
+      if (d?.name) setBrandName(d.name);
+    });
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,16 +62,21 @@ export default function AdminLoginPage() {
       });
 
       if (error) {
-        setErrorMsg(error.message || "Gagal masuk. Periksa kembali email dan password.");
+        const msg = error.message || "Gagal masuk. Periksa kembali email dan password.";
+        setErrorMsg(msg);
+        toast.error(msg, "Login Gagal");
       } else if (data?.user) {
         if (typeof window !== "undefined") {
           window.localStorage.setItem("mene_admin_auth", "true");
           window.localStorage.setItem("mene_admin_email", data.user.email || email);
         }
+        toast.success("Login berhasil! Mengalihkan ke dashboard...", "Selamat Datang");
         router.push("/admin");
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || "Terjadi kesalahan saat otentikasi.");
+      const msg = err?.message || "Terjadi kesalahan saat otentikasi.";
+      setErrorMsg(msg);
+      toast.error(msg, "Login Gagal");
     } finally {
       setLoading(false);
     }
@@ -91,7 +106,7 @@ export default function AdminLoginPage() {
           </div>
           <div className="flex items-center justify-center gap-1.5 pt-2">
             <span className="font-extrabold text-2xl font-display text-zinc-900 tracking-tight">
-              mene<span className="text-mene-orange">.</span>
+              <BrandName name={brandName} />
             </span>
             <span className="bg-mene-orange/10 text-mene-orange border border-mene-orange/30 text-[10px] uppercase font-bold px-2 py-0.5 rounded-md">
               Admin CMS

@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Instagram, ExternalLink, Heart, MessageCircle } from "lucide-react";
+import { getCafeSettings } from "@/lib/data/store";
 
 interface InstagramPost {
   id: string;
@@ -14,8 +16,36 @@ interface InstagramPost {
 }
 
 export default function InstagramGallery() {
-  const accountHandle = "@mene.ngopi";
-  const profileUrl = "https://instagram.com/mene.ngopi";
+  const [profileUrl, setProfileUrl] = useState("https://instagram.com/mene.ngopi");
+  const [accountHandle, setAccountHandle] = useState("@mene.ngopi");
+
+  useEffect(() => {
+    async function load() {
+      const d = await getCafeSettings();
+      if (d?.instagram) {
+        setProfileUrl(d.instagram);
+        const parts = d.instagram.replace(/\/+$/, "").split("/");
+        const handle = parts[parts.length - 1];
+        if (handle) setAccountHandle(handle.startsWith("@") ? handle : `@${handle}`);
+      }
+    }
+    load();
+
+    const handleUpdate = (e?: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent?.detail?.instagram) {
+        const url = customEvent.detail.instagram;
+        setProfileUrl(url);
+        const parts = url.replace(/\/+$/, "").split("/");
+        const handle = parts[parts.length - 1];
+        if (handle) setAccountHandle(handle.startsWith("@") ? handle : `@${handle}`);
+      } else {
+        load();
+      }
+    };
+    window.addEventListener("mene_settings_updated", handleUpdate);
+    return () => window.removeEventListener("mene_settings_updated", handleUpdate);
+  }, []);
 
   const posts: InstagramPost[] = [
     {
@@ -172,7 +202,7 @@ export default function InstagramGallery() {
             </div>
             <div>
               <p className="text-xs font-bold text-zinc-800">
-                Tag <span className="text-mene-orange">@mene.ngopi</span> pada Instagram Story & Feed Anda!
+                Tag <span className="text-mene-orange">{accountHandle}</span> pada Instagram Story & Feed Anda!
               </p>
               <p className="text-[11px] text-zinc-500">
                 Postingan terpilih akan kami repost dan berkesempatan mendapatkan voucher kopi gratis.
@@ -186,7 +216,7 @@ export default function InstagramGallery() {
             rel="noopener noreferrer"
             className="text-xs font-bold text-pink-600 hover:text-pink-700 hover:underline flex items-center gap-1 shrink-0"
           >
-            <span>Kunjungi @mene.ngopi</span>
+            <span>Kunjungi {accountHandle}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

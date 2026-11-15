@@ -1,17 +1,64 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Coffee, MapPin, Clock, Phone, Instagram, Send } from "lucide-react";
+import { getCafeSettings } from "@/lib/data/store";
+import { CafeSettings } from "@/lib/types";
+import { BrandName } from "@/components/BrandName";
 
 export default function Footer() {
   const pathname = usePathname();
+  const [settings, setSettings] = useState<Partial<CafeSettings>>({
+    name: "mene.",
+    tagline: "Coffee / Steak / Noodle",
+    description:
+      "Tempat nongkrong santai menyajikan racikan kopi artisan pilihan, sajian steak empuk beraroma, dan bakmie kuah kari yang lezat dalam suasana hangat.",
+    address: "Jl. Boulevard Utama No. 88, Kawasan Santai Kuliner (Dekat Bundaran Utama)",
+    phone: "+62 812-3456-7890",
+    whatsapp: "6281234567890",
+    instagram: "https://instagram.com/mene.ngopi",
+    opening_hours: {
+      weekdays: "10:00 - 23:00 WIB",
+      weekends: "09:00 - 24:00 WIB (Midnight)",
+    },
+  });
+
+  useEffect(() => {
+    async function loadSettings() {
+      const data = await getCafeSettings();
+      if (data) setSettings(data);
+    }
+    loadSettings();
+
+    const handleUpdate = (e?: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent?.detail) {
+        setSettings(customEvent.detail);
+      } else {
+        loadSettings();
+      }
+    };
+
+    window.addEventListener("mene_settings_updated", handleUpdate);
+    window.addEventListener("storage", handleUpdate);
+    return () => {
+      window.removeEventListener("mene_settings_updated", handleUpdate);
+      window.removeEventListener("storage", handleUpdate);
+    };
+  }, []);
 
   // Do not render public footer on admin pages
   if (pathname?.startsWith("/admin")) {
     return null;
   }
+
+  const brandName = settings.name || "mene.";
+  const tagline = settings.tagline || "Coffee / Steak / Noodle";
+  const cleanWa = settings.whatsapp?.replace(/[^0-9]/g, "") || "6281234567890";
+  const waUrl = `https://wa.me/${cleanWa.startsWith("0") ? "62" + cleanWa.slice(1) : cleanWa}`;
 
   return (
     <footer className="bg-mene-dark text-white border-t border-zinc-800 pt-16 pb-12">
@@ -23,35 +70,36 @@ export default function Footer() {
               <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-white p-1">
                 <Image
                   src="/images/logo-icon.png"
-                  alt="mene."
+                  alt={brandName}
                   fill
                   className="object-contain"
                 />
               </div>
               <div>
                 <span className="font-extrabold text-2xl tracking-tight text-white font-display">
-                  mene<span className="text-mene-orange">.</span>
+                  <BrandName name={brandName} />
                 </span>
                 <p className="text-[11px] uppercase tracking-wider text-mene-orange font-semibold">
-                  Coffee / Steak / Noodle
+                  {tagline}
                 </p>
               </div>
             </div>
             <p className="text-zinc-400 text-sm leading-relaxed">
-              Tempat nongkrong santai menyajikan racikan kopi artisan pilihan, sajian steak empuk beraroma, dan bakmie kuah kari yang lezat dalam suasana hangat.
+              {settings.description ||
+                "Tempat nongkrong santai menyajikan racikan kopi artisan pilihan, sajian steak empuk beraroma, dan bakmie kuah kari yang lezat dalam suasana hangat."}
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
-                href="https://instagram.com/mene.ngopi"
+                href={settings.instagram || "https://instagram.com/mene.ngopi"}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-mene-orange hover:bg-zinc-700 transition-colors"
-                aria-label="Instagram @mene.ngopi"
+                aria-label={`Instagram ${brandName}`}
               >
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/6281234567890"
+                href={waUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-mene-orange hover:bg-zinc-700 transition-colors"
@@ -65,7 +113,7 @@ export default function Footer() {
           {/* Col 2: Quick Links */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4 border-l-2 border-mene-orange pl-3">
-              Jelajahi Mene
+              Jelajahi {brandName}
             </h3>
             <ul className="space-y-2.5 text-sm text-zinc-400">
               <li>
@@ -75,17 +123,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/menu" className="hover:text-mene-orange transition-colors">
-                  Kopi Susu Signature
-                </Link>
-              </li>
-              <li>
-                <Link href="/menu" className="hover:text-mene-orange transition-colors">
-                  Crispy & Beef Steak
-                </Link>
-              </li>
-              <li>
-                <Link href="/menu" className="hover:text-mene-orange transition-colors">
-                  Bakmie Kering & Kuah Kari
+                  Katalog Makanan & Minuman
                 </Link>
               </li>
               <li>
@@ -96,6 +134,11 @@ export default function Footer() {
               <li>
                 <Link href="/tentang" className="hover:text-mene-orange transition-colors">
                   Tentang Kami
+                </Link>
+              </li>
+              <li>
+                <Link href="/lokasi" className="hover:text-mene-orange transition-colors">
+                  Lokasi & Kontak
                 </Link>
               </li>
             </ul>
@@ -111,14 +154,18 @@ export default function Footer() {
                 <Clock className="w-4 h-4 text-mene-orange shrink-0 mt-0.5" />
                 <div>
                   <span className="block font-medium text-zinc-200">Senin - Jumat</span>
-                  <span className="text-xs text-zinc-400">10:00 - 23:00 WIB</span>
+                  <span className="text-xs text-zinc-400">
+                    {settings.opening_hours?.weekdays || "10:00 - 23:00 WIB"}
+                  </span>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-mene-orange shrink-0 mt-0.5" />
                 <div>
                   <span className="block font-medium text-zinc-200">Sabtu - Minggu</span>
-                  <span className="text-xs text-zinc-400">09:00 - 24:00 WIB (Midnight)</span>
+                  <span className="text-xs text-zinc-400">
+                    {settings.opening_hours?.weekends || "09:00 - 24:00 WIB (Midnight)"}
+                  </span>
                 </div>
               </li>
               <li className="pt-2 text-xs text-zinc-500 italic">
@@ -135,11 +182,14 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-zinc-400">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-mene-orange shrink-0 mt-0.5" />
-                <span>Jl. Boulevard Utama No. 88, Kawasan Santai Kuliner (Dekat Bundaran Utama)</span>
+                <span>
+                  {settings.address || "Jl. Boulevard Utama No. 88, Kawasan Santai Kuliner"}
+                  {settings.city ? `, ${settings.city}` : ""}
+                </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-mene-orange shrink-0" />
-                <span>+62 812-3456-7890</span>
+                <span>{settings.phone || "+62 812-3456-7890"}</span>
               </li>
               <li className="pt-2">
                 <Link
@@ -155,7 +205,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 mt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
-          <p>© {new Date().getFullYear()} mene. (Coffee / Steak / Noodle). All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {brandName} ({tagline}). All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/menu" className="hover:text-zinc-300">
               Katalog Menu Digital

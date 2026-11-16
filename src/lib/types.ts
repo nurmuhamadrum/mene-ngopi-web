@@ -124,4 +124,17 @@ export interface AnalyticsSummary {
   recentVisits: VisitorLog[];
 }
 
+export interface InstagramPost {
+  id: string;
+  image_url: string;
+  caption: string;
+  likes: number;
+  comments: number;
+  post_url?: string;
+  tag?: string;
+  sort_order?: number;
+  is_active?: boolean;
+  created_at?: string;
+}
+
 

@@ -1,4 +1,4 @@
-import { Category, MenuItem, Article, CafeSettings } from "../types";
+import { Category, MenuItem, Article, CafeSettings, InstagramPost } from "../types";
 
 export const initialCategories: Category[] = [];
 
@@ -111,3 +111,73 @@ export const initialCafeSettings: CafeSettings = {
   status_badge_text: "Buka Hari Ini",
   status_badge_subtext: "10:00 - 23:00 WIB",
 };
+
+export const initialInstagramPosts: InstagramPost[] = [
+  {
+    id: "post-1",
+    image_url: "https://images.unsplash.com/photo-1517256064527-09c73fc73e38?q=80&w=800&auto=format&fit=crop",
+    caption: "Segarnya Kopi Susu MENE Gula Aren untuk mengawali harimu! Layer susu creamy dan espresso mantap.",
+    likes: 342,
+    comments: 28,
+    post_url: "https://instagram.com/mene.ngopi",
+    tag: "#KopiMene #EsKopiSusu",
+    sort_order: 1,
+    is_active: true,
+  },
+  {
+    id: "post-2",
+    image_url: "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop",
+    caption: "Sizzling Crispy Steak Mene dengan saus mushroom gurih & french fries renyah. Siap memanjakan lidahmu!",
+    likes: 418,
+    comments: 35,
+    post_url: "https://instagram.com/mene.ngopi",
+    tag: "#SteakMene #CrispySteak",
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    id: "post-3",
+    image_url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800&auto=format&fit=crop",
+    caption: "Seni latte art dari barista Mene. Setiap cangkir diseduh dengan ketelitian dan passion penuh rasa.",
+    likes: 289,
+    comments: 19,
+    post_url: "https://instagram.com/mene.ngopi",
+    tag: "#LatteArt #BaristaLife",
+    sort_order: 3,
+    is_active: true,
+  },
+  {
+    id: "post-4",
+    image_url: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=800&auto=format&fit=crop",
+    caption: "Hangat dan nikmatnya Bakmie Kuah Kari Mene. Tekstur mie kenyal dengan kuah kari kental berempah.",
+    likes: 312,
+    comments: 24,
+    post_url: "https://instagram.com/mene.ngopi",
+    tag: "#BakmieMene #NoodleLover",
+    sort_order: 4,
+    is_active: true,
+  },
+  {
+    id: "post-5",
+    image_url: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=800&auto=format&fit=crop",
+    caption: "Sudut nyaman untuk WFC (Work From Cafe) atau santai bareng sahabat. Wi-Fi kencang & colokan di tiap meja.",
+    likes: 465,
+    comments: 42,
+    post_url: "https://instagram.com/mene.ngopi",
+    tag: "#WFCMene #CozyCafe",
+    sort_order: 5,
+    is_active: true,
+  },
+  {
+    id: "post-6",
+    image_url: "https://images.unsplash.com/photo-1536935338788-846bb9981813?q=80&w=800&auto=format&fit=crop",
+    caption: "Dahaga sirna dengan Manggo Berry & Summer Peach. Segarnya buah asli bikin harimu makin bersemangat!",
+    likes: 376,
+    comments: 31,
+    post_url: "https://instagram.com/mene.ngopi",
+    tag: "#FreshMocktail #MeneNgopi",
+    sort_order: 6,
+    is_active: true,
+  },
+];
+

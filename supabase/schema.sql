@@ -97,7 +97,21 @@ CREATE TABLE IF NOT EXISTS feedbacks (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 7. TABEL VISITOR ANALYTICS (PENGUNJUNG WEB)
+-- 7. TABEL GALERI INSTAGRAM
+CREATE TABLE IF NOT EXISTS instagram_posts (
+  id TEXT PRIMARY KEY,
+  image_url TEXT NOT NULL,
+  caption TEXT,
+  likes INT DEFAULT 0,
+  comments INT DEFAULT 0,
+  post_url TEXT,
+  tag VARCHAR(100),
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 8. TABEL VISITOR ANALYTICS (PENGUNJUNG WEB)
 CREATE TABLE IF NOT EXISTS analytics_visits (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   path TEXT NOT NULL DEFAULT '/',
@@ -123,6 +137,7 @@ ALTER TABLE articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cafe_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE feedbacks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE analytics_visits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE instagram_posts ENABLE ROW LEVEL SECURITY;
 
 -- Drop policy lama jika ada
 DROP POLICY IF EXISTS "Public read categories" ON categories;
@@ -131,6 +146,7 @@ DROP POLICY IF EXISTS "Public read articles" ON articles;
 DROP POLICY IF EXISTS "Public read settings" ON cafe_settings;
 DROP POLICY IF EXISTS "Public read feedbacks" ON feedbacks;
 DROP POLICY IF EXISTS "Public read analytics" ON analytics_visits;
+DROP POLICY IF EXISTS "Public read instagram_posts" ON instagram_posts;
 DROP POLICY IF EXISTS "Allow write categories" ON categories;
 DROP POLICY IF EXISTS "Allow write menu_items" ON menu_items;
 DROP POLICY IF EXISTS "Allow write articles" ON articles;
@@ -138,6 +154,7 @@ DROP POLICY IF EXISTS "Allow write settings" ON cafe_settings;
 DROP POLICY IF EXISTS "Allow write feedbacks" ON feedbacks;
 DROP POLICY IF EXISTS "Allow insert analytics" ON analytics_visits;
 DROP POLICY IF EXISTS "Allow write analytics" ON analytics_visits;
+DROP POLICY IF EXISTS "Allow write instagram_posts" ON instagram_posts;
 
 -- Izinkan publik membaca semua menu, artikel, pengaturan, dan feedback
 CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
@@ -146,6 +163,7 @@ CREATE POLICY "Public read articles" ON articles FOR SELECT USING (true);
 CREATE POLICY "Public read settings" ON cafe_settings FOR SELECT USING (true);
 CREATE POLICY "Public read feedbacks" ON feedbacks FOR SELECT USING (true);
 CREATE POLICY "Public read analytics" ON analytics_visits FOR SELECT USING (true);
+CREATE POLICY "Public read instagram_posts" ON instagram_posts FOR SELECT USING (true);
 
 -- Izinkan authenticated user (Admin login) atau write access
 CREATE POLICY "Allow write categories" ON categories FOR ALL USING (true);
@@ -154,6 +172,7 @@ CREATE POLICY "Allow write articles" ON articles FOR ALL USING (true);
 CREATE POLICY "Allow write settings" ON cafe_settings FOR ALL USING (true);
 CREATE POLICY "Allow write feedbacks" ON feedbacks FOR ALL USING (true);
 CREATE POLICY "Allow write analytics" ON analytics_visits FOR ALL USING (true);
+CREATE POLICY "Allow write instagram_posts" ON instagram_posts FOR ALL USING (true);
 
 -- ==============================================================
 -- 7. SEED DATA AWAL (KATEGORI & 60+ MENU LENGKAP)
@@ -241,6 +260,77 @@ VALUES
   'Rekomendasi hidangan steak crispy chicken dan beef sirloin lezat dengan aneka saus istimewa di Mene Ngopi.'
 )
 ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, excerpt = EXCLUDED.excerpt, content = EXCLUDED.content;
+
+-- SEED GALERI INSTAGRAM AWAL
+INSERT INTO instagram_posts (id, image_url, caption, likes, comments, post_url, tag, sort_order, is_active)
+VALUES
+(
+  'post-1',
+  'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?q=80&w=800&auto=format&fit=crop',
+  'Segarnya Kopi Susu MENE Gula Aren untuk mengawali harimu! Layer susu creamy dan espresso mantap.',
+  342,
+  28,
+  'https://instagram.com/mene.ngopi',
+  '#KopiMene #EsKopiSusu',
+  1,
+  true
+),
+(
+  'post-2',
+  'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop',
+  'Sizzling Crispy Steak Mene dengan saus mushroom gurih & french fries renyah. Siap memanjakan lidahmu!',
+  418,
+  35,
+  'https://instagram.com/mene.ngopi',
+  '#SteakMene #CrispySteak',
+  2,
+  true
+),
+(
+  'post-3',
+  'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800&auto=format&fit=crop',
+  'Seni latte art dari barista Mene. Setiap cangkir diseduh dengan ketelitian dan passion penuh rasa.',
+  289,
+  19,
+  'https://instagram.com/mene.ngopi',
+  '#LatteArt #BaristaLife',
+  3,
+  true
+),
+(
+  'post-4',
+  'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=800&auto=format&fit=crop',
+  'Hangat dan nikmatnya Bakmie Kuah Kari Mene. Tekstur mie kenyal dengan kuah kari kental berempah.',
+  312,
+  24,
+  'https://instagram.com/mene.ngopi',
+  '#BakmieMene #NoodleLover',
+  4,
+  true
+),
+(
+  'post-5',
+  'https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=800&auto=format&fit=crop',
+  'Sudut nyaman untuk WFC (Work From Cafe) atau santai bareng sahabat. Wi-Fi kencang & colokan di tiap meja.',
+  465,
+  42,
+  'https://instagram.com/mene.ngopi',
+  '#WFCMene #CozyCafe',
+  5,
+  true
+),
+(
+  'post-6',
+  'https://images.unsplash.com/photo-1536935338788-846bb9981813?q=80&w=800&auto=format&fit=crop',
+  'Dahaga sirna dengan Manggo Berry & Summer Peach. Segarnya buah asli bikin harimu makin bersemangat!',
+  376,
+  31,
+  'https://instagram.com/mene.ngopi',
+  '#FreshMocktail #MeneNgopi',
+  6,
+  true
+)
+ON CONFLICT (id) DO UPDATE SET caption = EXCLUDED.caption, likes = EXCLUDED.likes, comments = EXCLUDED.comments;
 
 -- ==============================================================
 -- 8. STORAGE BUCKET UNTUK GAMBAR / FOTO: mene-images

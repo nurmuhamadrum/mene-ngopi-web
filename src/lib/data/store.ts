@@ -3,8 +3,9 @@ import {
   initialMenuItems,
   initialArticles,
   initialCafeSettings,
+  initialInstagramPosts,
 } from "./initial-data";
-import { Category, MenuItem, Article, CafeSettings, TableInfo, Feedback, VisitorLog } from "../types";
+import { Category, MenuItem, Article, CafeSettings, TableInfo, Feedback, VisitorLog, InstagramPost } from "../types";
 import { createClient, isSupabaseConfigured } from "../supabase/client";
 import {
   DEFAULT_MENU_IMAGE,
@@ -19,6 +20,7 @@ const STORAGE_KEYS = {
   SETTINGS: "mene_settings_v1",
   FEEDBACKS: "mene_feedbacks_v1",
   ANALYTICS: "mene_analytics_visits_v1",
+  INSTAGRAM_POSTS: "mene_instagram_posts_v1",
 };
 
 // Helper for client-side local storage fallback
@@ -558,4 +560,129 @@ export async function clearLocalVisitorLogs(): Promise<void> {
   if (typeof window !== "undefined") {
     window.localStorage.removeItem(STORAGE_KEYS.ANALYTICS);
   }
+}
+
+// ----------------- INSTAGRAM GALLERY -----------------
+export async function getInstagramPosts(): Promise<InstagramPost[]> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("instagram_posts")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (!error && data && data.length > 0) {
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.INSTAGRAM_POSTS, data);
+        return data as InstagramPost[];
+      }
+      if (error) {
+        console.warn("Supabase instagram_posts error, fallback to local:", error.message);
+      }
+    } catch (e) {
+      console.warn("Supabase instagram_posts query error:", e);
+    }
+  }
+
+  return getLocal<InstagramPost[]>(STORAGE_KEYS.INSTAGRAM_POSTS, initialInstagramPosts);
+}
+
+export async function saveInstagramPost(
+  post: Partial<InstagramPost> & { image_url: string; caption: string }
+): Promise<InstagramPost> {
+  let saved = post as InstagramPost;
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      if (post.id) {
+        const { data, error } = await supabase
+          .from("instagram_posts")
+          .update(post)
+          .eq("id", post.id)
+          .select()
+          .single();
+        if (!error && data) saved = data;
+      } else {
+        const { data, error } = await supabase
+          .from("instagram_posts")
+          .insert([post])
+          .select()
+          .single();
+        if (!error && data) saved = data;
+      }
+    } catch (e) {
+      console.warn("Supabase save instagram post error:", e);
+    }
+  }
+
+  const posts = getLocal<InstagramPost[]>(STORAGE_KEYS.INSTAGRAM_POSTS, initialInstagramPosts);
+  if (post.id) {
+    const updated = posts.map((p) => (p.id === post.id ? { ...p, ...saved } : p));
+    setLocal(STORAGE_KEYS.INSTAGRAM_POSTS, updated);
+  } else {
+    const newPost: InstagramPost = {
+      ...saved,
+      id: saved.id || `post-${Date.now()}`,
+      created_at: saved.created_at || new Date().toISOString(),
+      sort_order: post.sort_order ?? (posts.length + 1),
+      is_active: post.is_active ?? true,
+      likes: post.likes ?? 0,
+      comments: post.comments ?? 0,
+    };
+    posts.unshift(newPost);
+    setLocal(STORAGE_KEYS.INSTAGRAM_POSTS, posts);
+    saved = newPost;
+  }
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mene_instagram_updated", { detail: saved }));
+  }
+
+  return saved;
+}
+
+export async function deleteInstagramPost(id: string): Promise<boolean> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      await supabase.from("instagram_posts").delete().eq("id", id);
+    } catch (e) {
+      console.warn("Supabase delete instagram post error:", e);
+    }
+  }
+
+  const posts = getLocal<InstagramPost[]>(STORAGE_KEYS.INSTAGRAM_POSTS, initialInstagramPosts);
+  const target = posts.find((p) => p.id === id);
+  if (target?.image_url) {
+    deleteImageFromStorage(target.image_url);
+  }
+
+  const updated = posts.filter((p) => p.id !== id);
+  setLocal(STORAGE_KEYS.INSTAGRAM_POSTS, updated);
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mene_instagram_updated"));
+  }
+
+  return true;
+}
+
+export async function toggleInstagramPostActive(id: string, is_active: boolean): Promise<boolean> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      await supabase.from("instagram_posts").update({ is_active }).eq("id", id);
+    } catch (e) {
+      console.warn("Supabase toggle instagram post active error:", e);
+    }
+  }
+
+  const posts = getLocal<InstagramPost[]>(STORAGE_KEYS.INSTAGRAM_POSTS, initialInstagramPosts);
+  const updated = posts.map((p) => (p.id === id ? { ...p, is_active } : p));
+  setLocal(STORAGE_KEYS.INSTAGRAM_POSTS, updated);
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mene_instagram_updated"));
+  }
+
+  return true;
 }

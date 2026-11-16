@@ -25,7 +25,7 @@ interface ImageUploadProps {
   value: string;
   onChange: (url: string) => void;
   defaultImage: string;
-  folder?: "menu" | "articles" | "cafe";
+  folder?: "menu" | "articles" | "cafe" | "gallery";
   aspectRatio?: "square" | "video";
   onNotify?: (type: "success" | "error" | "info", message: string) => void;
 }

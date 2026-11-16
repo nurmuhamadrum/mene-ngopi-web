@@ -21,6 +21,7 @@ import {
   BarChart3,
   Users,
   Eye,
+  Instagram,
 } from "lucide-react";
 import {
   getMenuItems,
@@ -502,10 +503,10 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Quick Navigation Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
         <Link
           href="/admin/menu"
-          className="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
+          className="bg-white p-5 sm:p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
         >
           <div className="space-y-3">
             <div className="w-10 h-10 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center">
@@ -519,35 +520,56 @@ export default function AdminDashboardPage() {
             </p>
           </div>
           <div className="mt-4 pt-4 border-t border-zinc-100 text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline">
-            <span>Buka Menu Management</span>
+            <span>Buka Menu</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </div>
+        </Link>
+
+        <Link
+          href="/admin/galeri"
+          className="bg-white p-5 sm:p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-pink-300 transition-all group flex flex-col justify-between"
+        >
+          <div className="space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
+              <Instagram className="w-5 h-5" />
+            </div>
+            <h3 className="font-bold text-zinc-900 text-base font-display">
+              Galeri Instagram
+            </h3>
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              Kelola foto feed beranda, caption, hashtag, dan tautan postingan Instagram.
+            </p>
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-100 text-xs font-bold text-pink-600 flex items-center gap-1 group-hover:underline">
+            <span>Buka Galeri</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </Link>
 
         <Link
           href="/admin/kritik-saran"
-          className="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
+          className="bg-white p-5 sm:p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
         >
           <div className="space-y-3">
             <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
               <MessageSquareHeart className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-zinc-900 text-base font-display">
-              Kritik & Saran Pelanggan
+              Kritik & Saran
             </h3>
             <p className="text-xs text-zinc-500 leading-relaxed">
-              Pantau ulasan kepuasan pengunjung, follow up nomor WhatsApp pelanggan, dan evaluasi layanan.
+              Pantau ulasan kepuasan pengunjung, follow up WhatsApp pelanggan, dan evaluasi.
             </p>
           </div>
           <div className="mt-4 pt-4 border-t border-zinc-100 text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline">
-            <span>Buka Kritik & Saran ({feedbacks.length})</span>
+            <span>Buka Saran ({feedbacks.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </Link>
 
         <Link
           href="/admin/artikel"
-          className="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
+          className="bg-white p-5 sm:p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
         >
           <div className="space-y-3">
             <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
@@ -557,18 +579,18 @@ export default function AdminDashboardPage() {
               Tulis Artikel Blog
             </h3>
             <p className="text-xs text-zinc-500 leading-relaxed">
-              Buat artikel edukasi kopi dan kuliner bergaya Fore Coffee untuk menarik pengunjung dari Google.
+              Buat artikel edukasi kopi dan kuliner bergaya Fore Coffee untuk menarik pengunjung.
             </p>
           </div>
           <div className="mt-4 pt-4 border-t border-zinc-100 text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline">
-            <span>Buka Article CMS</span>
+            <span>Buka Artikel</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </Link>
 
         <Link
           href="/admin/qr-meja"
-          className="bg-white p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
+          className="bg-white p-5 sm:p-6 rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-mene-orange/60 transition-all group flex flex-col justify-between"
         >
           <div className="space-y-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
@@ -582,7 +604,7 @@ export default function AdminDashboardPage() {
             </p>
           </div>
           <div className="mt-4 pt-4 border-t border-zinc-100 text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline">
-            <span>Download & Cetak Barcode</span>
+            <span>Cetak Barcode</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </Link>

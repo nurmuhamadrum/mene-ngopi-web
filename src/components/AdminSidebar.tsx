@@ -17,6 +17,7 @@ import {
   MessageSquareHeart,
   BarChart3,
   X,
+  Instagram,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
@@ -97,6 +98,7 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
     { name: "Visitor Analytics", href: "/admin/analitik", icon: BarChart3 },
     { name: "Kelola Menu & Stok", href: "/admin/menu", icon: UtensilsCrossed },
     { name: "Artikel CMS", href: "/admin/artikel", icon: BookOpen },
+    { name: "Galeri Instagram", href: "/admin/galeri", icon: Instagram },
     { name: "QR Barcode Meja", href: "/admin/qr-meja", icon: QrCode },
     { name: "Kritik & Saran", href: "/admin/kritik-saran", icon: MessageSquareHeart },
     { name: "Pengaturan Cafe", href: "/admin/pengaturan", icon: Settings },

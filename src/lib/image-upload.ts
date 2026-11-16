@@ -154,7 +154,7 @@ export async function compressImage(
  */
 export async function uploadImageToStorage(
   file: File | Blob,
-  folder: "menu" | "articles" | "cafe" = "menu",
+  folder: "menu" | "articles" | "cafe" | "gallery" = "menu",
   customName?: string
 ): Promise<{ url: string; isFallback: boolean; error?: string }> {
   const supabase = createClient();

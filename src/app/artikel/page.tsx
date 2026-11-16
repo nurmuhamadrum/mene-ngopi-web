@@ -5,7 +5,7 @@ import { getArticles, getCafeSettings } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = {
-  title: "Artikel & Cerita Kopi | mene. Coffee, Steak & Noodle",
+  title: "Artikel & Cerita Kopi | mene ngopi, Steak & Noodle",
   description:
     "Kumpulan artikel, tips barista, panduan menikmati kopi gula aren, hingga rekomendasi hidangan lezat.",
 };

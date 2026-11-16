@@ -91,17 +91,15 @@ export default function Navbar() {
               <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-mene-border group-hover:scale-105 transition-transform bg-white">
                 <Image
                   src="/images/logo-icon.png"
-                  alt="mene. logo"
+                  alt="mene ngopi logo"
                   fill
                   className="object-contain p-1"
                   priority
                 />
               </div>
-              <div className="flex flex-col">
-                <span className="font-extrabold text-2xl tracking-tight text-mene-dark font-display leading-none">
-                  <BrandName name={brandName} />
-                </span>
-                <span className="text-[11px] font-medium tracking-wider text-mene-orange uppercase mt-1">
+              <div className="flex flex-col justify-center">
+                <BrandName name={brandName} imageClassName="h-6 sm:h-7" />
+                <span className="text-[10px] sm:text-[11px] font-medium tracking-wider text-mene-orange uppercase mt-0.5 sm:mt-1 truncate max-w-[140px] sm:max-w-none">
                   {tagline}
                 </span>
               </div>
@@ -131,8 +129,8 @@ export default function Navbar() {
               {liveStatus && (
                 <div
                   className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border shrink-0 ${liveStatus.isOpen
-                      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                      : "bg-zinc-100 text-zinc-600 border-zinc-200"
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : "bg-zinc-100 text-zinc-600 border-zinc-200"
                     }`}
                 >
                   <span

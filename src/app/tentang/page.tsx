@@ -5,7 +5,7 @@ import { getCafeSettings } from "@/lib/data/store";
 import { BrandName } from "@/components/BrandName";
 
 export const metadata = {
-  title: "Tentang Kami | mene. Coffee, Steak & Noodle",
+  title: "Tentang Kami | mene ngopi, Steak & Noodle",
   description:
     "Cerita di balik lahirnya racikan kopi artisan terbaik, steak lezat, dan bakmie kenyal dalam suasana hangat.",
 };

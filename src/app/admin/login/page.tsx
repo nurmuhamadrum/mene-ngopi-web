@@ -98,16 +98,14 @@ export default function AdminLoginPage() {
           <div className="relative w-16 h-16 mx-auto rounded-2xl overflow-hidden bg-white border border-zinc-200 p-2 shadow-sm">
             <Image
               src="/images/logo-icon.png"
-              alt="mene. logo"
+              alt="mene ngopi logo"
               fill
               className="object-contain"
               priority
             />
           </div>
-          <div className="flex items-center justify-center gap-1.5 pt-2">
-            <span className="font-extrabold text-2xl font-display text-zinc-900 tracking-tight">
-              <BrandName name={brandName} />
-            </span>
+          <div className="flex items-center justify-center gap-2 pt-2">
+            <BrandName name={brandName} imageClassName="h-7" />
             <span className="bg-mene-orange/10 text-mene-orange border border-mene-orange/30 text-[10px] uppercase font-bold px-2 py-0.5 rounded-md">
               Admin CMS
             </span>

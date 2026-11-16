@@ -118,13 +118,13 @@ export default function AdminLayout({
               <div className="relative w-7 h-7 rounded-lg overflow-hidden bg-white border border-zinc-200 p-0.5 shrink-0 shadow-xs">
                 <Image
                   src="/images/logo-icon.png"
-                  alt="mene."
+                  alt="mene ngopi"
                   fill
                   className="object-contain"
                 />
               </div>
-              <span className="font-extrabold text-base text-zinc-900 font-display">
-                <BrandName name={brandName} />
+              <span className="font-extrabold text-base text-zinc-900 font-display flex items-center">
+                <BrandName name={brandName} imageClassName="h-5.5" />
               </span>
             </div>
 

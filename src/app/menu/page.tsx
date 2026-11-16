@@ -193,22 +193,20 @@ function MenuContent() {
                   setTypeFilter("all");
                   setSelectedCategory("all");
                 }}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
-                  typeFilter === "all" && selectedCategory === "all"
+                className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "all" && selectedCategory === "all"
                     ? "bg-zinc-900 text-white"
                     : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                }`}
+                  }`}
               >
                 Semua
               </button>
               <button
                 type="button"
                 onClick={() => setTypeFilter("bestseller")}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
-                  typeFilter === "bestseller"
+                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "bestseller"
                     ? "bg-amber-500 text-white"
                     : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                }`}
+                  }`}
               >
                 <Star className="w-3 h-3 fill-current" />
                 <span>Best Seller</span>
@@ -216,11 +214,10 @@ function MenuContent() {
               <button
                 type="button"
                 onClick={() => setTypeFilter("beverage")}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
-                  typeFilter === "beverage"
+                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "beverage"
                     ? "bg-mene-orange text-white"
                     : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                }`}
+                  }`}
               >
                 <Coffee className="w-3 h-3" />
                 <span>Minuman</span>
@@ -228,11 +225,10 @@ function MenuContent() {
               <button
                 type="button"
                 onClick={() => setTypeFilter("food")}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
-                  typeFilter === "food"
+                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "food"
                     ? "bg-mene-orange text-white"
                     : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                }`}
+                  }`}
               >
                 <UtensilsCrossed className="w-3 h-3" />
                 <span>Makanan</span>
@@ -243,11 +239,10 @@ function MenuContent() {
                   setTypeFilter("pastry");
                   setSelectedCategory("all");
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
-                  typeFilter === "pastry"
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "pastry"
                     ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-sm"
                     : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                }`}
+                  }`}
               >
                 <span>🥐</span>
                 <span>Mene Bakehouse</span>
@@ -263,11 +258,10 @@ function MenuContent() {
                 setSelectedCategory("all");
                 setTypeFilter("all");
               }}
-              className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                selectedCategory === "all"
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${selectedCategory === "all"
                   ? "bg-mene-orange text-white shadow-sm"
                   : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
-              }`}
+                }`}
             >
               Semua Kategori ({menuItems.length})
             </button>
@@ -288,15 +282,14 @@ function MenuContent() {
                     setSelectedCategory(cat.id);
                     setTypeFilter("all");
                   }}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                    isSelected
+                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${isSelected
                       ? isPastryCat
                         ? "bg-amber-600 text-white shadow-sm"
                         : "bg-mene-orange text-white shadow-sm"
                       : isPastryCat
-                      ? "bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100"
-                      : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
-                  }`}
+                        ? "bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100"
+                        : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
+                    }`}
                 >
                   {isPastryCat && <span>🥐</span>}
                   <span>{cat.name}</span>
@@ -314,42 +307,42 @@ function MenuContent() {
         {(typeFilter === "pastry" ||
           selectedCategory === "cat-bakehouse" ||
           selectedCategory.toLowerCase().includes("bakehouse")) && (
-          <div className="mb-6 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-stone-50 border border-amber-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-4">
-            <div className="relative w-36 h-14 bg-white rounded-xl border border-amber-200/60 p-2 shrink-0 flex items-center justify-center shadow-xs">
-              <Image
-                src="/images/mene-bakehouse.png"
-                alt="Mene Bakehouse"
-                fill
-                className="object-contain p-1.5"
-              />
-            </div>
-            <div className="text-center sm:text-left flex-1">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-900 bg-amber-200/60 px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-                <span>🥐 Stand Pastry Khusus</span>
-                <span>•</span>
-                <span>Freshly Baked Everyday</span>
+            <div className="mb-6 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-stone-50 border border-amber-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+              <div className="relative w-36 h-14 bg-white rounded-xl border border-amber-200/60 p-2 shrink-0 flex items-center justify-center shadow-xs">
+                <Image
+                  src="/images/mene-bakehouse.png"
+                  alt="Mene Bakehouse"
+                  fill
+                  className="object-contain p-1.5"
+                />
               </div>
-              <h3 className="font-bold text-sm sm:text-base text-zinc-900">
-                Mene Bakehouse — Artisan Pastry & Bakery
-              </h3>
-              <p className="text-xs text-zinc-600 mt-0.5 leading-relaxed">
-                Aneka croissant buttery, cromboloni renyah, dan pastry artisanal yang dipanggang hangat setiap hari. Nikmati dan pesan langsung di stand khusus Mene Bakehouse di dalam gerai Mene.
-              </p>
+              <div className="text-center sm:text-left flex-1">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-900 bg-amber-200/60 px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
+                  <span>🥐 Stand Pastry Khusus</span>
+                  <span>•</span>
+                  <span>Freshly Baked Everyday</span>
+                </div>
+                <h3 className="font-bold text-sm sm:text-base text-zinc-900">
+                  Mene Bakehouse — Artisan Pastry & Bakery
+                </h3>
+                <p className="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+                  Aneka croissant buttery, cromboloni renyah, dan pastry artisanal yang dipanggang hangat setiap hari. Nikmati dan pesan langsung di stand khusus Mene Bakehouse di dalam gerai Mene.
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* Results Info */}
         <div className="flex items-center justify-between text-xs text-zinc-500 mb-6">
           <span>Menampilkan {filteredItems.length} menu</span>
-          <span className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-medium">
+          {/* <span className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>Ketersediaan Stok Real-Time</span>
-          </span>
+          </span> */}
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
@@ -363,7 +356,7 @@ function MenuContent() {
             ))}
           </div>
         ) : filteredItems.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {filteredItems.map((item) => (
               <MenuCard key={item.id} item={item} onSelect={(i) => setActiveItem(i)} />
             ))}

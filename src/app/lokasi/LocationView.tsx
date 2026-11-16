@@ -79,7 +79,7 @@ export function LocationView({ initialSettings }: LocationViewProps) {
           </h1>
           <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto">
             Temukan kenyamanan ngopi santai dan santap nikmat di outlet{" "}
-            {settings.name || "Mene"}. Kami siap menyambut Anda setiap hari.
+            {settings.name || "Mene"} Kami siap menyambut Anda setiap hari.
           </p>
         </div>
       </div>
@@ -235,7 +235,7 @@ export function LocationView({ initialSettings }: LocationViewProps) {
             {/* Facilities Summary */}
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/80 space-y-4">
               <h3 className="font-bold text-base text-zinc-900 font-display">
-                Fasilitas Outlet {settings.name || "Mene"}:
+                Fasilitas Outlet:
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-zinc-700">
                 <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">

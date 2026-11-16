@@ -11,8 +11,8 @@ import OrderCartDrawer from "@/components/OrderCartDrawer";
 export const metadata: Metadata = {
   metadataBase: new URL("https://mene-ngopi.vercel.app"),
   title: {
-    default: "mene. | Coffee, Steak & Noodle - Tempat Nongkrong & Kuliner Favorit",
-    template: "%s | mene. Coffee, Steak & Noodle",
+    default: "Mene Ngopi | Coffee, Steak & Noodle - Tempat Nongkrong & Kuliner Favorit",
+    template: "%s | mene ngopi Coffee, Steak & Noodle",
   },
   description:
     "Nikmati sajian kopi gula aren spesial, aneka steak ayam & sapi lezat, serta bakmie kenyal kaya rasa di Mene Ngopi. Tersedia menu digital QR scan meja, Wi-Fi kencang, dan suasana santai.",
@@ -28,27 +28,27 @@ export const metadata: Metadata = {
     "digital menu barcode",
     "kuliner steak noodle",
   ],
-  authors: [{ name: "mene. Coffee / Steak / Noodle" }],
-  creator: "mene. Coffee",
+  authors: [{ name: "mene ngopi / Steak / Noodle" }],
+  creator: "mene ngopi",
   openGraph: {
     type: "website",
     locale: "id_ID",
     url: "https://mene-ngopi.vercel.app",
-    title: "mene. | Coffee, Steak & Noodle",
+    title: "mene ngopi | Coffee, Steak & Noodle",
     description: "Hangout spot asik dengan kopi artisan, steak lezat, bakmie nikmat, dan menu digital scan meja.",
-    siteName: "mene. Coffee / Steak / Noodle",
+    siteName: "mene ngopi / Steak / Noodle",
     images: [
       {
         url: "/images/logo.jpg",
         width: 1200,
         height: 630,
-        alt: "mene. Coffee Steak Noodle",
+        alt: "mene ngopi Steak Noodle",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "mene. | Coffee, Steak & Noodle",
+    title: "mene ngopi | Coffee, Steak & Noodle",
     description: "Tempat nongkrong favorit dengan kopi artisan, steak, bakmie, dan barcode menu digital.",
     images: ["/images/logo.jpg"],
   },

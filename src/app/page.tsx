@@ -157,24 +157,10 @@ export default async function HomePage() {
                 {/* Floating Top-Right Status Badge (Dynamic from Admin & Live Polling) */}
                 <HeroStatusBadge initialSettings={settings} />
 
-                {/* Floating Bottom-Left Review Badge */}
-                <div className="absolute -bottom-5 -left-3 sm:-left-5 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 px-4 shadow-2xl border border-zinc-200/80 flex items-center gap-3 animate-float z-20">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold shadow-sm shrink-0">
-                    <Star className="w-5 h-5 fill-current" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-zinc-900">
-                      <span>4.9 / 5.0</span>
-                      <span className="text-amber-500 text-[10px]">★★★★★</span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500 font-medium">Favorit Kopi & Steak</p>
-                  </div>
-                </div>
-
                 {/* Main Card */}
-                <div className="relative bg-white rounded-3xl p-6 shadow-2xl border border-zinc-200/70 space-y-6 transition-transform duration-500 hover:scale-[1.01]">
+                <div className="relative bg-white rounded-3xl p-4 sm:p-6 shadow-2xl border border-zinc-200/70 space-y-4 sm:space-y-6 transition-transform duration-500 hover:scale-[1.01] mb-6 sm:mb-0">
                   {/* Top Image Banner */}
-                  <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden shadow-inner bg-zinc-900 group">
+                  <div className="relative h-60 sm:h-72 w-full rounded-2xl overflow-hidden shadow-inner bg-zinc-900 group">
                     <Image
                       src={settings.hero_image || DEFAULT_HERO_IMAGE}
                       alt={`Suasana Cafe ${settings.name || "Mene"}`}
@@ -194,7 +180,7 @@ export default async function HomePage() {
                             className="object-contain"
                           />
                         </div>
-                        <span className="text-xs font-bold text-zinc-900">{settings.name || "mene."} Official</span>
+                        <span className="text-xs font-bold text-zinc-900">{settings.name || "mene ngopi"} Official</span>
                       </div>
                     </div>
 
@@ -202,29 +188,29 @@ export default async function HomePage() {
                       <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
                         Signature Dine-in Experience
                       </span>
-                      <h3 className="text-lg font-bold font-display">
+                      <h3 className="text-base sm:text-lg font-bold font-display leading-tight sm:leading-normal">
                         Kopi Susu MENE & Crispy Steak
                       </h3>
-                      <p className="text-xs text-zinc-300">
+                      <p className="text-xs text-zinc-300 mt-0.5">
                         Menu paling favorit yang wajib dicoba saat mampir.
                       </p>
                     </div>
                   </div>
 
                   {/* QR Scan Quick Access Preview */}
-                  <div className="bg-mene-cream/60 rounded-2xl p-4 border border-mene-border flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="bg-mene-orange text-white p-3 rounded-xl shadow-sm">
-                        <QrCode className="w-6 h-6" />
+                  <div className="bg-mene-cream/60 rounded-2xl p-3.5 sm:p-4 border border-mene-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="bg-mene-orange text-white p-2.5 sm:p-3 rounded-xl shadow-sm shrink-0">
+                        <QrCode className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
-                      <div>
-                        <span className="block text-xs font-bold uppercase text-mene-orange">
+                      <div className="min-w-0">
+                        <span className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-mene-orange">
                           Dine-In Customer
                         </span>
-                        <h4 className="text-sm font-bold text-zinc-900">
+                        <h4 className="text-xs sm:text-sm font-bold text-zinc-900 leading-tight">
                           Scan Barcode di Meja Anda
                         </h4>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug">
                           Lihat foto menu & rincian harga lengkap
                         </p>
                       </div>
@@ -232,11 +218,25 @@ export default async function HomePage() {
 
                     <Link
                       href="/menu"
-                      className="bg-zinc-900 hover:bg-mene-orange text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors shrink-0 flex items-center gap-1"
+                      className="w-full sm:w-auto justify-center bg-zinc-900 hover:bg-mene-orange text-white text-xs font-bold px-4 py-2.5 sm:py-2 rounded-xl transition-all shrink-0 flex items-center gap-1.5 shadow-2xs active:scale-98"
                     >
                       <span>Buka Menu</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
+                  </div>
+                </div>
+
+                {/* Floating Bottom-Left Review Badge */}
+                <div className="absolute -bottom-10 -left-2 sm:-left-5 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3.5 px-3.5 sm:px-4 shadow-2xl border border-zinc-200/80 flex items-center gap-2.5 sm:gap-3 animate-float z-30">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold shadow-sm shrink-0">
+                    <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-zinc-900">
+                      <span>4.9 / 5.0</span>
+                      <span className="text-amber-500 text-[10px]">★★★★★</span>
+                    </div>
+                    <p className="text-[10px] sm:text-[11px] text-zinc-500 font-medium">Favorit Kopi & Steak</p>
                   </div>
                 </div>
               </div>
@@ -380,7 +380,7 @@ export default async function HomePage() {
 
               <div className="space-y-3">
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-900 font-display tracking-tight leading-tight">
-                  mene. <span className="text-amber-800">BAKEHOUSE</span>
+                  MENE. <span className="text-amber-800">BAKEHOUSE</span>
                 </h2>
                 <p className="text-base sm:text-lg text-zinc-700 font-medium">
                   Artisan Pastry & Bakery — Dipanggang Hangat Setiap Hari di Gerai Mene
@@ -447,7 +447,7 @@ export default async function HomePage() {
                 <div className="relative aspect-[16/9] w-full bg-white rounded-2xl overflow-hidden border border-amber-100 flex items-center justify-center p-6">
                   <Image
                     src="/images/mene-bakehouse.png"
-                    alt="mene. BAKEHOUSE Logo"
+                    alt="MENE BAKEHOUSE Logo"
                     fill
                     className="object-contain p-4"
                     priority

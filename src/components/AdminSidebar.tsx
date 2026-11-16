@@ -118,9 +118,7 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-xl text-zinc-900 font-display">
-                  <BrandName name={brandName} />
-                </span>
+                <BrandName name={brandName} imageClassName="h-5.5" />
                 <span className="bg-mene-orange/10 text-mene-orange border border-mene-orange/20 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
                   Admin
                 </span>

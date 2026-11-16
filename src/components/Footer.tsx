@@ -75,11 +75,9 @@ export default function Footer() {
                   className="object-contain"
                 />
               </div>
-              <div>
-                <span className="font-extrabold text-2xl tracking-tight text-white font-display">
-                  <BrandName name={brandName} />
-                </span>
-                <p className="text-[11px] uppercase tracking-wider text-mene-orange font-semibold">
+              <div className="flex flex-col justify-center">
+                <BrandName name={brandName} variant="white" imageClassName="h-6 sm:h-7" />
+                <p className="text-[11px] uppercase tracking-wider text-mene-orange font-semibold mt-1">
                   {tagline}
                 </p>
               </div>

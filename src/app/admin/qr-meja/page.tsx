@@ -151,15 +151,15 @@ export default function AdminTableQRPage() {
             <div className="relative w-16 h-16 mx-auto">
               <Image
                 src="/images/logo-icon.png"
-                alt="mene. logo"
+                alt="mene ngopi logo"
                 fill
                 className="object-contain"
                 priority
               />
             </div>
-            <h2 className="text-3xl font-black font-display tracking-tight text-mene-dark">
-              <BrandName name={settings?.name || "mene."} />
-            </h2>
+            <div className="flex justify-center pt-1">
+              <BrandName name={settings?.name || "mene."} imageClassName="h-8 mx-auto" />
+            </div>
             <p className="text-[11px] uppercase font-bold tracking-widest text-mene-orange">
               {settings?.tagline || "Coffee • Steak • Noodle"}
             </p>

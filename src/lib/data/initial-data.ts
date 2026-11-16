@@ -4,7 +4,89 @@ export const initialCategories: Category[] = [];
 
 export const initialMenuItems: MenuItem[] = [];
 
-export const initialArticles: Article[] = [];
+export const initialArticles: Article[] = [
+  {
+    id: "art-1",
+    title: "Rahasia Kopi Susu Aren Spesial Mene: Kenapa Rasanya Begitu Creamy & Autentik?",
+    slug: "rahasia-kopi-susu-aren-mene",
+    excerpt: "Mengupas racikan kopi susu gula aren favorit di Mene Ngopi, mulai dari pemilihan biji espresso fresh roast hingga 100% nira gula aren murni.",
+    content: `Kopi susu gula aren sudah menjadi bagian tak terpisahkan dari gaya hidup pecinta kopi masa kini. Namun di Mene Ngopi, sajian Kopi Susu Mene Up Level memiliki keistimewaan rasa yang membuatnya selalu menjadi primadona pelanggan setia dine-in maupun takeaway.
+
+### Biji Kopi Fresh Roast dengan Karakter Kuat
+Kunci dari secangkir es kopi susu yang nikmat berawal dari espresso base yang seimbang. Kami menggunakan perpaduan biji kopi Arabika dan Robusta nusantara pilihan yang di-roasting pada profil medium-dark, menghasilkan body tebal dengan aroma cokelat karamel dan aftertaste kacang yang tidak tenggelam saat dipadukan dengan susu segar.
+
+### 100% Gula Aren Asli Tanpa Pemanis Buatan
+Banyak kedai kopi memakai sirup perisa karamel atau aren cair berpengawet. Di MENE, kami hanya menggunakan sari nira aren murni dari petani lokal yang dimasak perlahan hingga menghasilkan tekstur kental beraroma smokey alami yang legit dan ramah di lambung.
+
+### Tips Menikmati Kopi Susu Mene
+1. Aduk perlahan sebanyak 5-7 kali agar lapisan gula aren di dasar gelas berpadu sempurna dengan espresso dan susu dingin.
+2. Jangan biarkan es mencair terlalu lama agar kekentalan dan ketebalan rasa susu tetap maksimal.
+3. Padukan dengan Butter Croissant hangat dari Mene Bakehouse untuk pengalaman santai terbaik!`,
+    cover_image: "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=1000&auto=format&fit=crop",
+    author: "Barista Mene",
+    category: "Coffee Guide",
+    tags: ["Kopi Susu", "Gula Aren", "Signature", "Barista Tips"],
+    status: "published",
+    published_at: "2026-11-10T08:00:00.000Z",
+    reading_time_minutes: 3,
+    meta_title: "Rahasia Kopi Susu Aren Spesial Mene",
+    meta_description: "Mengupas keistimewaan racikan kopi susu gula aren autentik di Mene Ngopi dengan biji kopi pilihan dan aren organik murni.",
+  },
+  {
+    id: "art-2",
+    title: "Mengenal Stand Mene Bakehouse: Sensasi Croissant Hangat & Viennoiserie Artisanal",
+    slug: "mengenal-stand-mene-bakehouse",
+    excerpt: "Di dalam gerai Mene, terdapat stand khusus Mene Bakehouse yang menyajikan aneka pastry lezat yang dipanggang hangat fresh from the oven setiap harinya.",
+    content: `Ketika mampir ke gerai Mene Ngopi, Anda akan disambut aroma semerbak mentega panggang yang menggugah selera. Aroma tersebut berasal dari stand khusus Mene Bakehouse—area khusus artisan pastry & bakery kami di dalam gerai.
+
+### Mentega Berkualitas & Fermentasi Sempurna
+Setiap adonan croissant di Mene Bakehouse dibuat menggunakan butter impor berkualitas tinggi dengan teknik laminasi bertingkat, menghasilkan lapisan kulit luar yang ultra renyah (flaky) serta rongga bagian dalam yang lembut dan berongga honeycomb sempurna.
+
+### Menu Wajib Coba di Mene Bakehouse
+- **Classic Butter Croissant**: Sensasi gurih manis mentega murni yang renyah di setiap gigitan.
+- **Pain au Chocolat**: Isian dark chocolate lezat yang meleleh hangat saat digigit.
+- **Cromboloni Salted Caramel**: Kombinasi puff pastry gulung renyah dengan lelehan saus karamel gurih dan krim lembut.
+
+Pesan pastry favorit Anda langsung di stand Mene Bakehouse atau tanyakan rekomendasi pastry hari ini kepada barista saat memesan minuman!`,
+    cover_image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=1000&auto=format&fit=crop",
+    author: "Chef Mene Bakehouse",
+    category: "Bakehouse",
+    tags: ["Bakehouse", "Pastry", "Croissant", "Cromboloni"],
+    status: "published",
+    published_at: "2026-11-12T09:30:00.000Z",
+    reading_time_minutes: 4,
+    meta_title: "Mene Bakehouse: Fresh Artisan Croissant & Pastry",
+    meta_description: "Jelajahi kelezatan artisan pastry, croissant renyah, dan cromboloni yang dipanggang hangat setiap hari di stand khusus Mene Bakehouse.",
+  },
+  {
+    id: "art-3",
+    title: "Panduan Menikmati Steak Lezat ala Mene: Dari Crispy Chicken Hingga Beef Meltique",
+    slug: "panduan-menikmati-steak-mene",
+    excerpt: "Siapa bilang makan steak enak harus mahal? Di MENE, Anda bisa menikmati aneka hidangan steak juicy dengan saus spesial mulai dari Rp 22.000.",
+    content: `Mene Ngopi menghadirkan konsep unik yang memadukan kenyamanan suasana coffee shop dengan hidangan kuliner mengenyangkan, salah satunya adalah sajian Steak andalan kami.
+
+### Dari Steak Ayam Crispy Hingga Daging Sapi Pilihan
+- **Crispy Chicken Steak (Mulai Rp 22.000)**: Fillet dada ayam pilihan yang dibalur tepung bumbu spesial dan digoreng keemasan hingga renyah di luar namun tetap lembut dan juicy di dalam.
+- **Beef Meltique Tenderloin & Sirloin**: Potongan daging sapi pilihan dengan marbling merata yang dipanggang dengan tingkat kematangan pas, disajikan bersama sayuran segar dan kentang goreng renyah.
+
+### Pilihan Saus Khas Mene
+Kenikmatan steak semakin lengkap dengan 3 pilihan saus racikan dapur Mene:
+1. **Blackpepper Sauce**: Sensasi pedas hangat rempah lada hitam yang gurih mantap.
+2. **Brown Mushroom Sauce**: Saus klasik kaldu gurih beraroma mentega dengan potongan jamur kancing lembut.
+3. **Barbeque Sauce**: Rasa manis asam segar beraroma asap yang cocok untuk semua usia.
+
+Buka menu digital di meja Anda dan nikmati perpaduan steak hangat bersama es kopi susu favorit sekarang juga!`,
+    cover_image: "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1000&auto=format&fit=crop",
+    author: "Kitchen Team Mene",
+    category: "Food & Culinary",
+    tags: ["Steak", "Kuliner", "Crispy Chicken", "Beef Meltique"],
+    status: "published",
+    published_at: "2026-11-14T10:15:00.000Z",
+    reading_time_minutes: 3,
+    meta_title: "Panduan Menikmati Steak Lezat di Mene Ngopi",
+    meta_description: "Rekomendasi hidangan steak crispy chicken dan beef sirloin lezat dengan aneka saus istimewa di Mene Ngopi.",
+  },
+];
 
 export const initialCafeSettings: CafeSettings = {
   name: "mene.",

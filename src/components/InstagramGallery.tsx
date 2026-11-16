@@ -205,7 +205,7 @@ export default function InstagramGallery() {
                 Tag <span className="text-mene-orange">{accountHandle}</span> pada Instagram Story & Feed Anda!
               </p>
               <p className="text-[11px] text-zinc-500">
-                Postingan terpilih akan kami repost dan berkesempatan mendapatkan voucher kopi gratis.
+                Postingan terpilih akan kami share di instagram {accountHandle}.
               </p>
             </div>
           </div>

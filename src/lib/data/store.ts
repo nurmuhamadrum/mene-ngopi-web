@@ -30,7 +30,13 @@ function getLocal<T>(key: string, defaultValue: T): T {
       window.localStorage.setItem(key, JSON.stringify(defaultValue));
       return defaultValue;
     }
-    return JSON.parse(item);
+    const parsed = JSON.parse(item);
+    // If local storage has an empty array but default has initial seed data, fallback to default
+    if (Array.isArray(defaultValue) && Array.isArray(parsed) && parsed.length === 0 && defaultValue.length > 0) {
+      window.localStorage.setItem(key, JSON.stringify(defaultValue));
+      return defaultValue;
+    }
+    return parsed;
   } catch (err) {
     console.error(`Error reading ${key} from localStorage`, err);
     return defaultValue;
@@ -203,7 +209,7 @@ export async function getArticles(): Promise<Article[]> {
         .from("articles")
         .select("*")
         .order("published_at", { ascending: false });
-      if (!error && data) {
+      if (!error && data && data.length > 0) {
         if (typeof window !== "undefined") setLocal(STORAGE_KEYS.ARTICLES, data);
         return data;
       }
@@ -214,7 +220,7 @@ export async function getArticles(): Promise<Article[]> {
       console.warn("Supabase articles query error", e);
     }
   }
-  return getLocal<Article[]>(STORAGE_KEYS.ARTICLES, []);
+  return getLocal<Article[]>(STORAGE_KEYS.ARTICLES, initialArticles);
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {

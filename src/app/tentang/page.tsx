@@ -25,7 +25,7 @@ export default async function AboutPage() {
             <span>Cerita di Balik Rasa</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold font-display">
-            Lebih Dekat dengan <BrandName name={brandName} />
+            Lebih Dekat dengan <BrandName variant="white" name={brandName} />
           </h1>
           <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
             Menghadirkan kehangatan obrolan lewat seduhan kopi berkualitas dan sajian comfort food yang memuaskan lidah.
@@ -59,18 +59,30 @@ export default async function AboutPage() {
               Banyak coffee shop modern hanya menyajikan roti atau pastry ringan. Kami mendobrak kebiasaan tersebut dengan menggabungkan <strong>tiga pilar kenyamanan rasa: {tagline}</strong>.
             </p>
 
-            <div className="pt-2 grid grid-cols-3 gap-3 text-center">
-              <div className="p-3 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
-                <span className="block text-2xl font-extrabold text-mene-orange font-display">60+</span>
-                <span className="text-[11px] text-zinc-500 font-medium">Varian Menu</span>
+            <div className="pt-2 grid grid-cols-3 gap-2 sm:gap-3 text-center">
+              <div className="p-2.5 sm:p-3.5 bg-white rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col items-center justify-center min-h-[76px] sm:min-h-[88px]">
+                <span className="block text-xl sm:text-2xl lg:text-3xl font-extrabold text-mene-orange font-display tracking-tight leading-none">
+                  60+
+                </span>
+                <span className="text-[10px] sm:text-xs text-zinc-500 font-medium leading-snug mt-1.5 block">
+                  Varian Menu
+                </span>
               </div>
-              <div className="p-3 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
-                <span className="block text-2xl font-extrabold text-mene-orange font-display">100%</span>
-                <span className="text-[11px] text-zinc-500 font-medium">Gula Aren Asli</span>
+              <div className="p-2.5 sm:p-3.5 bg-white rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col items-center justify-center min-h-[76px] sm:min-h-[88px]">
+                <span className="block text-xl sm:text-2xl lg:text-3xl font-extrabold text-mene-orange font-display tracking-tight leading-none">
+                  100%
+                </span>
+                <span className="text-[10px] sm:text-xs text-zinc-500 font-medium leading-snug mt-1.5 block">
+                  Gula Aren Asli
+                </span>
               </div>
-              <div className="p-3 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
-                <span className="block text-2xl font-extrabold text-mene-orange font-display">22k</span>
-                <span className="text-[11px] text-zinc-500 font-medium">Steak Mulai Dari</span>
+              <div className="p-2.5 sm:p-3.5 bg-white rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col items-center justify-center min-h-[76px] sm:min-h-[88px]">
+                <span className="block text-xl sm:text-2xl lg:text-3xl font-extrabold text-mene-orange font-display tracking-tight leading-none">
+                  22k
+                </span>
+                <span className="text-[10px] sm:text-xs text-zinc-500 font-medium leading-snug mt-1.5 block">
+                  Steak Mulai Dari
+                </span>
               </div>
             </div>
           </div>
@@ -109,7 +121,7 @@ export default async function AboutPage() {
                 Mene Bakehouse: Sentuhan Artisan Viennoiserie
               </h3>
               <p className="text-sm text-zinc-600 leading-relaxed">
-                Untuk melengkapi pengalaman kuliner Anda di Mene, kami menghadirkan sub-brand khusus: <strong>Mene Bakehouse</strong>. Berada dalam satu gerai yang sama dengan Mene, Mene Bakehouse berfokus pada aneka pastry artisanal, butter croissant, cromboloni, dan bakery lezat.
+                Untuk melengkapi pengalaman kuliner Anda di MENE, kami menghadirkan sub-brand khusus: <strong>Mene Bakehouse</strong>. Berada dalam satu gerai yang sama dengan Mene, Mene Bakehouse berfokus pada aneka pastry artisanal, butter croissant, cromboloni, dan bakery lezat.
               </p>
               <p className="text-sm text-zinc-600 leading-relaxed">
                 Setiap adonan difermentasi dengan cermat dan dipanggang segar setiap pagi (*freshly baked*) menggunakan 100% French butter untuk memastikan lapisan yang renyah (*flaky*) dan aroma harum yang menggugah selera. Anda dapat langsung mengunjungi stand Mene Bakehouse di area gerai kami.

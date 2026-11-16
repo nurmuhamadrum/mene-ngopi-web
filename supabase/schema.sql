@@ -192,6 +192,56 @@ VALUES (
   'Selamat datang di Mene Ngopi! Silakan pilih menu di sini lalu antri ke kasir untuk memesan.'
 ) ON CONFLICT (id) DO NOTHING;
 
+-- SEED ARTIKEL AWAL
+INSERT INTO articles (id, title, slug, excerpt, content, cover_image, author, category, tags, status, reading_time_minutes, meta_title, meta_description)
+VALUES
+(
+  'art-1',
+  'Rahasia Kopi Susu Aren Spesial Mene: Kenapa Rasanya Begitu Creamy & Autentik?',
+  'rahasia-kopi-susu-aren-mene',
+  'Mengupas racikan kopi susu gula aren favorit di Mene Ngopi, mulai dari pemilihan biji espresso fresh roast hingga 100% nira gula aren murni.',
+  'Kopi susu gula aren sudah menjadi bagian tak terpisahkan dari gaya hidup pecinta kopi masa kini. Namun di Mene Ngopi, sajian Kopi Susu Mene Up Level memiliki keistimewaan rasa yang membuatnya selalu menjadi primadona pelanggan setia dine-in maupun takeaway.\n\n### Biji Kopi Fresh Roast dengan Karakter Kuat\nKunci dari secangkir es kopi susu yang nikmat berawal dari espresso base yang seimbang. Kami menggunakan perpaduan biji kopi Arabika dan Robusta nusantara pilihan yang di-roasting pada profil medium-dark, menghasilkan body tebal dengan aroma cokelat karamel dan aftertaste kacang yang tidak tenggelam saat dipadukan dengan susu segar.\n\n### 100% Gula Aren Asli Tanpa Pemanis Buatan\nBanyak kedai kopi memakai sirup perisa karamel atau aren cair berpengawet. Di Mene, kami hanya menggunakan sari nira aren murni dari petani lokal yang dimasak perlahan hingga menghasilkan tekstur kental beraroma smokey alami yang legit dan ramah di lambung.\n\n### Tips Menikmati Kopi Susu Mene\n1. Aduk perlahan sebanyak 5-7 kali agar lapisan gula aren di dasar gelas berpadu sempurna dengan espresso dan susu dingin.\n2. Jangan biarkan es mencair terlalu lama agar kekentalan dan ketebalan rasa susu tetap maksimal.\n3. Padukan dengan Butter Croissant hangat dari Mene Bakehouse untuk pengalaman santai terbaik!',
+  'https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=1000&auto=format&fit=crop',
+  'Barista Mene',
+  'Coffee Guide',
+  ARRAY['Kopi Susu', 'Gula Aren', 'Signature', 'Barista Tips'],
+  'published',
+  3,
+  'Rahasia Kopi Susu Aren Spesial Mene',
+  'Mengupas keistimewaan racikan kopi susu gula aren autentik di Mene Ngopi dengan biji kopi pilihan dan aren organik murni.'
+),
+(
+  'art-2',
+  'Mengenal Stand Mene Bakehouse: Sensasi Croissant Hangat & Viennoiserie Artisanal',
+  'mengenal-stand-mene-bakehouse',
+  'Di dalam gerai Mene, terdapat stand khusus Mene Bakehouse yang menyajikan aneka pastry lezat yang dipanggang hangat fresh from the oven setiap harinya.',
+  'Ketika mampir ke gerai Mene Ngopi, Anda akan disambut aroma semerbak mentega panggang yang menggugah selera. Aroma tersebut berasal dari stand khusus Mene Bakehouse—area khusus artisan pastry & bakery kami di dalam gerai.\n\n### Mentega Berkualitas & Fermentasi Sempurna\nSetiap adonan croissant di Mene Bakehouse dibuat menggunakan butter impor berkualitas tinggi dengan teknik laminasi bertingkat, menghasilkan lapisan kulit luar yang ultra renyah (flaky) serta rongga bagian dalam yang lembut dan berongga honeycomb sempurna.\n\n### Menu Wajib Coba di Mene Bakehouse\n- **Classic Butter Croissant**: Sensasi gurih manis mentega murni yang renyah di setiap gigitan.\n- **Pain au Chocolat**: Isian dark chocolate lezat yang meleleh hangat saat digigit.\n- **Cromboloni Salted Caramel**: Kombinasi puff pastry gulung renyah dengan lelehan saus karamel gurih dan krim lembut.\n\nPesan pastry favorit Anda langsung di stand Mene Bakehouse atau tanyakan rekomendasi pastry hari ini kepada barista saat memesan minuman!',
+  'https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=1000&auto=format&fit=crop',
+  'Chef Mene Bakehouse',
+  'Bakehouse',
+  ARRAY['Bakehouse', 'Pastry', 'Croissant', 'Cromboloni'],
+  'published',
+  4,
+  'Mene Bakehouse: Fresh Artisan Croissant & Pastry',
+  'Jelajahi kelezatan artisan pastry, croissant renyah, dan cromboloni yang dipanggang hangat setiap hari di stand khusus Mene Bakehouse.'
+),
+(
+  'art-3',
+  'Panduan Menikmati Steak Lezat ala Mene: Dari Crispy Chicken Hingga Beef Meltique',
+  'panduan-menikmati-steak-mene',
+  'Siapa bilang makan steak enak harus mahal? Di Mene, Anda bisa menikmati aneka hidangan steak juicy dengan saus spesial mulai dari Rp 22.000.',
+  'Mene Ngopi menghadirkan konsep unik yang memadukan kenyamanan suasana coffee shop dengan hidangan kuliner mengenyangkan, salah satunya adalah sajian Steak andalan kami.\n\n### Dari Steak Ayam Crispy Hingga Daging Sapi Pilihan\n- **Crispy Chicken Steak (Mulai Rp 22.000)**: Fillet dada ayam pilihan yang dibalur tepung bumbu spesial dan digoreng keemasan hingga renyah di luar namun tetap lembut dan juicy di dalam.\n- **Beef Meltique Tenderloin & Sirloin**: Potongan daging sapi pilihan dengan marbling merata yang dipanggang dengan tingkat kematangan pas, disajikan bersama sayuran segar dan kentang goreng renyah.\n\n### Pilihan Saus Khas Mene\nKenikmatan steak semakin lengkap dengan 3 pilihan saus racikan dapur Mene:\n1. **Blackpepper Sauce**: Sensasi pedas hangat rempah lada hitam yang gurih mantap.\n2. **Brown Mushroom Sauce**: Saus klasik kaldu gurih beraroma mentega dengan potongan jamur kancing lembut.\n3. **Barbeque Sauce**: Rasa manis asam segar beraroma asap yang cocok untuk semua usia.\n\nBuka menu digital di meja Anda dan nikmati perpaduan steak hangat bersama es kopi susu favorit sekarang juga!',
+  'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1000&auto=format&fit=crop',
+  'Kitchen Team Mene',
+  'Food & Culinary',
+  ARRAY['Steak', 'Kuliner', 'Crispy Chicken', 'Beef Meltique'],
+  'published',
+  3,
+  'Panduan Menikmati Steak Lezat di Mene Ngopi',
+  'Rekomendasi hidangan steak crispy chicken dan beef sirloin lezat dengan aneka saus istimewa di Mene Ngopi.'
+)
+ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, excerpt = EXCLUDED.excerpt, content = EXCLUDED.content;
+
 -- ==============================================================
 -- 8. STORAGE BUCKET UNTUK GAMBAR / FOTO: mene-images
 -- ==============================================================

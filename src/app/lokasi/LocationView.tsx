@@ -126,26 +126,26 @@ export function LocationView({ initialSettings }: LocationViewProps) {
             </div>
 
             {/* Mene Bakehouse Info Card */}
-            <div className="bg-gradient-to-br from-amber-50 via-orange-50/50 to-stone-50 rounded-3xl p-6 shadow-sm border border-amber-200/80 space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">
+            <div className="bg-gradient-to-br from-amber-50 via-orange-50/50 to-stone-50 rounded-3xl p-4 sm:p-6 shadow-sm border border-amber-200/80 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0 shadow-2xs">
                   🥐
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-base text-zinc-900 font-display">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <h3 className="font-bold text-sm sm:text-base text-zinc-900 font-display leading-snug">
                       Mene Bakehouse Stand
                     </h3>
-                    <span className="text-[10px] bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-full uppercase">
+                    <span className="text-[10px] bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
                       Di Dalam Gerai
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-600 mt-0.5">
+                  <p className="text-xs text-zinc-600 mt-1 leading-normal">
                     Fresh Pastry, Viennoiserie & Croissant
                   </p>
                 </div>
               </div>
-              <p className="text-xs text-zinc-600 leading-relaxed">
+              <p className="text-xs text-zinc-600 leading-relaxed pt-2 border-t border-amber-200/60">
                 Mene Bakehouse berada di satu area gerai dengan Mene Ngopi (menempati stand khusus). Anda dapat memesan pastry hangat langsung di stand saat berkunjung.
               </p>
             </div>

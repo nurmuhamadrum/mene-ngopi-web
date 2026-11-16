@@ -189,7 +189,7 @@ export default async function HomePage() {
                         Signature Dine-in Experience
                       </span>
                       <h3 className="text-base sm:text-lg font-bold font-display leading-tight sm:leading-normal">
-                        Kopi Susu MENE & Crispy Steak
+                        Kopi Susu MENE. & Crispy Steak
                       </h3>
                       <p className="text-xs text-zinc-300 mt-0.5">
                         Menu paling favorit yang wajib dicoba saat mampir.
@@ -255,7 +255,7 @@ export default async function HomePage() {
             Coffee, Steak & Noodle
           </h2>
           <p className="text-sm sm:text-base text-zinc-600">
-            Tak perlu bingung memilih. Di Mene, nikmati kombinasi kuliner favorit tanpa kompromi rasa.
+            Tak perlu bingung memilih. Di MENE, nikmati kombinasi kuliner favorit tanpa kompromi rasa.
           </p>
         </div>
 
@@ -755,8 +755,8 @@ export default async function HomePage() {
               <div className="w-12 h-12 rounded-xl bg-orange-100 text-mene-orange flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-zinc-900">Musholla & Parkir Luas</h3>
-              <p className="text-xs text-zinc-500">Ibadah tenang dan area parkir mobil/motor leluasa</p>
+              <h3 className="text-sm font-bold text-zinc-900">Toilet & Parkir Luas</h3>
+              <p className="text-xs text-zinc-500">Bersih, nyaman, dan area parkir mobil/motor luas</p>
             </div>
           </div>
         </div>

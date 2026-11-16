@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import { getArticleBySlug, getArticles, getMenuItems, getCafeSettings } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
+import { markdownToHtml } from "@/lib/markdown";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 interface ArticlePageProps {
   params: {
@@ -176,37 +178,20 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
         </div>
 
         {/* Article Body Content */}
-        <div className="prose prose-zinc lg:prose-lg max-w-none text-zinc-700 leading-relaxed space-y-4">
-          {article.content.split("\n\n").map((paragraph, index) => {
-            const trimmed = paragraph.trim();
-            if (trimmed.startsWith("### ")) {
-              return (
-                <h3
-                  key={index}
-                  className="text-2xl font-bold text-zinc-900 font-display pt-4"
-                >
-                  {trimmed.replace("### ", "")}
-                </h3>
-              );
-            }
-            if (trimmed.startsWith("1. ") || trimmed.startsWith("- ")) {
-              return (
-                <div key={index} className="pl-4 border-l-2 border-zinc-200 space-y-2 text-sm sm:text-base my-3">
-                  {trimmed.split("\n").map((line, i) => (
-                    <p key={i} className="my-1">
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              );
-            }
-            return (
-              <p key={index} className="text-base sm:text-lg text-zinc-700 leading-relaxed">
-                {trimmed}
-              </p>
-            );
-          })}
-        </div>
+        <div
+          className="article-content prose prose-zinc lg:prose-lg max-w-none text-zinc-700 leading-relaxed font-sans
+            prose-headings:font-display prose-headings:font-bold prose-headings:text-zinc-900
+            prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-8 prose-h2:mb-4
+            prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-6 prose-h3:mb-3
+            prose-p:text-base sm:prose-p:text-lg prose-p:leading-relaxed prose-p:mb-4
+            prose-ul:list-disc prose-ul:pl-6 prose-ul:my-4 prose-ul:space-y-1.5
+            prose-ol:list-decimal prose-ol:pl-6 prose-ol:my-4 prose-ol:space-y-1.5
+            prose-li:text-base sm:prose-li:text-lg
+            prose-blockquote:border-l-4 prose-blockquote:border-mene-orange prose-blockquote:bg-orange-50/50 prose-blockquote:py-2.5 prose-blockquote:px-5 prose-blockquote:rounded-r-2xl prose-blockquote:italic prose-blockquote:text-zinc-800
+            prose-a:text-mene-orange prose-a:font-semibold hover:prose-a:underline
+            prose-hr:my-8 prose-hr:border-zinc-200"
+          dangerouslySetInnerHTML={{ __html: markdownToHtml(article.content) }}
+        />
 
         {/* Article Tags */}
         <div className="pt-6 border-t border-zinc-200">

@@ -202,3 +202,88 @@ html {
   }
 }
 
+/* =======================================================
+   WYSIWYG & Article Body Rich Text Styles (Lists & Formatting)
+   Ensures Numbered Lists (<ol>) and Bullet Lists (<ul>)
+   render numbers and bullet discs properly despite Tailwind reset
+   ======================================================= */
+.article-content ol,
+.wysiwyg-content ol,
+.prose ol,
+ol.list-decimal {
+  list-style-type: decimal !important;
+  padding-left: 1.75rem !important;
+  margin-top: 0.75rem !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.article-content ul,
+.wysiwyg-content ul,
+.prose ul,
+ul.list-disc {
+  list-style-type: disc !important;
+  padding-left: 1.75rem !important;
+  margin-top: 0.75rem !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.article-content li,
+.wysiwyg-content li,
+.prose li {
+  display: list-item !important;
+  margin-top: 0.35rem !important;
+  margin-bottom: 0.35rem !important;
+  line-height: 1.65 !important;
+}
+
+.article-content blockquote,
+.wysiwyg-content blockquote {
+  border-left: 4px solid #e86523 !important;
+  background-color: rgba(254, 243, 199, 0.45) !important;
+  padding: 0.75rem 1.25rem !important;
+  border-radius: 0 0.75rem 0.75rem 0 !important;
+  font-style: italic !important;
+  margin: 1rem 0 !important;
+}
+
+.article-content h1,
+.wysiwyg-content h1 {
+  font-size: 1.875rem !important;
+  font-weight: 800 !important;
+  margin-top: 1.75rem !important;
+  margin-bottom: 0.75rem !important;
+  color: #141416 !important;
+}
+
+.article-content h2,
+.wysiwyg-content h2 {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 0.75rem !important;
+  color: #141416 !important;
+}
+
+.article-content h3,
+.wysiwyg-content h3 {
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.5rem !important;
+  color: #141416 !important;
+}
+
+.article-content p,
+.wysiwyg-content p {
+  margin-bottom: 0.875rem !important;
+  line-height: 1.75 !important;
+}
+
+.article-content a,
+.wysiwyg-content a {
+  color: #e86523 !important;
+  text-decoration: underline !important;
+  font-weight: 600 !important;
+}
+
+

@@ -4,6 +4,9 @@ import { BookOpen, Clock, Calendar, ArrowRight, Sparkles, Tag, ChevronRight } fr
 import { getArticles, getCafeSettings } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata = {
   title: "Artikel & Cerita Kopi | mene ngopi, Steak & Noodle",
   description:
@@ -12,7 +15,7 @@ export const metadata = {
 
 export default async function ArticlesPage() {
   const [articles, settings] = await Promise.all([getArticles(), getCafeSettings()]);
-  const publishedArticles = articles.filter((a) => a.status === "published");
+  const publishedArticles = articles.filter((a) => a.status === "published" || !a.status);
   const featuredArticle = publishedArticles[0];
   const regularArticles = publishedArticles.slice(1);
   const brandName = settings.name || "Mene";

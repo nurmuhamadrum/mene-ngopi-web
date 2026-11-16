@@ -211,9 +211,22 @@ export async function getArticles(): Promise<Article[]> {
         .from("articles")
         .select("*")
         .order("published_at", { ascending: false });
+
       if (!error && data && data.length > 0) {
-        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.ARTICLES, data);
-        return data;
+        const sanitized: Article[] = data.map((art: any) => ({
+          ...art,
+          status: art.status || "published",
+          tags: Array.isArray(art.tags)
+            ? art.tags
+            : typeof art.tags === "string"
+            ? JSON.parse(art.tags || "[]")
+            : ["Kopi", "Mene"],
+          cover_image: art.cover_image || DEFAULT_ARTICLE_IMAGE,
+          author: art.author || "Barista Mene",
+          category: art.category || "Coffee Guide",
+        }));
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.ARTICLES, sanitized);
+        return sanitized;
       }
       if (error) {
         console.warn("Supabase articles error, fallback to local:", error.message);
@@ -226,30 +239,92 @@ export async function getArticles(): Promise<Article[]> {
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("articles")
+        .select("*")
+        .eq("slug", slug)
+        .maybeSingle();
+
+      if (!error && data) {
+        return {
+          ...data,
+          status: data.status || "published",
+          tags: Array.isArray(data.tags)
+            ? data.tags
+            : typeof data.tags === "string"
+            ? JSON.parse(data.tags || "[]")
+            : ["Kopi", "Mene"],
+          cover_image: data.cover_image || DEFAULT_ARTICLE_IMAGE,
+          author: data.author || "Barista Mene",
+          category: data.category || "Coffee Guide",
+        } as Article;
+      }
+    } catch (e) {
+      console.warn("Supabase getArticleBySlug error", e);
+    }
+  }
+
   const articles = await getArticles();
   return articles.find((a) => a.slug === slug);
 }
 
-export async function saveArticle(article: Partial<Article> & { title: string; content: string }): Promise<Article> {
-  let saved = article as Article;
+export async function saveArticle(
+  article: Partial<Article> & { title: string; content: string }
+): Promise<Article> {
+  const articleId =
+    article.id && article.id.trim() !== "" ? article.id : `art-${Date.now()}`;
+  const title = article.title.trim();
+  const slug =
+    article.slug?.trim() ||
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  const excerpt = article.excerpt?.trim() || article.content.slice(0, 150) + "...";
+  const wordCount = (article.content || "").split(/\s+/).filter(Boolean).length;
+  const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+
+  const articlePayload: Article = {
+    id: articleId,
+    title,
+    slug,
+    excerpt,
+    content: article.content,
+    cover_image: article.cover_image || DEFAULT_ARTICLE_IMAGE,
+    author: article.author?.trim() || "Barista Mene",
+    category: article.category?.trim() || "Coffee Guide",
+    tags:
+      Array.isArray(article.tags) && article.tags.length > 0
+        ? article.tags
+        : ["Kopi", "Mene"],
+    status: article.status || "published",
+    reading_time_minutes: article.reading_time_minutes || readingTime,
+    meta_title: article.meta_title?.trim() || title,
+    meta_description: article.meta_description?.trim() || excerpt,
+    published_at: article.published_at || new Date().toISOString(),
+  };
+
+  let saved = articlePayload;
   const supabase = createClient();
   if (supabase) {
     try {
-      if (article.id) {
-        const { data, error } = await supabase
-          .from("articles")
-          .update(article)
-          .eq("id", article.id)
-          .select()
-          .single();
-        if (!error && data) saved = data;
-      } else {
-        const { data, error } = await supabase
-          .from("articles")
-          .insert([article])
-          .select()
-          .single();
-        if (!error && data) saved = data;
+      const { data, error } = await supabase
+        .from("articles")
+        .upsert([articlePayload], { onConflict: "id" })
+        .select()
+        .single();
+
+      if (!error && data) {
+        saved = {
+          ...data,
+          status: data.status || "published",
+          tags: Array.isArray(data.tags) ? data.tags : articlePayload.tags,
+        };
+      } else if (error) {
+        console.warn("Supabase upsert article error:", error.message);
       }
     } catch (e) {
       console.warn("Supabase article save error", e);
@@ -262,29 +337,59 @@ export async function saveArticle(article: Partial<Article> & { title: string; c
     if (existing?.cover_image && article.cover_image && existing.cover_image !== article.cover_image) {
       deleteImageFromStorage(existing.cover_image);
     }
-    const updated = articles.map((a) => (a.id === article.id ? ({ ...a, ...article } as Article) : a));
+    const updated = articles.map((a) => (a.id === article.id ? saved : a));
     setLocal(STORAGE_KEYS.ARTICLES, updated);
-    return saved;
   } else {
-    const newArt: Article = {
-      id: saved.id || `art-${Date.now()}`,
-      title: article.title,
-      slug: article.slug || article.title.toLowerCase().replace(/\s+/g, "-"),
-      excerpt: article.excerpt || article.content.slice(0, 150) + "...",
-      content: article.content,
-      cover_image: article.cover_image || DEFAULT_ARTICLE_IMAGE,
-      author: article.author || "Mene Coffee",
-      category: article.category || "Coffee",
-      tags: article.tags || ["Kopi", "Mene"],
-      status: article.status || "published",
-      published_at: new Date().toISOString(),
-      reading_time_minutes: Math.ceil((article.content?.split(" ").length || 100) / 200),
-      meta_title: article.meta_title || article.title,
-      meta_description: article.meta_description || article.excerpt,
-    };
-    articles.unshift(newArt);
+    articles.unshift(saved);
     setLocal(STORAGE_KEYS.ARTICLES, articles);
-    return newArt;
+  }
+
+  return saved;
+}
+
+export async function syncArticlesToSupabase(): Promise<{
+  success: boolean;
+  count: number;
+  error?: string;
+}> {
+  const supabase = createClient();
+  if (!supabase) {
+    return {
+      success: false,
+      count: 0,
+      error: "Koneksi Supabase belum terkonfigurasi di file .env",
+    };
+  }
+
+  const articlesToSync = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, initialArticles);
+  try {
+    const formatted = articlesToSync.map((art) => ({
+      ...art,
+      status: art.status || "published",
+      tags: Array.isArray(art.tags) ? art.tags : ["Kopi", "Mene"],
+      published_at: art.published_at || new Date().toISOString(),
+    }));
+
+    const { data, error } = await supabase
+      .from("articles")
+      .upsert(formatted, { onConflict: "id" })
+      .select();
+
+    if (error) {
+      return { success: false, count: 0, error: error.message };
+    }
+
+    if (data && data.length > 0) {
+      if (typeof window !== "undefined") setLocal(STORAGE_KEYS.ARTICLES, data);
+      return { success: true, count: data.length };
+    }
+    return { success: true, count: articlesToSync.length };
+  } catch (e: any) {
+    return {
+      success: false,
+      count: 0,
+      error: e?.message || "Terjadi kesalahan saat sinkronisasi",
+    };
   }
 }
 

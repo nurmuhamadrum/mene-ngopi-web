@@ -12,14 +12,17 @@ import {
   Save,
   X,
   Sparkles,
+  RefreshCw,
+  Loader2,
 } from "lucide-react";
-import { getArticles, saveArticle, deleteArticle } from "@/lib/data/store";
+import { getArticles, saveArticle, deleteArticle, syncArticlesToSupabase } from "@/lib/data/store";
 import { Article } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import ConfirmModal from "@/components/ConfirmModal";
 import { toast } from "@/components/Toast";
 import { ImageUpload } from "@/components/ImageUpload";
 import { DEFAULT_ARTICLE_IMAGE } from "@/lib/image-upload";
+import { WysiwygEditor } from "@/components/WysiwygEditor";
 
 export default function AdminArticlesPage() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -28,6 +31,28 @@ export default function AdminArticlesPage() {
   const [editingArticle, setEditingArticle] = useState<Partial<Article> | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const handleSyncToSupabase = async () => {
+    setIsSyncing(true);
+    try {
+      const res = await syncArticlesToSupabase();
+      if (res.success) {
+        toast.success(
+          `Berhasil menyinkronkan ${res.count} artikel ke database Supabase!`,
+          "Sinkronisasi Berhasil"
+        );
+        const refreshed = await getArticles();
+        setArticles(refreshed);
+      } else {
+        toast.error(res.error || "Gagal menyinkronkan artikel.", "Gagal Sinkron");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Terjadi kesalahan koneksi.", "Gagal");
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   useEffect(() => {
     async function load() {
@@ -115,14 +140,31 @@ export default function AdminArticlesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 w-full sm:w-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Tulis Artikel Baru</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <button
+            type="button"
+            disabled={isSyncing}
+            onClick={handleSyncToSupabase}
+            className="flex items-center justify-center gap-2 bg-zinc-100 hover:bg-orange-50 hover:text-mene-orange text-zinc-700 px-4 py-2.5 rounded-xl text-xs font-semibold border border-zinc-200 transition-all cursor-pointer disabled:opacity-50"
+            title="Upload atau sinkronkan artikel ke database Supabase"
+          >
+            {isSyncing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="w-3.5 h-3.5" />
+            )}
+            <span>{isSyncing ? "Menyinkronkan..." : "Sinkronkan ke Supabase"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tulis Artikel Baru</span>
+          </button>
+        </div>
       </div>
 
       {/* Articles List Table */}
@@ -363,20 +405,17 @@ export default function AdminArticlesPage() {
 
               <div>
                 <label className="block text-zinc-700 font-semibold mb-1">
-                  Isi Konten Artikel (Markdown Format) *
+                  Isi Konten Artikel (Editor WYSIWYG) *
                 </label>
-                <textarea
-                  rows={8}
-                  required
+                <WysiwygEditor
                   value={editingArticle.content || ""}
-                  onChange={(e) =>
+                  onChange={(html) =>
                     setEditingArticle({
                       ...editingArticle,
-                      content: e.target.value,
+                      content: html,
                     })
                   }
-                  placeholder="Tulis artikel di sini. Gunakan ### untuk Sub-heading, 1. untuk daftar list..."
-                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-mono text-[11px]"
+                  placeholder="Tulis artikel lengkap di sini. Gunakan toolbar di atas untuk format judul, tebal, miring, list, dan link..."
                 />
               </div>
 

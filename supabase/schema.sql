@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
 
 -- 4. TABEL ARTIKEL (BLOG & SEO)
 CREATE TABLE IF NOT EXISTS articles (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY DEFAULT ('art-' || substr(gen_random_uuid()::text, 1, 8)),
   title VARCHAR(255) NOT NULL,
   slug VARCHAR(255) UNIQUE NOT NULL,
   excerpt TEXT,
@@ -56,6 +56,9 @@ CREATE TABLE IF NOT EXISTS articles (
   published_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Pastikan id artikel memiliki default jika dibuat tanpa id
+ALTER TABLE articles ALTER COLUMN id SET DEFAULT ('art-' || substr(gen_random_uuid()::text, 1, 8));
 
 -- 5. TABEL PENGATURAN CAFE
 CREATE TABLE IF NOT EXISTS cafe_settings (

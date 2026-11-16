@@ -340,6 +340,11 @@ export async function getCafeSettings(): Promise<CafeSettings> {
           is_open_today: data.is_open_today !== undefined ? data.is_open_today : true,
           status_badge_text: data.status_badge_text || "Buka Hari Ini",
           status_badge_subtext: data.status_badge_subtext || "10:00 - 23:00 WIB",
+          pillars_header: data.pillars_header || initialCafeSettings.pillars_header,
+          pillars:
+            Array.isArray(data.pillars) && data.pillars.length > 0
+              ? data.pillars
+              : initialCafeSettings.pillars,
         };
         if (typeof window !== "undefined") setLocal(STORAGE_KEYS.SETTINGS, merged);
         return merged;
@@ -358,6 +363,11 @@ export async function getCafeSettings(): Promise<CafeSettings> {
     hero_image: local.hero_image || initialCafeSettings.hero_image,
     gmaps_link: ensureHttps(local.gmaps_link || initialCafeSettings.gmaps_link),
     instagram: ensureHttps(local.instagram || initialCafeSettings.instagram),
+    pillars_header: local.pillars_header || initialCafeSettings.pillars_header,
+    pillars:
+      Array.isArray(local.pillars) && local.pillars.length > 0
+        ? local.pillars
+        : initialCafeSettings.pillars,
   };
 }
 
@@ -393,7 +403,15 @@ export async function saveCafeSettings(settings: CafeSettings): Promise<boolean>
       if (error) {
         console.warn("Supabase upsert settings error:", error);
         if (error.code === "PGRST204") {
-          const { is_open_today, status_badge_text, status_badge_subtext, hero_image, ...fallbackPayload } = payload;
+          const {
+            is_open_today,
+            status_badge_text,
+            status_badge_subtext,
+            hero_image,
+            pillars,
+            pillars_header,
+            ...fallbackPayload
+          } = payload;
           await supabase.from("cafe_settings").upsert(fallbackPayload, { onConflict: "id" });
         }
       }

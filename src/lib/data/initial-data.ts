@@ -1,4 +1,4 @@
-import { Category, MenuItem, Article, CafeSettings, InstagramPost } from "../types";
+import { Category, MenuItem, Article, CafeSettings, InstagramPost, PillarItem, PillarsHeader } from "../types";
 
 export const initialCategories: Category[] = [];
 
@@ -88,6 +88,45 @@ Buka menu digital di meja Anda dan nikmati perpaduan steak hangat bersama es kop
   },
 ];
 
+export const initialPillarsHeader: PillarsHeader = {
+  tag: "Kelezatan Lengkap Satu Tempat",
+  title: "Coffee, Steak & Noodle",
+  description: "Tak perlu bingung memilih. Di Mene, nikmati kombinasi kuliner favorit tanpa kompromi rasa.",
+};
+
+export const initialPillars: PillarItem[] = [
+  {
+    id: "coffee",
+    badge: "Artisan Coffee",
+    title: "Kopi & Minuman Segar",
+    description: "Dari Kopi MENE gula aren yang gurih creamy, manual brew V60, espresso base, matcha latte, hingga aneka mocktail buah segar.",
+    image_url: "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop",
+    cta_text: "Lihat Pilihan Minuman",
+    cta_link: "/menu",
+    icon: "coffee",
+  },
+  {
+    id: "steak",
+    badge: "Crispy & Beef Steak",
+    title: "Steak Lezat Bersahabat",
+    description: "Crispy Steak ayam renyah keemasan, Beef Steak empuk dengan saus mushroom gurih, hingga Big Bites platter untuk makan ramai-ramai.",
+    image_url: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=800&auto=format&fit=crop",
+    cta_text: "Lihat Varian Steak",
+    cta_link: "/menu",
+    icon: "utensils",
+  },
+  {
+    id: "noodle",
+    badge: "Noodle & Dimsum",
+    title: "Bakmie & Aneka Dimsum",
+    description: "Bakmie kuah kari kental yang menghangatkan, bakmie ayam panggang smokey, rice bowl taichan, serta aneka dimsum mentai lezat.",
+    image_url: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=800&auto=format&fit=crop",
+    cta_text: "Lihat Varian Bakmie & Dimsum",
+    cta_link: "/menu",
+    icon: "soup",
+  },
+];
+
 export const initialCafeSettings: CafeSettings = {
   name: "mene.",
   tagline: "Coffee / Steak / Noodle",
@@ -110,6 +149,8 @@ export const initialCafeSettings: CafeSettings = {
   is_open_today: true,
   status_badge_text: "Buka Hari Ini",
   status_badge_subtext: "10:00 - 23:00 WIB",
+  pillars_header: initialPillarsHeader,
+  pillars: initialPillars,
 };
 
 export const initialInstagramPosts: InstagramPost[] = [

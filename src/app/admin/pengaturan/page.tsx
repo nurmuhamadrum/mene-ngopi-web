@@ -1,17 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Settings, CheckCircle2, Loader2, Clock, Sparkles, ExternalLink } from "lucide-react";
+import Image from "next/image";
+import { Save, Settings, CheckCircle2, Loader2, Clock, Sparkles, ExternalLink, Coffee, UtensilsCrossed, Soup, RotateCcw, Layers, ArrowRight } from "lucide-react";
 import { getCafeSettings, saveCafeSettings } from "@/lib/data/store";
-import { CafeSettings } from "@/lib/types";
+import { CafeSettings, PillarItem } from "@/lib/types";
 import { toast } from "@/components/Toast";
 import { getCafeLiveStatus } from "@/lib/opening-hours";
 import { ImageUpload } from "@/components/ImageUpload";
 import { DEFAULT_HERO_IMAGE } from "@/lib/image-upload";
+import { initialPillars, initialPillarsHeader } from "@/lib/data/initial-data";
+
+function renderPillarIcon(iconName?: string) {
+  switch (iconName) {
+    case "utensils":
+    case "steak":
+      return <UtensilsCrossed className="w-3 h-3 text-mene-orange" />;
+    case "soup":
+    case "noodle":
+      return <Soup className="w-3 h-3 text-mene-orange" />;
+    case "coffee":
+    default:
+      return <Coffee className="w-3 h-3 text-mene-orange" />;
+  }
+}
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [activePillarIndex, setActivePillarIndex] = useState(0);
 
   useEffect(() => {
     async function load() {
@@ -34,6 +51,50 @@ export default function AdminSettingsPage() {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const currentPillarsHeader = settings?.pillars_header || initialPillarsHeader;
+  const currentPillars =
+    settings?.pillars && settings.pillars.length > 0
+      ? settings.pillars
+      : initialPillars;
+
+  const handlePillarChange = (
+    index: number,
+    field: keyof PillarItem,
+    value: string
+  ) => {
+    if (!settings) return;
+    const updatedPillars = [...currentPillars];
+    updatedPillars[index] = {
+      ...updatedPillars[index],
+      [field]: value,
+    };
+    setSettings({
+      ...settings,
+      pillars: updatedPillars,
+    });
+  };
+
+  const handleResetPillar = (index: number) => {
+    if (!settings) return;
+    const updatedPillars = [...currentPillars];
+    updatedPillars[index] = { ...initialPillars[index] };
+    setSettings({
+      ...settings,
+      pillars: updatedPillars,
+    });
+    toast.info(`Pilar ${index + 1} berhasil di-reset ke default.`);
+  };
+
+  const handleResetAllPillars = () => {
+    if (!settings) return;
+    setSettings({
+      ...settings,
+      pillars_header: { ...initialPillarsHeader },
+      pillars: [...initialPillars],
+    });
+    toast.info("Section 3 Pilar berhasil di-reset ke nilai bawaan.");
   };
 
   if (!settings) {
@@ -448,6 +509,341 @@ export default function AdminSettingsPage() {
             placeholder="Contoh: Promo Spesial Weekend: Diskon 20% untuk semua menu Steak!"
             className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
           />
+        </div>
+
+        {/* SECTION: 3 PILAR UTAMA (COFFEE, STEAK, NOODLE) */}
+        <div className="pt-6 border-t border-zinc-200 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-orange-100 text-mene-orange flex items-center justify-center">
+                  <Layers className="w-3.5 h-3.5" />
+                </span>
+                <h3 className="text-sm font-bold text-zinc-900 font-display">
+                  Konten Section The Three Pillars (Coffee - Steak - Noodle)
+                </h3>
+              </div>
+              <p className="text-[11px] text-zinc-500 mt-1">
+                Atur judul, deskripsi, gambar, ikon, dan tautan tombol pada section 3 pilar utama di halaman Beranda.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetAllPillars}
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600 hover:text-mene-orange bg-zinc-100 hover:bg-orange-50 px-3 py-1.5 rounded-xl border border-zinc-200 transition-colors self-start sm:self-auto cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset Semua Pilar ke Default</span>
+            </button>
+          </div>
+
+          {/* Section Header Inputs */}
+          <div className="bg-orange-50/40 rounded-2xl border border-orange-100/80 p-4 sm:p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-mene-orange" />
+              <span className="text-xs font-bold text-orange-950 uppercase tracking-wider">
+                Header & Judul Section di Beranda
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                  Tagline / Kicker Kecil
+                </label>
+                <input
+                  type="text"
+                  value={currentPillarsHeader.tag}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      pillars_header: {
+                        ...currentPillarsHeader,
+                        tag: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Contoh: Kelezatan Lengkap Satu Tempat"
+                  className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                  Judul Utama Section
+                </label>
+                <input
+                  type="text"
+                  value={currentPillarsHeader.title}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      pillars_header: {
+                        ...currentPillarsHeader,
+                        title: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Contoh: Coffee, Steak & Noodle"
+                  className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-medium text-xs"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                Deskripsi Singkat Section
+              </label>
+              <textarea
+                rows={2}
+                value={currentPillarsHeader.description}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    pillars_header: {
+                      ...currentPillarsHeader,
+                      description: e.target.value,
+                    },
+                  })
+                }
+                placeholder="Deskripsi singkat di bawah judul..."
+                className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange text-xs leading-relaxed"
+              />
+            </div>
+          </div>
+
+          {/* TAB SELECTOR FOR 3 PILLARS */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200 pb-3">
+              <span className="text-xs font-bold text-zinc-800">
+                Pilih Pilar Menu yang Ingin Diedit:
+              </span>
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                {currentPillars.map((pillar, idx) => {
+                  const isActive = activePillarIndex === idx;
+                  const defaultPillar = initialPillars[idx] || initialPillars[0];
+                  const iconEmoji = idx === 0 ? "☕" : idx === 1 ? "🥩" : "🍜";
+                  return (
+                    <button
+                      key={pillar.id || idx}
+                      type="button"
+                      onClick={() => setActivePillarIndex(idx)}
+                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                        isActive
+                          ? "bg-zinc-900 text-white shadow-sm ring-2 ring-zinc-900/10"
+                          : "bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 border border-zinc-200/80"
+                      }`}
+                    >
+                      <span>{iconEmoji}</span>
+                      <span>Pilar {idx + 1}: {pillar.badge || defaultPillar.badge}</span>
+                      {isActive && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-mene-orange ml-0.5" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* ACTIVE PILLAR EDITOR CARD */}
+            {(() => {
+              const activePillar = currentPillars[activePillarIndex] || currentPillars[0];
+              const activeDefaultPillar = initialPillars[activePillarIndex] || initialPillars[0];
+
+              return (
+                <div className="bg-zinc-50/70 rounded-2xl border border-zinc-200/90 p-4 sm:p-6 space-y-6">
+                  {/* Top Bar for Active Pillar */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-200/80">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-xl bg-orange-500/15 text-mene-orange font-extrabold text-sm flex items-center justify-center shrink-0">
+                        {activePillarIndex + 1}
+                      </span>
+                      <div>
+                        <h4 className="font-bold text-zinc-900 text-sm font-display flex items-center gap-2">
+                          <span>{activePillar.title || activeDefaultPillar.title}</span>
+                          <span className="text-[10px] bg-zinc-200/80 text-zinc-700 font-semibold px-2 py-0.5 rounded-full">
+                            {activePillar.badge || activeDefaultPillar.badge}
+                          </span>
+                        </h4>
+                        <p className="text-[11px] text-zinc-500">
+                          Edit teks, tautan tombol, dan foto kartu untuk pilar ini.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleResetPillar(activePillarIndex)}
+                      className="text-[11px] text-zinc-500 hover:text-mene-orange font-medium inline-flex items-center gap-1.5 hover:underline cursor-pointer self-start sm:self-auto bg-white px-2.5 py-1.5 rounded-xl border border-zinc-200 transition-colors"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Reset Pilar Ini ke Default</span>
+                    </button>
+                  </div>
+
+                  {/* 2-Column Grid on Desktop: Left is Form, Right is Real Card Preview */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* Left Column: Form Fields */}
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                            Teks Badge (Melayang di Foto)
+                          </label>
+                          <input
+                            type="text"
+                            value={activePillar.badge}
+                            onChange={(e) =>
+                              handlePillarChange(activePillarIndex, "badge", e.target.value)
+                            }
+                            placeholder="Contoh: Artisan Coffee"
+                            className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange text-xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                            Ikon Badge
+                          </label>
+                          <select
+                            value={activePillar.icon || "coffee"}
+                            onChange={(e) =>
+                              handlePillarChange(activePillarIndex, "icon", e.target.value)
+                            }
+                            className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange text-xs"
+                          >
+                            <option value="coffee">☕ Kopi (Coffee)</option>
+                            <option value="utensils">🍴 Steak / Makanan (Utensils)</option>
+                            <option value="soup">🍜 Bakmie / Noodle / Soup</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                          Judul Pilar
+                        </label>
+                        <input
+                          type="text"
+                          value={activePillar.title}
+                          onChange={(e) =>
+                            handlePillarChange(activePillarIndex, "title", e.target.value)
+                          }
+                          placeholder="Contoh: Kopi & Minuman Segar"
+                          className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange font-medium text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                          Deskripsi Pilar
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={activePillar.description}
+                          onChange={(e) =>
+                            handlePillarChange(activePillarIndex, "description", e.target.value)
+                          }
+                          placeholder="Penjelasan kelezatan pilar..."
+                          className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange text-xs leading-relaxed"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                            Teks Tombol CTA
+                          </label>
+                          <input
+                            type="text"
+                            value={activePillar.cta_text}
+                            onChange={(e) =>
+                              handlePillarChange(activePillarIndex, "cta_text", e.target.value)
+                            }
+                            placeholder="Contoh: Lihat Pilihan Minuman"
+                            className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-zinc-700 font-semibold text-[11px] mb-1">
+                            Tautan Link CTA
+                          </label>
+                          <input
+                            type="text"
+                            value={activePillar.cta_link}
+                            onChange={(e) =>
+                              handlePillarChange(activePillarIndex, "cta_link", e.target.value)
+                            }
+                            placeholder="/menu atau /menu?type=beverage"
+                            className="w-full px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange text-xs"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Column: Live Mockup Card Preview */}
+                    <div className="lg:col-span-5 flex flex-col items-center">
+                      <div className="w-full max-w-sm space-y-2">
+                        <div className="flex items-center justify-between px-1">
+                          <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                            Live Preview Kartu
+                          </span>
+                          <span className="text-[10px] text-zinc-400">Tampilan di Beranda</span>
+                        </div>
+
+                        {/* Real Card Replica */}
+                        <div className="bg-white rounded-3xl p-5 border border-zinc-200/90 shadow-md flex flex-col justify-between">
+                          <div className="space-y-3.5">
+                            <div className="relative h-44 rounded-2xl overflow-hidden bg-zinc-100">
+                              <Image
+                                src={activePillar.image_url || activeDefaultPillar.image_url}
+                                alt={activePillar.title || "Preview"}
+                                fill
+                                unoptimized
+                                className="object-cover"
+                              />
+                              {activePillar.badge && (
+                                <div className="absolute top-2.5 left-2.5 bg-black/65 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                                  {renderPillarIcon(activePillar.icon)}
+                                  <span>{activePillar.badge}</span>
+                                </div>
+                              )}
+                            </div>
+                            <h4 className="text-base font-bold text-zinc-900 font-display line-clamp-1">
+                              {activePillar.title || activeDefaultPillar.title}
+                            </h4>
+                            <p className="text-xs text-zinc-600 leading-relaxed line-clamp-3">
+                              {activePillar.description || activeDefaultPillar.description}
+                            </p>
+                          </div>
+                          <div className="pt-3.5 border-t border-zinc-100 mt-4">
+                            <div className="text-xs font-bold text-mene-orange flex items-center gap-1">
+                              <span>{activePillar.cta_text || "Lihat Menu"}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Full-Width Image Upload Section */}
+                  <div className="pt-4 border-t border-zinc-200/80">
+                    <ImageUpload
+                      label={`Foto Kartu Pilar ${activePillarIndex + 1} (${activePillar.badge || activeDefaultPillar.badge})`}
+                      value={activePillar.image_url || ""}
+                      onChange={(url) => handlePillarChange(activePillarIndex, "image_url", url)}
+                      defaultImage={activeDefaultPillar.image_url}
+                      folder="cafe"
+                      aspectRatio="video"
+                      onNotify={(type, msg) => {
+                        if (type === "success") toast.success(msg);
+                        else if (type === "error") toast.error(msg);
+                        else toast.info(msg);
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         </div>
 
         <div className="pt-4 border-t border-zinc-200 flex justify-end">

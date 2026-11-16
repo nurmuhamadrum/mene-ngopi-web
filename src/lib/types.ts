@@ -84,6 +84,25 @@ export interface CafeSettings {
   is_open_today?: boolean;
   status_badge_text?: string;
   status_badge_subtext?: string;
+  pillars_header?: PillarsHeader;
+  pillars?: PillarItem[];
+}
+
+export interface PillarItem {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  image_url: string;
+  cta_text: string;
+  cta_link: string;
+  icon?: "coffee" | "utensils" | "soup" | string;
+}
+
+export interface PillarsHeader {
+  tag: string;
+  title: string;
+  description: string;
 }
 
 export interface Feedback {

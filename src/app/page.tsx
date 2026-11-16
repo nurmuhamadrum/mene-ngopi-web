@@ -19,6 +19,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { getMenuItems, getArticles, getCafeSettings, getFeedbacks } from "@/lib/data/store";
+import { initialPillars, initialPillarsHeader } from "@/lib/data/initial-data";
 import { formatRupiah } from "@/lib/utils";
 import FeedbackSection from "@/components/FeedbackSection";
 import InstagramGallery from "@/components/InstagramGallery";
@@ -27,6 +28,20 @@ import { DEFAULT_HERO_IMAGE } from "@/lib/image-upload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+function renderPillarIcon(iconName?: string) {
+  switch (iconName) {
+    case "utensils":
+    case "steak":
+      return <UtensilsCrossed className="w-3.5 h-3.5 text-mene-orange" />;
+    case "soup":
+    case "noodle":
+      return <Soup className="w-3.5 h-3.5 text-mene-orange" />;
+    case "coffee":
+    default:
+      return <Coffee className="w-3.5 h-3.5 text-mene-orange" />;
+  }
+}
 
 export default async function HomePage() {
   const [menuItems, articles, settings, feedbacks] = await Promise.all([
@@ -47,6 +62,12 @@ export default async function HomePage() {
 
   // Top 3 articles
   const latestArticles = articles.slice(0, 3);
+
+  const pillarsHeader = settings.pillars_header || initialPillarsHeader;
+  const pillars =
+    Array.isArray(settings.pillars) && settings.pillars.length > 0
+      ? settings.pillars
+      : initialPillars;
 
   return (
     <div className="space-y-20 pb-20">
@@ -248,116 +269,63 @@ export default async function HomePage() {
       {/* THE THREE PILLARS (COFFEE - STEAK - NOODLE) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
-          <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
-            Kelezatan Lengkap Satu Tempat
-          </span>
+          {pillarsHeader.tag && (
+            <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
+              {pillarsHeader.tag}
+            </span>
+          )}
           <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 font-display">
-            Coffee, Steak & Noodle
+            {pillarsHeader.title || "Coffee, Steak & Noodle"}
           </h2>
-          <p className="text-sm sm:text-base text-zinc-600">
-            Tak perlu bingung memilih. Di MENE, nikmati kombinasi kuliner favorit tanpa kompromi rasa.
-          </p>
+          {pillarsHeader.description && (
+            <p className="text-sm sm:text-base text-zinc-600">
+              {pillarsHeader.description}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Pillar 1: Coffee */}
-          <div className="bg-white rounded-3xl p-6 border border-zinc-200/80 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
-                <Image
-                  src="https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop"
-                  alt="Kopi Mene"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-                  <Coffee className="w-3.5 h-3.5 text-mene-orange" />
-                  <span>Artisan Coffee</span>
+          {pillars.map((pillar, idx) => (
+            <div
+              key={pillar.id || idx}
+              className="bg-white rounded-3xl p-6 border border-zinc-200/80 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col justify-between"
+            >
+              <div className="space-y-4">
+                <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
+                  <Image
+                    src={
+                      pillar.image_url ||
+                      "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop"
+                    }
+                    alt={pillar.title}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  {pillar.badge && (
+                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                      {renderPillarIcon(pillar.icon)}
+                      <span>{pillar.badge}</span>
+                    </div>
+                  )}
                 </div>
+                <h3 className="text-xl font-bold text-zinc-900 font-display">
+                  {pillar.title}
+                </h3>
+                <p className="text-sm text-zinc-600 leading-relaxed">
+                  {pillar.description}
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-zinc-900 font-display">
-                Kopi & Minuman Segar
-              </h3>
-              <p className="text-sm text-zinc-600 leading-relaxed">
-                Dari Kopi MENE gula aren yang gurih creamy, manual brew V60, espresso base, matcha latte, hingga aneka mocktail buah segar.
-              </p>
-            </div>
-            <div className="pt-6 border-t border-zinc-100 mt-6">
-              <Link
-                href="/menu"
-                className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
-              >
-                <span>Lihat Pilihan Minuman</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Pillar 2: Steak */}
-          <div className="bg-white rounded-3xl p-6 border border-zinc-200/80 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
-                <Image
-                  src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=800&auto=format&fit=crop"
-                  alt="Steak Mene"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-                  <UtensilsCrossed className="w-3.5 h-3.5 text-mene-orange" />
-                  <span>Crispy & Beef Steak</span>
-                </div>
+              <div className="pt-6 border-t border-zinc-100 mt-6">
+                <Link
+                  href={pillar.cta_link || "/menu"}
+                  className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
+                >
+                  <span>{pillar.cta_text || "Lihat Menu"}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-              <h3 className="text-xl font-bold text-zinc-900 font-display">
-                Steak Lezat Bersahabat
-              </h3>
-              <p className="text-sm text-zinc-600 leading-relaxed">
-                Crispy Steak ayam renyah keemasan, Beef Steak empuk dengan saus mushroom gurih, hingga Big Bites platter untuk makan ramai-ramai.
-              </p>
             </div>
-            <div className="pt-6 border-t border-zinc-100 mt-6">
-              <Link
-                href="/menu"
-                className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
-              >
-                <span>Lihat Varian Steak</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Pillar 3: Noodle & Dimsum */}
-          <div className="bg-white rounded-3xl p-6 border border-zinc-200/80 hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
-                <Image
-                  src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=800&auto=format&fit=crop"
-                  alt="Bakmie & Noodle"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-                  <Soup className="w-3.5 h-3.5 text-mene-orange" />
-                  <span>Noodle & Dimsum</span>
-                </div>
-              </div>
-              <h3 className="text-xl font-bold text-zinc-900 font-display">
-                Bakmie & Aneka Dimsum
-              </h3>
-              <p className="text-sm text-zinc-600 leading-relaxed">
-                Bakmie kuah kari kental yang menghangatkan, bakmie ayam panggang smokey, rice bowl taichan, serta aneka dimsum mentai lezat.
-              </p>
-            </div>
-            <div className="pt-6 border-t border-zinc-100 mt-6">
-              <Link
-                href="/menu"
-                className="text-xs font-bold text-mene-orange flex items-center gap-1 group-hover:underline"
-              >
-                <span>Lihat Varian Bakmie & Dimsum</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 

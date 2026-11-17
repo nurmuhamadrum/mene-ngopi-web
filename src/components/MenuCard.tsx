@@ -4,7 +4,7 @@ import BlurImage from "@/components/BlurImage";
 import { MenuItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
 import { DEFAULT_MENU_IMAGE } from "@/lib/image-upload";
-import { Flame, Snowflake, Star, AlertCircle, Eye, Plus, Check } from "lucide-react";
+import { Flame, Snowflake, Star, AlertCircle, Eye, Plus, Check, Sparkles, Zap } from "lucide-react";
 import { useOrderCart } from "@/lib/OrderCartContext";
 
 interface MenuCardProps {
@@ -56,15 +56,22 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+          {item.is_new && (
+            <span className="flex items-center gap-1 bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+              <Zap className="w-3 h-3 fill-current" />
+              <span>NEW</span>
+            </span>
+          )}
           {item.is_bestseller && (
             <span className="flex items-center gap-1 bg-amber-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
               <Star className="w-3 h-3 fill-current" />
               <span>Best Seller</span>
             </span>
           )}
-          {item.is_recommended && !item.is_bestseller && (
-            <span className="bg-mene-orange text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
-              Rekomendasi
+          {item.is_recommended && (
+            <span className="flex items-center gap-1 bg-mene-orange text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+              <Sparkles className="w-3 h-3 fill-current" />
+              <span>Rekomendasi</span>
             </span>
           )}
           {isBakehouse && (

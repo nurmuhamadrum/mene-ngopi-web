@@ -24,6 +24,7 @@ export interface MenuItem {
   is_bestseller: boolean;
   is_available: boolean;
   is_recommended?: boolean;
+  is_new?: boolean;
   tags?: string[];
   sort_order: number;
 }

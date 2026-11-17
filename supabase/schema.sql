@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
   is_bestseller BOOLEAN DEFAULT FALSE,
   is_available BOOLEAN DEFAULT TRUE,
   is_recommended BOOLEAN DEFAULT FALSE,
+  is_new BOOLEAN DEFAULT FALSE,
   tags TEXT[],
   sort_order INT DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -44,6 +45,10 @@ CREATE TABLE IF NOT EXISTS menu_items (
 
 -- Pastikan id menu_items memiliki default jika dibuat tanpa id
 ALTER TABLE menu_items ALTER COLUMN id SET DEFAULT ('item-' || substr(gen_random_uuid()::text, 1, 8));
+
+-- Pastikan kolom is_recommended dan is_new ada jika tabel sudah terlanjur dibuat sebelumnya
+ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS is_recommended BOOLEAN DEFAULT FALSE;
+ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS is_new BOOLEAN DEFAULT FALSE;
 
 -- 4. TABEL ARTIKEL (BLOG & SEO)
 CREATE TABLE IF NOT EXISTS articles (

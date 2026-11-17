@@ -5,7 +5,7 @@ import BlurImage from "@/components/BlurImage";
 import { MenuItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
 import { DEFAULT_MENU_IMAGE } from "@/lib/image-upload";
-import { X, Flame, Snowflake, Star, Utensils, Info, Plus, Check } from "lucide-react";
+import { X, Flame, Snowflake, Star, Utensils, Info, Plus, Check, Sparkles, Zap } from "lucide-react";
 import { useOrderCart } from "@/lib/OrderCartContext";
 
 interface MenuItemModalProps {
@@ -120,6 +120,24 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
               <span className="text-[11px] uppercase font-bold tracking-wider text-mene-orange bg-black/50 px-2.5 py-1 rounded-md backdrop-blur-sm">
                 {item.category_name}
               </span>
+              {item.is_new && (
+                <span className="text-[11px] font-bold text-white bg-emerald-600 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm">
+                  <Zap className="w-3 h-3 fill-current" />
+                  <span>NEW</span>
+                </span>
+              )}
+              {item.is_bestseller && (
+                <span className="text-[11px] font-bold text-white bg-amber-500 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm">
+                  <Star className="w-3 h-3 fill-current" />
+                  <span>Best Seller</span>
+                </span>
+              )}
+              {item.is_recommended && (
+                <span className="text-[11px] font-bold text-white bg-mene-orange px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm">
+                  <Sparkles className="w-3 h-3 fill-current" />
+                  <span>Rekomendasi</span>
+                </span>
+              )}
               {isBakehouse && (
                 <span className="text-[11px] font-bold text-amber-300 bg-black/60 border border-amber-500/30 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
                   🥐 Mene Bakehouse

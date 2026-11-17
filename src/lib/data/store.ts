@@ -62,10 +62,42 @@ export async function getCategories(): Promise<Category[]> {
       const { data, error } = await supabase
         .from("categories")
         .select("*")
-        .order("sort_order", { ascending: true });
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+
       if (!error && data && data.length > 0) {
-        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.CATEGORIES, data);
-        return data;
+        // Normalisasi & perbaikan otomatis jika ada sort_order yang ter-overwrite bug sebelumnya
+        const initialOrderMap = new Map(initialCategories.map((c) => [c.id, c]));
+        let hasFixed = false;
+        const normalized = data.map((cat) => {
+          const init = initialOrderMap.get(cat.id);
+          // Jika kategori bawaan bernilai sort_order 1 padahal bawaannya bukan 1, pulihkan
+          if (init && init.sort_order !== 1 && cat.sort_order === 1) {
+            hasFixed = true;
+            return {
+              ...cat,
+              sort_order: init.sort_order,
+              type: cat.type === "beverage" && init.type !== "beverage" ? init.type : cat.type,
+            };
+          }
+          return cat;
+        });
+
+        normalized.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+
+        if (hasFixed) {
+          const updates = normalized.map((c) => ({
+            id: c.id,
+            name: c.name,
+            slug: c.slug,
+            type: c.type || "beverage",
+            sort_order: c.sort_order ?? 0,
+          }));
+          supabase.from("categories").upsert(updates, { onConflict: "id" }).then();
+        }
+
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.CATEGORIES, normalized);
+        return normalized;
       }
       if (error) {
         console.warn("Supabase categories error, fallback to local:", error.message);
@@ -74,7 +106,23 @@ export async function getCategories(): Promise<Category[]> {
       console.warn("Supabase categories query exception:", e);
     }
   }
-  return getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
+
+  const local = getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
+  const initialOrderMap = new Map(initialCategories.map((c) => [c.id, c]));
+  const healedLocal = local.map((cat) => {
+    const init = initialOrderMap.get(cat.id);
+    if (init && init.sort_order !== 1 && cat.sort_order === 1) {
+      return {
+        ...cat,
+        sort_order: init.sort_order,
+        type: cat.type === "beverage" && init.type !== "beverage" ? init.type : cat.type,
+      };
+    }
+    return cat;
+  });
+  healedLocal.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  if (typeof window !== "undefined") setLocal(STORAGE_KEYS.CATEGORIES, healedLocal);
+  return healedLocal;
 }
 
 export async function saveCategory(
@@ -246,8 +294,12 @@ export async function getMenuItems(): Promise<MenuItem[]> {
         .select("*")
         .order("sort_order", { ascending: true });
       if (!error && data) {
-        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.MENU_ITEMS, data);
-        return data;
+        const formatted = (data as MenuItem[]).map((item) => ({
+          ...item,
+          is_new: Boolean(item.is_new || (Array.isArray(item.tags) && item.tags.includes("new"))),
+        }));
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.MENU_ITEMS, formatted);
+        return formatted;
       }
       if (error) {
         console.warn("Supabase menu_items error, fallback to local:", error.message);
@@ -256,7 +308,11 @@ export async function getMenuItems(): Promise<MenuItem[]> {
       console.warn("Supabase menu_items query exception:", e);
     }
   }
-  return getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
+  const local = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
+  return local.map((item) => ({
+    ...item,
+    is_new: Boolean(item.is_new || (Array.isArray(item.tags) && item.tags.includes("new"))),
+  }));
 }
 
 export async function getMenuItemBySlug(slug: string): Promise<MenuItem | undefined> {
@@ -288,6 +344,75 @@ export async function toggleMenuItemAvailability(id: string, is_available: boole
   return true;
 }
 
+export async function toggleMenuItemRecommended(id: string, is_recommended: boolean): Promise<boolean> {
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { error } = await supabase
+        .from("menu_items")
+        .update({ is_recommended })
+        .eq("id", id);
+      if (error) {
+        console.error("Supabase toggle recommended error:", error.message);
+        throw new Error(error.message);
+      }
+    } catch (e: any) {
+      console.error("Supabase toggleMenuItemRecommended exception:", e);
+      throw e;
+    }
+  }
+
+  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
+  const updated = items.map((item) => (item.id === id ? { ...item, is_recommended } : item));
+  setLocal(STORAGE_KEYS.MENU_ITEMS, updated);
+  return true;
+}
+
+export async function toggleMenuItemNew(id: string, is_new: boolean): Promise<boolean> {
+  const items = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
+  const targetItem = items.find((i) => i.id === id);
+  const currentTags = Array.isArray(targetItem?.tags) ? targetItem.tags : [];
+  const updatedTags = is_new
+    ? Array.from(new Set([...currentTags, "new"]))
+    : currentTags.filter((t) => t !== "new");
+
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      // 1. Coba update kolom is_new dan tags secara bersamaan
+      const { error } = await supabase
+        .from("menu_items")
+        .update({ is_new, tags: updatedTags })
+        .eq("id", id);
+
+      // 2. Jika kolom is_new belum ada di schema cache Supabase, fallback update ke kolom tags saja!
+      if (error && error.message?.includes("is_new")) {
+        console.warn("Kolom is_new belum ada di database Supabase, menyimpan flagging new ke kolom tags...");
+        const { error: tagError } = await supabase
+          .from("menu_items")
+          .update({ tags: updatedTags })
+          .eq("id", id);
+        if (tagError) {
+          console.error("Supabase toggle tag error:", tagError.message);
+          throw new Error(tagError.message);
+        }
+      } else if (error) {
+        console.error("Supabase toggle is_new error:", error.message);
+        throw new Error(error.message);
+      }
+    } catch (e: any) {
+      console.error("Supabase toggleMenuItemNew exception:", e);
+      throw e;
+    }
+  }
+
+  const updated = items.map((item) =>
+    item.id === id ? { ...item, is_new, tags: updatedTags } : item
+  );
+  setLocal(STORAGE_KEYS.MENU_ITEMS, updated);
+  return true;
+}
+
 export async function saveMenuItem(
   item: Partial<MenuItem> & { name: string; price: number }
 ): Promise<MenuItem> {
@@ -303,6 +428,11 @@ export async function saveMenuItem(
 
   const currentItems = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
   const defaultSortOrder = currentItems.length + 1;
+
+  const currentTags = Array.isArray(item.tags) ? [...item.tags] : [];
+  const updatedTags = item.is_new
+    ? Array.from(new Set([...currentTags, "new"]))
+    : currentTags.filter((t) => t !== "new");
 
   const itemPayload: MenuItem = {
     id: itemId,
@@ -335,7 +465,8 @@ export async function saveMenuItem(
     is_bestseller: !!item.is_bestseller,
     is_available: item.is_available !== false,
     is_recommended: !!item.is_recommended,
-    tags: Array.isArray(item.tags) ? item.tags : [],
+    is_new: !!item.is_new,
+    tags: updatedTags,
     sort_order: item.sort_order ?? defaultSortOrder,
   };
 
@@ -344,28 +475,57 @@ export async function saveMenuItem(
   if (supabase) {
     try {
       // 1. Pastikan kategori ada di tabel categories agar foreign key constraint tidak gagal
+      // PENTING: Hanya insert jika kategori belum ada sama sekali di tabel categories Supabase,
+      // jangan pernah upsert/timpa kategori yang sudah ada karena akan merusak sort_order dan type!
       if (itemPayload.category_id) {
-        await supabase.from("categories").upsert(
-          {
+        const { data: existingDbCat } = await supabase
+          .from("categories")
+          .select("id")
+          .eq("id", itemPayload.category_id)
+          .maybeSingle();
+
+        if (!existingDbCat) {
+          const allCategories = getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
+          const foundCat = allCategories.find((c) => c.id === itemPayload.category_id);
+          const sortOrder = foundCat?.sort_order ?? (allCategories.length + 1);
+          await supabase.from("categories").insert({
             id: itemPayload.category_id,
-            name: itemPayload.category_name || "Signature",
-            slug: (itemPayload.category_name || "signature").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-            type: "beverage",
-            sort_order: 1,
-          },
-          { onConflict: "id" }
-        );
+            name: foundCat?.name || itemPayload.category_name || "Signature",
+            slug: foundCat?.slug || (itemPayload.category_name || "signature").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            type: foundCat?.type || "beverage",
+            sort_order: sortOrder,
+          });
+        }
       }
 
       // 2. Simpan menu item ke Supabase menggunakan upsert
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from("menu_items")
         .upsert([itemPayload], { onConflict: "id" })
         .select()
         .single();
 
+      // Graceful fallback jika kolom is_new belum ada di schema cache Supabase (simpan via kolom tags)
+      if (error && error.message?.includes("is_new")) {
+        console.warn("Column is_new belum tersedia di Supabase schema cache, fallback menyimpan dengan tags...");
+        const { is_new, ...itemWithoutNew } = itemPayload;
+        const retry = await supabase
+          .from("menu_items")
+          .upsert([itemWithoutNew], { onConflict: "id" })
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (!error && data) {
-        savedItem = data as MenuItem;
+        savedItem = {
+          ...itemPayload,
+          ...data,
+          is_new: Boolean(
+            data.is_new !== undefined ? data.is_new : itemPayload.is_new || (Array.isArray(data.tags) && data.tags.includes("new"))
+          ),
+        } as MenuItem;
       } else if (error) {
         console.error("Supabase upsert menu item error:", error.message, error.details);
         throw new Error(error.message || "Gagal menyimpan menu ke Supabase");
@@ -424,26 +584,49 @@ export async function syncMenuItemsToSupabase(): Promise<{
 
     // 2. Sync menu items
     if (itemsToSync.length > 0) {
-      const formatted = itemsToSync.map((item, idx) => ({
-        ...item,
-        id: item.id || `item-${Date.now()}-${idx}`,
-        slug: item.slug || `${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${idx}`,
-        sort_order: item.sort_order ?? idx + 1,
-        is_available: item.is_available !== false,
-      }));
+      const formatted = itemsToSync.map((item, idx) => {
+        const itemTags = Array.isArray(item.tags) ? [...item.tags] : [];
+        const tagsWithNew = item.is_new
+          ? Array.from(new Set([...itemTags, "new"]))
+          : itemTags.filter((t) => t !== "new");
 
-      const { data, error } = await supabase
+        return {
+          ...item,
+          id: item.id || `item-${Date.now()}-${idx}`,
+          slug: item.slug || `${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${idx}`,
+          sort_order: item.sort_order ?? idx + 1,
+          is_available: item.is_available !== false,
+          is_new: !!item.is_new,
+          tags: tagsWithNew,
+        };
+      });
+
+      let { data, error } = await supabase
         .from("menu_items")
         .upsert(formatted, { onConflict: "id" })
         .select();
+
+      if (error && error.message?.includes("is_new")) {
+        const withoutNew = formatted.map(({ is_new, ...rest }) => rest);
+        const retryRes = await supabase
+          .from("menu_items")
+          .upsert(withoutNew, { onConflict: "id" })
+          .select();
+        data = retryRes.data;
+        error = retryRes.error;
+      }
 
       if (error) {
         return { success: false, count: 0, error: error.message };
       }
 
       if (data && data.length > 0) {
-        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.MENU_ITEMS, data);
-        return { success: true, count: data.length };
+        const normalizedData = (data as MenuItem[]).map((item) => ({
+          ...item,
+          is_new: Boolean(item.is_new || (Array.isArray(item.tags) && item.tags.includes("new"))),
+        }));
+        if (typeof window !== "undefined") setLocal(STORAGE_KEYS.MENU_ITEMS, normalizedData);
+        return { success: true, count: normalizedData.length };
       }
     }
     return { success: true, count: itemsToSync.length };

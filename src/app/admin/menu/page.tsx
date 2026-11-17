@@ -21,6 +21,8 @@ import {
   ChevronDown,
   RefreshCw,
   FolderTree,
+  Sparkles,
+  Zap,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal";
 import { toast } from "@/components/Toast";
@@ -32,6 +34,8 @@ import {
   saveMenuItem,
   deleteMenuItem,
   toggleMenuItemAvailability,
+  toggleMenuItemRecommended,
+  toggleMenuItemNew,
   syncMenuItemsToSupabase,
 } from "@/lib/data/store";
 import { MenuItem, Category } from "@/lib/types";
@@ -42,10 +46,14 @@ export default function AdminMenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = useState("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "available" | "soldout">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "available" | "soldout" | "recommended" | "bestseller" | "new"
+  >("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Partial<MenuItem> | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [togglingRecId, setTogglingRecId] = useState<string | null>(null);
+  const [togglingNewId, setTogglingNewId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -102,6 +110,9 @@ export default function AdminMenuPage() {
       if (selectedCat !== "all" && item.category_id !== selectedCat) return false;
       if (statusFilter === "available" && !item.is_available) return false;
       if (statusFilter === "soldout" && item.is_available) return false;
+      if (statusFilter === "recommended" && !item.is_recommended) return false;
+      if (statusFilter === "bestseller" && !item.is_bestseller) return false;
+      if (statusFilter === "new" && !item.is_new) return false;
       return true;
     });
   }, [items, search, selectedCat, statusFilter]);
@@ -124,6 +135,48 @@ export default function AdminMenuPage() {
       toast.error("Gagal mengubah status ketersediaan menu.", "Gagal");
     } finally {
       setTogglingId(null);
+    }
+  };
+
+  const handleToggleRecommended = async (id: string, current: boolean) => {
+    setTogglingRecId(id);
+    try {
+      await toggleMenuItemRecommended(id, !current);
+      setItems((prev) =>
+        prev.map((i) => (i.id === id ? { ...i, is_recommended: !current } : i))
+      );
+      toast.success(
+        !current
+          ? "Menu ditambahkan ke daftar Rekomendasi."
+          : "Menu dihapus dari daftar Rekomendasi.",
+        "Rekomendasi Diperbarui"
+      );
+    } catch (err) {
+      console.error("Gagal mengubah status rekomendasi:", err);
+      toast.error("Gagal mengubah status rekomendasi menu.", "Gagal");
+    } finally {
+      setTogglingRecId(null);
+    }
+  };
+
+  const handleToggleNew = async (id: string, current: boolean) => {
+    setTogglingNewId(id);
+    try {
+      await toggleMenuItemNew(id, !current);
+      setItems((prev) =>
+        prev.map((i) => (i.id === id ? { ...i, is_new: !current } : i))
+      );
+      toast.success(
+        !current
+          ? "Menu ditandai sebagai Menu Baru (New)."
+          : "Flagging Menu Baru (New) dihapus.",
+        "Status Diperbarui"
+      );
+    } catch (err) {
+      console.error("Gagal mengubah status menu baru:", err);
+      toast.error("Gagal mengubah status menu baru.", "Gagal");
+    } finally {
+      setTogglingNewId(null);
     }
   };
 
@@ -155,6 +208,8 @@ export default function AdminMenuPage() {
       image_url: DEFAULT_MENU_IMAGE,
       is_available: true,
       is_bestseller: false,
+      is_recommended: false,
+      is_new: false,
       has_temperature_options: false,
     });
     setIsModalOpen(true);
@@ -163,6 +218,8 @@ export default function AdminMenuPage() {
   const handleOpenEdit = (item: MenuItem) => {
     setEditingItem({
       ...item,
+      is_recommended: !!item.is_recommended,
+      is_new: !!item.is_new,
       has_temperature_options: !!item.has_temperature_options,
       price_hot: item.price_hot ?? undefined,
       price_ice: item.price_ice ?? undefined,
@@ -292,6 +349,9 @@ export default function AdminMenuPage() {
                 <option value="all">Semua Status</option>
                 <option value="available">Tersedia Saja</option>
                 <option value="soldout">Habis Saja</option>
+                <option value="new">Menu Baru (New) Saja</option>
+                <option value="recommended">Rekomendasi Saja</option>
+                <option value="bestseller">Best Seller Saja</option>
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
@@ -310,7 +370,9 @@ export default function AdminMenuPage() {
                 <th className="py-3.5 px-4">Kategori</th>
                 <th className="py-3.5 px-4">Harga</th>
                 <th className="py-3.5 px-4">Status Stok</th>
+                <th className="py-3.5 px-4 text-center">New</th>
                 <th className="py-3.5 px-4 text-center">Best Seller</th>
+                <th className="py-3.5 px-4 text-center">Rekomendasi</th>
                 <th className="py-3.5 px-4 text-right">Aksi</th>
               </tr>
             </thead>
@@ -333,6 +395,12 @@ export default function AdminMenuPage() {
                     </td>
                     <td className="py-3 px-4">
                       <div className="h-6 bg-zinc-200 rounded-full w-24" />
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="h-4 bg-zinc-100 rounded w-8 mx-auto" />
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="h-4 bg-zinc-100 rounded w-8 mx-auto" />
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className="h-4 bg-zinc-100 rounded w-8 mx-auto" />
@@ -425,6 +493,34 @@ export default function AdminMenuPage() {
                       </button>
                     </td>
                     <td className="py-3 px-4 text-center">
+                      <button
+                        type="button"
+                        disabled={togglingNewId === item.id}
+                        onClick={() => handleToggleNew(item.id, !!item.is_new)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all border cursor-pointer active:scale-95 ${
+                          item.is_new
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                            : "bg-zinc-50 text-zinc-400 border-zinc-200 hover:text-zinc-700 hover:bg-zinc-100"
+                        }`}
+                        title={
+                          item.is_new
+                            ? "Klik untuk menghapus status Menu Baru"
+                            : "Klik untuk menandai sebagai Menu Baru (New)"
+                        }
+                      >
+                        {togglingNewId === item.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin text-emerald-600" />
+                        ) : (
+                          <Zap
+                            className={`w-3 h-3 ${
+                              item.is_new ? "text-emerald-600 fill-current" : "text-zinc-400"
+                            }`}
+                          />
+                        )}
+                        <span>{item.is_new ? "Ya" : "Tidak"}</span>
+                      </button>
+                    </td>
+                    <td className="py-3 px-4 text-center">
                       {item.is_bestseller ? (
                         <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold text-[10px]">
                           <Star className="w-3 h-3 fill-current text-amber-600" />
@@ -433,6 +529,34 @@ export default function AdminMenuPage() {
                       ) : (
                         <span className="text-zinc-400">-</span>
                       )}
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <button
+                        type="button"
+                        disabled={togglingRecId === item.id}
+                        onClick={() => handleToggleRecommended(item.id, !!item.is_recommended)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all border cursor-pointer active:scale-95 ${
+                          item.is_recommended
+                            ? "bg-orange-50 text-mene-orange border-orange-200 hover:bg-orange-100"
+                            : "bg-zinc-50 text-zinc-400 border-zinc-200 hover:text-zinc-700 hover:bg-zinc-100"
+                        }`}
+                        title={
+                          item.is_recommended
+                            ? "Klik untuk membatalkan rekomendasi"
+                            : "Klik untuk jadikan menu rekomendasi"
+                        }
+                      >
+                        {togglingRecId === item.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin text-mene-orange" />
+                        ) : (
+                          <Sparkles
+                            className={`w-3 h-3 ${
+                              item.is_recommended ? "text-mene-orange fill-current" : "text-zinc-400"
+                            }`}
+                          />
+                        )}
+                        <span>{item.is_recommended ? "Ya" : "Tidak"}</span>
+                      </button>
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -708,36 +832,172 @@ export default function AdminMenuPage() {
                 }}
               />
 
-              <div className="flex items-center gap-6 pt-2">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={editingItem.is_available !== false}
-                    onChange={(e) =>
-                      setEditingItem({
-                        ...editingItem,
-                        is_available: e.target.checked,
-                      })
-                    }
-                    className="rounded text-mene-orange focus:ring-mene-orange w-4 h-4"
-                  />
-                  <span className="text-zinc-800 font-medium">Stok Tersedia</span>
+              {/* Status & Flagging Options */}
+              <div className="space-y-2 pt-1">
+                <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider">
+                  Status & Label Menu
                 </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {/* Stok Tersedia */}
+                  <label
+                    className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                      editingItem.is_available !== false
+                        ? "bg-emerald-50/70 border-emerald-300 ring-1 ring-emerald-300/50 shadow-2xs"
+                        : "bg-zinc-50 border-zinc-200 hover:bg-zinc-100"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          editingItem.is_available !== false
+                            ? "bg-emerald-600 text-white"
+                            : "bg-zinc-200 text-zinc-500"
+                        }`}
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-zinc-900 leading-tight">
+                          Stok Tersedia
+                        </span>
+                        <span className="block text-[11px] text-zinc-500 leading-tight mt-0.5">
+                          Menu dapat dipesan pelanggan
+                        </span>
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={editingItem.is_available !== false}
+                      onChange={(e) =>
+                        setEditingItem({
+                          ...editingItem,
+                          is_available: e.target.checked,
+                        })
+                      }
+                      className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
+                    />
+                  </label>
 
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={!!editingItem.is_bestseller}
-                    onChange={(e) =>
-                      setEditingItem({
-                        ...editingItem,
-                        is_bestseller: e.target.checked,
-                      })
-                    }
-                    className="rounded text-mene-orange focus:ring-mene-orange w-4 h-4"
-                  />
-                  <span className="text-zinc-800 font-medium">Best Seller</span>
-                </label>
+                  {/* Menu Baru */}
+                  <label
+                    className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                      editingItem.is_new
+                        ? "bg-emerald-50/70 border-emerald-300 ring-1 ring-emerald-300/50 shadow-2xs"
+                        : "bg-zinc-50 border-zinc-200 hover:bg-zinc-100"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          editingItem.is_new
+                            ? "bg-emerald-600 text-white"
+                            : "bg-zinc-200 text-zinc-500"
+                        }`}
+                      >
+                        <Zap className="w-4 h-4 fill-current" />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-zinc-900 leading-tight">
+                          Menu Baru (NEW)
+                        </span>
+                        <span className="block text-[11px] text-zinc-500 leading-tight mt-0.5">
+                          Tampilkan badge NEW hijau
+                        </span>
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={!!editingItem.is_new}
+                      onChange={(e) =>
+                        setEditingItem({
+                          ...editingItem,
+                          is_new: e.target.checked,
+                        })
+                      }
+                      className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
+                    />
+                  </label>
+
+                  {/* Best Seller */}
+                  <label
+                    className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                      editingItem.is_bestseller
+                        ? "bg-amber-50/70 border-amber-300 ring-1 ring-amber-300/50 shadow-2xs"
+                        : "bg-zinc-50 border-zinc-200 hover:bg-zinc-100"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          editingItem.is_bestseller
+                            ? "bg-amber-500 text-white"
+                            : "bg-zinc-200 text-zinc-500"
+                        }`}
+                      >
+                        <Star className="w-4 h-4 fill-current" />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-zinc-900 leading-tight">
+                          Best Seller
+                        </span>
+                        <span className="block text-[11px] text-zinc-500 leading-tight mt-0.5">
+                          Tampilkan label favorit
+                        </span>
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={!!editingItem.is_bestseller}
+                      onChange={(e) =>
+                        setEditingItem({
+                          ...editingItem,
+                          is_bestseller: e.target.checked,
+                        })
+                      }
+                      className="rounded text-amber-500 focus:ring-amber-400 w-4 h-4 cursor-pointer"
+                    />
+                  </label>
+
+                  {/* Rekomendasi */}
+                  <label
+                    className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                      editingItem.is_recommended
+                        ? "bg-orange-50/70 border-orange-300 ring-1 ring-orange-300/50 shadow-2xs"
+                        : "bg-zinc-50 border-zinc-200 hover:bg-zinc-100"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          editingItem.is_recommended
+                            ? "bg-mene-orange text-white"
+                            : "bg-zinc-200 text-zinc-500"
+                        }`}
+                      >
+                        <Sparkles className="w-4 h-4 fill-current" />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-zinc-900 leading-tight">
+                          Menu Rekomendasi
+                        </span>
+                        <span className="block text-[11px] text-zinc-500 leading-tight mt-0.5">
+                          Sorot sebagai pilihan barista
+                        </span>
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={!!editingItem.is_recommended}
+                      onChange={(e) =>
+                        setEditingItem({
+                          ...editingItem,
+                          is_recommended: e.target.checked,
+                        })
+                      }
+                      className="rounded text-mene-orange focus:ring-mene-orange w-4 h-4 cursor-pointer"
+                    />
+                  </label>
+                </div>
               </div>
 
               <div className="pt-4 border-t border-zinc-200 flex items-center justify-end gap-3">

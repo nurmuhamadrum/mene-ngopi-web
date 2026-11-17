@@ -15,6 +15,7 @@ import {
   Utensils,
   Info,
   Sparkles,
+  Zap,
 } from "lucide-react";
 import MenuCard from "@/components/MenuCard";
 import MenuItemModal from "@/components/MenuItemModal";
@@ -27,7 +28,7 @@ function MenuContent() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [typeFilter, setTypeFilter] = useState<"all" | "beverage" | "food" | "pastry" | "bestseller">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | "beverage" | "food" | "pastry" | "bestseller" | "recommended" | "new">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState<MenuItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -44,6 +45,10 @@ function MenuContent() {
       setTypeFilter("food");
     } else if (typeParam === "bestseller") {
       setTypeFilter("bestseller");
+    } else if (typeParam === "recommended") {
+      setTypeFilter("recommended");
+    } else if (typeParam === "new") {
+      setTypeFilter("new");
     } else if (catParam) {
       setSelectedCategory(catParam);
     }
@@ -96,6 +101,8 @@ function MenuContent() {
 
       // Quick type filter
       if (typeFilter === "bestseller" && !item.is_bestseller) return false;
+      if (typeFilter === "recommended" && !item.is_recommended) return false;
+      if (typeFilter === "new" && !item.is_new) return false;
       if (typeFilter === "beverage") {
         const cat = categories.find((c) => c.id === item.category_id);
         if (cat && cat.type !== "beverage") return false;
@@ -203,6 +210,17 @@ function MenuContent() {
               </button>
               <button
                 type="button"
+                onClick={() => setTypeFilter("new")}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "new"
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  }`}
+              >
+                <Zap className="w-3 h-3 fill-current" />
+                <span>Menu Baru</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setTypeFilter("bestseller")}
                 className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "bestseller"
                     ? "bg-amber-500 text-white"
@@ -211,6 +229,17 @@ function MenuContent() {
               >
                 <Star className="w-3 h-3 fill-current" />
                 <span>Best Seller</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTypeFilter("recommended")}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "recommended"
+                    ? "bg-mene-orange text-white"
+                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  }`}
+              >
+                <Sparkles className="w-3 h-3 fill-current" />
+                <span>Rekomendasi</span>
               </button>
               <button
                 type="button"

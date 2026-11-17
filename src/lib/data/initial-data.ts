@@ -1,6 +1,21 @@
 import { Category, MenuItem, Article, CafeSettings, InstagramPost, PillarItem, PillarsHeader } from "../types";
 
-export const initialCategories: Category[] = [];
+export const initialCategories: Category[] = [
+  { id: "cat-sig", name: "Signature", slug: "signature", type: "beverage", sort_order: 1 },
+  { id: "cat-coffee", name: "Coffee", slug: "coffee", type: "beverage", sort_order: 2 },
+  { id: "cat-espresso", name: "Espresso Base", slug: "espresso-base", type: "beverage", sort_order: 3 },
+  { id: "cat-milk", name: "Milk", slug: "milk", type: "beverage", sort_order: 4 },
+  { id: "cat-noncoffee", name: "Non Coffee", slug: "non-coffee", type: "beverage", sort_order: 5 },
+  { id: "cat-botol", name: "Botolan", slug: "botolan", type: "beverage", sort_order: 6 },
+  { id: "cat-steak", name: "Steak", slug: "steak", type: "food", sort_order: 7 },
+  { id: "cat-bakmie", name: "Bakmie", slug: "bakmie", type: "food", sort_order: 8 },
+  { id: "cat-rice", name: "Rice Bowl", slug: "rice", type: "food", sort_order: 9 },
+  { id: "cat-dimsum", name: "Dimsum", slug: "dimsum", type: "food", sort_order: 10 },
+  { id: "cat-cemilan", name: "Cemilan", slug: "cemilan", type: "food", sort_order: 11 },
+  { id: "cat-dessert", name: "Dessert", slug: "dessert", type: "dessert", sort_order: 12 },
+  { id: "cat-bakehouse", name: "Mene Bakehouse (Pastry)", slug: "bakehouse", type: "pastry", sort_order: 13 },
+  { id: "cat-additional", name: "Additional", slug: "additional", type: "additional", sort_order: 14 },
+];
 
 export const initialMenuItems: MenuItem[] = [];
 

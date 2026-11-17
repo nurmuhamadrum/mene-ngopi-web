@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS categories (
 
 -- 3. TABEL MENU ITEMS
 CREATE TABLE IF NOT EXISTS menu_items (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY DEFAULT ('item-' || substr(gen_random_uuid()::text, 1, 8)),
   category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
   category_name VARCHAR(100),
   name VARCHAR(150) NOT NULL,
@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS menu_items (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Pastikan id menu_items memiliki default jika dibuat tanpa id
+ALTER TABLE menu_items ALTER COLUMN id SET DEFAULT ('item-' || substr(gen_random_uuid()::text, 1, 8));
 
 -- 4. TABEL ARTIKEL (BLOG & SEO)
 CREATE TABLE IF NOT EXISTS articles (
@@ -171,13 +174,13 @@ CREATE POLICY "Public read analytics" ON analytics_visits FOR SELECT USING (true
 CREATE POLICY "Public read instagram_posts" ON instagram_posts FOR SELECT USING (true);
 
 -- Izinkan authenticated user (Admin login) atau write access
-CREATE POLICY "Allow write categories" ON categories FOR ALL USING (true);
-CREATE POLICY "Allow write menu_items" ON menu_items FOR ALL USING (true);
-CREATE POLICY "Allow write articles" ON articles FOR ALL USING (true);
-CREATE POLICY "Allow write settings" ON cafe_settings FOR ALL USING (true);
-CREATE POLICY "Allow write feedbacks" ON feedbacks FOR ALL USING (true);
-CREATE POLICY "Allow write analytics" ON analytics_visits FOR ALL USING (true);
-CREATE POLICY "Allow write instagram_posts" ON instagram_posts FOR ALL USING (true);
+CREATE POLICY "Allow write categories" ON categories FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow write menu_items" ON menu_items FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow write articles" ON articles FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow write settings" ON cafe_settings FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow write feedbacks" ON feedbacks FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow write analytics" ON analytics_visits FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow write instagram_posts" ON instagram_posts FOR ALL USING (true) WITH CHECK (true);
 
 -- ==============================================================
 -- 7. SEED DATA AWAL (KATEGORI & 60+ MENU LENGKAP)

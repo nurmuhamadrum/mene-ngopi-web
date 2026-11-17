@@ -17,6 +17,7 @@ import {
   Snowflake,
   Loader2,
   ChevronDown,
+  RefreshCw,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal";
 import { toast } from "@/components/Toast";
@@ -28,6 +29,7 @@ import {
   saveMenuItem,
   deleteMenuItem,
   toggleMenuItemAvailability,
+  syncMenuItemsToSupabase,
 } from "@/lib/data/store";
 import { MenuItem, Category } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
@@ -44,6 +46,33 @@ export default function AdminMenuPage() {
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const handleSyncToSupabase = async () => {
+    setIsSyncing(true);
+    try {
+      const res = await syncMenuItemsToSupabase();
+      if (res.success) {
+        toast.success(
+          `Berhasil menyinkronkan ${res.count} menu ke database Supabase!`,
+          "Sinkronisasi Berhasil"
+        );
+        const [refreshedItems, refreshedCats] = await Promise.all([
+          getMenuItems(),
+          getCategories(),
+        ]);
+        setItems(refreshedItems);
+        setCategories(refreshedCats);
+      } else {
+        toast.error(res.error || "Gagal menyinkronkan menu.", "Gagal Sinkron");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Terjadi kesalahan koneksi.", "Gagal");
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -141,6 +170,7 @@ export default function AdminMenuPage() {
       category_name: cat ? cat.name : editingItem.category_name,
     };
 
+    setIsSaving(true);
     try {
       const saved = await saveMenuItem(itemToSave as any);
 
@@ -153,9 +183,11 @@ export default function AdminMenuPage() {
       }
       setIsModalOpen(false);
       setEditingItem(null);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Gagal menyimpan menu:", err);
-      toast.error("Gagal menyimpan data menu. Silakan coba lagi.", "Gagal");
+      toast.error(err?.message || "Gagal menyimpan data menu. Silakan coba lagi.", "Gagal");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -172,14 +204,31 @@ export default function AdminMenuPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95 w-full sm:w-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Tambah Menu Baru</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <button
+            type="button"
+            disabled={isSyncing}
+            onClick={handleSyncToSupabase}
+            className="flex items-center justify-center gap-2 bg-zinc-100 hover:bg-orange-50 hover:text-mene-orange text-zinc-700 px-4 py-2.5 rounded-xl text-xs font-semibold border border-zinc-200 transition-all cursor-pointer disabled:opacity-50"
+            title="Upload atau sinkronkan menu dan kategori ke database Supabase"
+          >
+            {isSyncing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="w-3.5 h-3.5" />
+            )}
+            <span>{isSyncing ? "Menyinkronkan..." : "Sinkronkan ke Supabase"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow active:scale-95"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah Menu Baru</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -552,10 +601,15 @@ export default function AdminMenuPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-5 py-2.5 rounded-xl shadow active:scale-95 transition-all"
+                  disabled={isSaving}
+                  className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white font-bold px-5 py-2.5 rounded-xl shadow active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
                 >
-                  <Save className="w-4 h-4" />
-                  <span>Simpan Perubahan</span>
+                  {isSaving ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  <span>{isSaving ? "Menyimpan..." : "Simpan Perubahan"}</span>
                 </button>
               </div>
             </form>

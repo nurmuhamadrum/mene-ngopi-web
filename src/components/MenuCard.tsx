@@ -100,11 +100,24 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
         {/* Temperature Indicators */}
         {item.has_temperature_options && isAvailable && (
           <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2 py-1 rounded-full text-[10px] font-medium text-white shadow">
-            <Flame className="w-3 h-3 text-amber-400" />
-            <span>Hot</span>
-            <span className="text-zinc-400">•</span>
-            <Snowflake className="w-3 h-3 text-sky-400" />
-            <span>Ice</span>
+            {item.price_hot !== null && item.price_hot !== undefined && (
+              <span className="flex items-center gap-0.5 text-amber-300">
+                <Flame className="w-3 h-3 text-amber-400" />
+                <span>Hot</span>
+              </span>
+            )}
+            {item.price_hot !== null &&
+              item.price_hot !== undefined &&
+              item.price_ice !== null &&
+              item.price_ice !== undefined && (
+                <span className="text-zinc-400">•</span>
+              )}
+            {item.price_ice !== null && item.price_ice !== undefined && (
+              <span className="flex items-center gap-0.5 text-sky-300">
+                <Snowflake className="w-3 h-3 text-sky-400" />
+                <span>Ice</span>
+              </span>
+            )}
           </div>
         )}
       </div>

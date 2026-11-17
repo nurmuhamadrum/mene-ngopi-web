@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Plus,
   Search,
@@ -18,6 +19,7 @@ import {
   Loader2,
   ChevronDown,
   RefreshCw,
+  FolderTree,
 } from "lucide-react";
 import ConfirmModal from "@/components/ConfirmModal";
 import { toast } from "@/components/Toast";
@@ -146,6 +148,8 @@ export default function AdminMenuPage() {
       category_id: categories[0]?.id || "cat-sig",
       category_name: categories[0]?.name || "Signature",
       price: 20000,
+      price_hot: undefined,
+      price_ice: undefined,
       description: "",
       image_url: DEFAULT_MENU_IMAGE,
       is_available: true,
@@ -156,7 +160,12 @@ export default function AdminMenuPage() {
   };
 
   const handleOpenEdit = (item: MenuItem) => {
-    setEditingItem({ ...item });
+    setEditingItem({
+      ...item,
+      has_temperature_options: !!item.has_temperature_options,
+      price_hot: item.price_hot ?? undefined,
+      price_ice: item.price_ice ?? undefined,
+    });
     setIsModalOpen(true);
   };
 
@@ -205,6 +214,15 @@ export default function AdminMenuPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <Link
+            href="/admin/kategori"
+            className="flex items-center justify-center gap-1.5 bg-white hover:bg-zinc-50 text-zinc-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-zinc-200 shadow-2xs transition-all"
+            title="Kelola Kategori Menu"
+          >
+            <FolderTree className="w-3.5 h-3.5 text-mene-orange" />
+            <span>Kelola Kategori</span>
+          </Link>
+
           <button
             type="button"
             disabled={isSyncing}
@@ -358,9 +376,19 @@ export default function AdminMenuPage() {
                     <td className="py-3 px-4 font-bold text-zinc-800 font-display">
                       {formatRupiah(item.price)}
                       {item.has_temperature_options && (
-                        <span className="block text-[10px] text-zinc-400 font-normal">
-                          Hot: {formatRupiah(item.price_hot || item.price)} / Ice:{" "}
-                          {formatRupiah(item.price_ice || item.price)}
+                        <span className="flex items-center gap-1.5 mt-0.5 text-[10px] font-normal text-zinc-500">
+                          {item.price_hot !== null && item.price_hot !== undefined && (
+                            <span className="inline-flex items-center gap-0.5 text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200/60 font-medium">
+                              <Flame className="w-2.5 h-2.5 text-amber-500" />
+                              <span>{formatRupiah(item.price_hot || item.price)}</span>
+                            </span>
+                          )}
+                          {item.price_ice !== null && item.price_ice !== undefined && (
+                            <span className="inline-flex items-center gap-0.5 text-sky-700 bg-sky-50 px-1.5 py-0.2 rounded border border-sky-200/60 font-medium">
+                              <Snowflake className="w-2.5 h-2.5 text-sky-500" />
+                              <span>{formatRupiah(item.price_ice || item.price)}</span>
+                            </span>
+                          )}
                         </span>
                       )}
                     </td>
@@ -523,6 +551,126 @@ export default function AdminMenuPage() {
                     className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-mene-orange"
                   />
                 </div>
+              </div>
+
+              {/* SECTION: Pilihan Suhu (Hot & Ice) */}
+              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-zinc-800 font-bold text-xs">
+                    <Flame className="w-4 h-4 text-amber-500" />
+                    <Snowflake className="w-4 h-4 text-sky-500" />
+                    <span>Opsi Varian Suhu (Hot & Ice)</span>
+                  </div>
+
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!!editingItem.has_temperature_options}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setEditingItem({
+                          ...editingItem,
+                          has_temperature_options: checked,
+                          price_hot: checked ? (editingItem.price_hot ?? editingItem.price) : undefined,
+                          price_ice: checked ? (editingItem.price_ice ?? editingItem.price) : undefined,
+                        });
+                      }}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mene-orange"></div>
+                    <span className="ml-2 text-xs font-semibold text-zinc-700">
+                      {editingItem.has_temperature_options ? "Aktif" : "Nonaktif"}
+                    </span>
+                  </label>
+                </div>
+
+                {editingItem.has_temperature_options ? (
+                  <div className="space-y-3 pt-2 border-t border-zinc-200/70">
+                    <p className="text-[11px] text-zinc-500">
+                      Atur harga khusus untuk varian Panas (Hot) dan Dingin (Ice).
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {/* Hot Price */}
+                      <div className="bg-white p-3 rounded-xl border border-amber-200 shadow-2xs space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                            <Flame className="w-3.5 h-3.5 text-amber-500" />
+                            <span>Harga Hot (Panas)</span>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingItem({
+                                ...editingItem,
+                                price_hot: editingItem.price,
+                              })
+                            }
+                            className="text-[10px] text-amber-700 hover:underline cursor-pointer"
+                          >
+                            Set {formatRupiah(editingItem.price || 0)}
+                          </button>
+                        </div>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-medium">Rp</span>
+                          <input
+                            type="number"
+                            value={editingItem.price_hot ?? ""}
+                            onChange={(e) =>
+                              setEditingItem({
+                                ...editingItem,
+                                price_hot: e.target.value === "" ? undefined : Number(e.target.value),
+                              })
+                            }
+                            placeholder={String(editingItem.price || 20000)}
+                            className="w-full pl-8 pr-3 py-1.5 bg-zinc-50 border border-zinc-300 rounded-lg text-xs text-zinc-900 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Ice Price */}
+                      <div className="bg-white p-3 rounded-xl border border-sky-200 shadow-2xs space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="flex items-center gap-1.5 text-xs font-bold text-sky-900">
+                            <Snowflake className="w-3.5 h-3.5 text-sky-500" />
+                            <span>Harga Ice (Dingin)</span>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingItem({
+                                ...editingItem,
+                                price_ice: editingItem.price,
+                              })
+                            }
+                            className="text-[10px] text-sky-700 hover:underline cursor-pointer"
+                          >
+                            Set {formatRupiah(editingItem.price || 0)}
+                          </button>
+                        </div>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-medium">Rp</span>
+                          <input
+                            type="number"
+                            value={editingItem.price_ice ?? ""}
+                            onChange={(e) =>
+                              setEditingItem({
+                                ...editingItem,
+                                price_ice: e.target.value === "" ? undefined : Number(e.target.value),
+                              })
+                            }
+                            placeholder={String(editingItem.price || 20000)}
+                            className="w-full pl-8 pr-3 py-1.5 bg-zinc-50 border border-zinc-300 rounded-lg text-xs text-zinc-900 focus:outline-none focus:border-sky-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-zinc-400">
+                    Aktifkan jika menu minuman ini dapat dipesan dalam versi Panas (Hot) atau Dingin (Ice).
+                  </p>
+                )}
               </div>
 
               <div>

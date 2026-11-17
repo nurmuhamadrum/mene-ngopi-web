@@ -18,6 +18,7 @@ import {
   BarChart3,
   X,
   Instagram,
+  FolderTree,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
@@ -97,6 +98,7 @@ export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarPr
     { name: "Ringkasan Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "Visitor Analytics", href: "/admin/analitik", icon: BarChart3 },
     { name: "Kelola Menu & Stok", href: "/admin/menu", icon: UtensilsCrossed },
+    { name: "Kategori Menu", href: "/admin/kategori", icon: FolderTree },
     { name: "Artikel CMS", href: "/admin/artikel", icon: BookOpen },
     { name: "Galeri Instagram", href: "/admin/galeri", icon: Instagram },
     { name: "QR Barcode Meja", href: "/admin/qr-meja", icon: QrCode },

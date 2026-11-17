@@ -20,8 +20,28 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
 
   const { addItem, setIsCartOpen } = useOrderCart();
 
+  const hasIce = Boolean(
+    item?.has_temperature_options &&
+      item.price_ice !== null &&
+      item.price_ice !== undefined
+  );
+  const hasHot = Boolean(
+    item?.has_temperature_options &&
+      item.price_hot !== null &&
+      item.price_hot !== undefined
+  );
+  const hasBoth = hasIce && hasHot;
+
   useEffect(() => {
-    setSelectedTemp("Ice");
+    if (item?.has_temperature_options) {
+      if (item.price_ice !== null && item.price_ice !== undefined) {
+        setSelectedTemp("Ice");
+      } else if (item.price_hot !== null && item.price_hot !== undefined) {
+        setSelectedTemp("Hot");
+      } else {
+        setSelectedTemp("Ice");
+      }
+    }
     setNotes("");
     setAddedSuccess(false);
   }, [item]);
@@ -144,45 +164,51 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
           </div>
 
           {/* Temperature Options (Hot / Ice) */}
-          {item.has_temperature_options && (
+          {item.has_temperature_options && (hasIce || hasHot) && (
             <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-600 block">
                 Pilih Varian Suhu:
               </span>
-              <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setSelectedTemp("Ice")}
-                  className={`flex items-center justify-between p-3 rounded-xl border font-bold transition-all ${selectedTemp === "Ice"
-                      ? "bg-sky-500 text-white border-sky-600 shadow-sm"
-                      : "bg-white text-zinc-700 hover:bg-sky-50/50 border-zinc-200"
+              <div className={`grid gap-2.5 text-xs ${hasBoth ? "grid-cols-2" : "grid-cols-1"}`}>
+                {hasIce && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTemp("Ice")}
+                    className={`flex items-center justify-between p-3 rounded-xl border font-bold transition-all cursor-pointer ${
+                      selectedTemp === "Ice"
+                        ? "bg-sky-500 text-white border-sky-600 shadow-sm"
+                        : "bg-white text-zinc-700 hover:bg-sky-50/50 border-zinc-200"
                     }`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <Snowflake className="w-4 h-4 shrink-0" />
-                    <span>Dingin (Ice)</span>
-                  </div>
-                  <span className="text-[11px] opacity-90">
-                    {formatRupiah(item.price_ice || item.price)}
-                  </span>
-                </button>
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <Snowflake className="w-4 h-4 shrink-0" />
+                      <span>Dingin (Ice)</span>
+                    </div>
+                    <span className="text-[11px] opacity-90">
+                      {formatRupiah(item.price_ice || item.price)}
+                    </span>
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedTemp("Hot")}
-                  className={`flex items-center justify-between p-3 rounded-xl border font-bold transition-all ${selectedTemp === "Hot"
-                      ? "bg-amber-500 text-white border-amber-600 shadow-sm"
-                      : "bg-white text-zinc-700 hover:bg-amber-50/50 border-zinc-200"
+                {hasHot && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTemp("Hot")}
+                    className={`flex items-center justify-between p-3 rounded-xl border font-bold transition-all cursor-pointer ${
+                      selectedTemp === "Hot"
+                        ? "bg-amber-500 text-white border-amber-600 shadow-sm"
+                        : "bg-white text-zinc-700 hover:bg-amber-50/50 border-zinc-200"
                     }`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <Flame className="w-4 h-4 shrink-0" />
-                    <span>Panas (Hot)</span>
-                  </div>
-                  <span className="text-[11px] opacity-90">
-                    {formatRupiah(item.price_hot || item.price)}
-                  </span>
-                </button>
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <Flame className="w-4 h-4 shrink-0" />
+                      <span>Panas (Hot)</span>
+                    </div>
+                    <span className="text-[11px] opacity-90">
+                      {formatRupiah(item.price_hot || item.price)}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           )}

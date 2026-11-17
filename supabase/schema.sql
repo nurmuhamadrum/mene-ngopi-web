@@ -13,8 +13,12 @@ CREATE TABLE IF NOT EXISTS categories (
   slug VARCHAR(100) UNIQUE NOT NULL,
   type VARCHAR(50) DEFAULT 'beverage',
   sort_order INT DEFAULT 0,
+  icon TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Pastikan kolom icon ada jika tabel categories sudah ada
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS icon TEXT;
 
 -- 3. TABEL MENU ITEMS
 CREATE TABLE IF NOT EXISTS menu_items (

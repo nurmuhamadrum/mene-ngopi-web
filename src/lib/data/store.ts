@@ -77,6 +77,165 @@ export async function getCategories(): Promise<Category[]> {
   return getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
 }
 
+export async function saveCategory(
+  category: Partial<Category> & { name: string }
+): Promise<Category> {
+  const categories = getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
+  const catId =
+    category.id && category.id.trim() !== ""
+      ? category.id
+      : `cat-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
+
+  const name = category.name.trim();
+  const slug =
+    category.slug?.trim() ||
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") ||
+    `cat-${Date.now()}`;
+
+  const payload: Category = {
+    id: catId,
+    name,
+    slug,
+    type: category.type || "beverage",
+    sort_order: category.sort_order ?? (categories.length + 1),
+    icon: category.icon,
+  };
+
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const dbPayload = {
+        id: payload.id,
+        name: payload.name,
+        slug: payload.slug,
+        type: payload.type,
+        sort_order: payload.sort_order,
+      };
+
+      const { error } = await supabase
+        .from("categories")
+        .upsert([dbPayload], { onConflict: "id" });
+
+      if (error) {
+        console.error("Supabase category upsert error:", error.message);
+        throw new Error(error.message || "Gagal menyimpan kategori ke Supabase");
+      }
+
+      // Jika kategori diedit dan namanya berubah, perbarui category_name di menu_items
+      if (category.id) {
+        await supabase
+          .from("menu_items")
+          .update({ category_name: name })
+          .eq("category_id", catId);
+      }
+    } catch (e: any) {
+      console.error("Supabase saveCategory error:", e);
+      throw e;
+    }
+  }
+
+  // Perbarui local categories
+  let updatedCategories: Category[];
+  const existingIdx = categories.findIndex((c) => c.id === catId);
+  if (existingIdx >= 0) {
+    updatedCategories = categories.map((c) => (c.id === catId ? payload : c));
+  } else {
+    updatedCategories = [...categories, payload];
+  }
+  updatedCategories.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  setLocal(STORAGE_KEYS.CATEGORIES, updatedCategories);
+
+  // Perbarui local menu_items jika category_name berubah
+  if (category.id) {
+    const currentMenus = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
+    const updatedMenus = currentMenus.map((m) =>
+      m.category_id === catId ? { ...m, category_name: name } : m
+    );
+    setLocal(STORAGE_KEYS.MENU_ITEMS, updatedMenus);
+  }
+
+  return payload;
+}
+
+export async function deleteCategory(id: string): Promise<boolean> {
+  const categories = getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
+  const supabase = createClient();
+  if (supabase) {
+    try {
+      const { error } = await supabase.from("categories").delete().eq("id", id);
+      if (error) {
+        console.error("Supabase deleteCategory error:", error.message);
+        throw new Error(error.message || "Gagal menghapus kategori dari Supabase");
+      }
+    } catch (e: any) {
+      console.error("Supabase deleteCategory error:", e);
+      throw e;
+    }
+  }
+
+  const updatedCategories = categories.filter((c) => c.id !== id);
+  setLocal(STORAGE_KEYS.CATEGORIES, updatedCategories);
+
+  // Update local menu_items jika kategori dihapus
+  const currentMenus = getLocal<MenuItem[]>(STORAGE_KEYS.MENU_ITEMS, []);
+  const updatedMenus = currentMenus.map((m) =>
+    m.category_id === id ? { ...m, category_id: "", category_name: "Uncategorized" } : m
+  );
+  setLocal(STORAGE_KEYS.MENU_ITEMS, updatedMenus);
+
+  return true;
+}
+
+export async function syncCategoriesToSupabase(): Promise<{
+  success: boolean;
+  count: number;
+  error?: string;
+}> {
+  const supabase = createClient();
+  if (!supabase) {
+    return {
+      success: false,
+      count: 0,
+      error: "Koneksi Supabase belum terkonfigurasi di file .env",
+    };
+  }
+
+  const categories = getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, initialCategories);
+  try {
+    const sanitizedCategories = categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      type: c.type || "beverage",
+      sort_order: c.sort_order ?? 0,
+    }));
+
+    const { data, error } = await supabase
+      .from("categories")
+      .upsert(sanitizedCategories, { onConflict: "id" })
+      .select();
+
+    if (error) {
+      return { success: false, count: 0, error: error.message };
+    }
+
+    if (data && data.length > 0) {
+      setLocal(STORAGE_KEYS.CATEGORIES, data);
+      return { success: true, count: data.length };
+    }
+    return { success: true, count: categories.length };
+  } catch (e: any) {
+    return {
+      success: false,
+      count: 0,
+      error: e?.message || "Gagal sinkronisasi kategori ke Supabase",
+    };
+  }
+}
+
 // ----------------- MENU ITEMS -----------------
 export async function getMenuItems(): Promise<MenuItem[]> {
   const supabase = createClient();
@@ -153,8 +312,24 @@ export async function saveMenuItem(
     slug,
     description: item.description?.trim() || "",
     price: Number(item.price) || 0,
-    price_hot: item.price_hot !== undefined ? Number(item.price_hot) : undefined,
-    price_ice: item.price_ice !== undefined ? Number(item.price_ice) : undefined,
+    price_hot:
+      item.has_temperature_options &&
+      item.price_hot !== undefined &&
+      item.price_hot !== null &&
+      !isNaN(Number(item.price_hot))
+        ? Number(item.price_hot)
+        : item.has_temperature_options
+        ? Number(item.price) || 0
+        : undefined,
+    price_ice:
+      item.has_temperature_options &&
+      item.price_ice !== undefined &&
+      item.price_ice !== null &&
+      !isNaN(Number(item.price_ice))
+        ? Number(item.price_ice)
+        : item.has_temperature_options
+        ? Number(item.price) || 0
+        : undefined,
     has_temperature_options: !!item.has_temperature_options,
     image_url: item.image_url || DEFAULT_MENU_IMAGE,
     is_bestseller: !!item.is_bestseller,
@@ -237,7 +412,14 @@ export async function syncMenuItemsToSupabase(): Promise<{
   try {
     // 1. Sync categories first
     if (categoriesToSync.length > 0) {
-      await supabase.from("categories").upsert(categoriesToSync, { onConflict: "id" });
+      const sanitizedCats = categoriesToSync.map((c) => ({
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        type: c.type || "beverage",
+        sort_order: c.sort_order ?? 0,
+      }));
+      await supabase.from("categories").upsert(sanitizedCats, { onConflict: "id" });
     }
 
     // 2. Sync menu items

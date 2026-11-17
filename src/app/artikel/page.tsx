@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import { BookOpen, Clock, Calendar, ArrowRight, Sparkles, Tag, ChevronRight } from "lucide-react";
 import { getArticles, getCafeSettings } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
@@ -65,7 +65,7 @@ export default async function ArticlesPage() {
               <div className="bg-white rounded-3xl overflow-hidden shadow-xl border border-zinc-200/80 hover:border-mene-orange/40 transition-all">
                 <div className="grid grid-cols-1 lg:grid-cols-12">
                   <div className="lg:col-span-7 relative h-72 lg:h-auto min-h-[300px] bg-zinc-900">
-                    <Image
+                    <BlurImage
                       src={featuredArticle.cover_image}
                       alt={featuredArticle.title}
                       fill
@@ -140,7 +140,7 @@ export default async function ArticlesPage() {
                     >
                       <div>
                         <div className="relative aspect-[16/10] w-full bg-zinc-100 overflow-hidden">
-                          <Image
+                          <BlurImage
                             src={art.cover_image}
                             alt={art.title}
                             fill

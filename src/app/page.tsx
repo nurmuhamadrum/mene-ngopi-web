@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import {
   QrCode,
   Coffee,
@@ -182,7 +183,7 @@ export default async function HomePage() {
                 <div className="relative bg-white rounded-3xl p-4 sm:p-6 shadow-2xl border border-zinc-200/70 space-y-4 sm:space-y-6 transition-transform duration-500 hover:scale-[1.01] mb-6 sm:mb-0">
                   {/* Top Image Banner */}
                   <div className="relative h-60 sm:h-72 w-full rounded-2xl overflow-hidden shadow-inner bg-zinc-900 group">
-                    <Image
+                    <BlurImage
                       src={settings.hero_image || DEFAULT_HERO_IMAGE}
                       alt={`Suasana Cafe ${settings.name || "Mene"}`}
                       fill
@@ -292,7 +293,7 @@ export default async function HomePage() {
             >
               <div className="space-y-4">
                 <div className="relative h-48 rounded-2xl overflow-hidden bg-zinc-100">
-                  <Image
+                  <BlurImage
                     src={
                       pillar.image_url ||
                       "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop"
@@ -473,7 +474,7 @@ export default async function HomePage() {
                   className="bg-zinc-800/80 rounded-2xl overflow-hidden border border-zinc-700/60 hover:border-mene-orange/60 transition-all flex flex-col justify-between"
                 >
                   <div className="relative aspect-[16/10] w-full bg-zinc-900">
-                    <Image
+                    <BlurImage
                       src={item.image_url}
                       alt={item.name}
                       fill
@@ -627,7 +628,7 @@ export default async function HomePage() {
               >
                 <div>
                   <div className="relative aspect-[16/9] w-full bg-zinc-100 overflow-hidden">
-                    <Image
+                    <BlurImage
                       src={art.cover_image}
                       alt={art.title}
                       fill

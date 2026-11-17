@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import Link from "next/link";
 import { Metadata } from "next";
 import {
@@ -163,7 +163,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
 
         {/* Cover Image */}
         <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden shadow-lg bg-zinc-900">
-          <Image
+          <BlurImage
             src={article.cover_image}
             alt={article.title}
             fill
@@ -241,7 +241,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                 className="bg-zinc-800 rounded-2xl p-4 border border-zinc-700/60 flex flex-col justify-between"
               >
                 <div className="relative aspect-video rounded-xl overflow-hidden mb-3 bg-zinc-700">
-                  <Image
+                  <BlurImage
                     src={item.image_url}
                     alt={item.name}
                     fill
@@ -325,7 +325,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
               >
                 <div>
                   <div className="relative aspect-video rounded-xl overflow-hidden mb-3 bg-zinc-100">
-                    <Image
+                    <BlurImage
                       src={art.cover_image}
                       alt={art.title}
                       fill

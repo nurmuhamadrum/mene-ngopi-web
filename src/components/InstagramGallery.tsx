@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import { Instagram, ExternalLink, Heart, MessageCircle } from "lucide-react";
 import { getCafeSettings, getInstagramPosts } from "@/lib/data/store";
 import { InstagramPost } from "@/lib/types";
@@ -118,7 +118,7 @@ export default function InstagramGallery() {
                 className="group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-zinc-900 shadow-sm border border-zinc-200/80 hover:shadow-xl transition-all duration-300"
               >
                 {/* Photo */}
-                <Image
+                <BlurImage
                   src={post.image_url}
                   alt={post.caption || "Mene Ngopi Instagram"}
                   fill

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import Link from "next/link";
 import {
   Plus,
@@ -349,7 +350,7 @@ export default function AdminMenuPage() {
                   <tr key={item.id} className="hover:bg-zinc-50/80 transition-colors">
                     <td className="py-3 px-4">
                       <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
-                        <Image
+                        <BlurImage
                           src={item.image_url || DEFAULT_MENU_IMAGE}
                           alt={item.name}
                           fill

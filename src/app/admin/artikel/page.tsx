@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import Link from "next/link";
 import {
   Plus,
@@ -219,7 +220,7 @@ export default function AdminArticlesPage() {
                   <tr key={art.id} className="hover:bg-zinc-50/80 transition-colors">
                     <td className="py-3 px-4">
                       <div className="relative w-16 h-10 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
-                        <Image
+                        <BlurImage
                           src={art.cover_image || DEFAULT_ARTICLE_IMAGE}
                           alt={art.title}
                           fill

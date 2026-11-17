@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import {
   Plus,
   Instagram,
@@ -280,7 +281,7 @@ export default function AdminGalleryPage() {
             >
               {/* Media Preview Box */}
               <div className="relative aspect-square w-full bg-zinc-900 overflow-hidden group">
-                <Image
+                <BlurImage
                   src={post.image_url}
                   alt={post.caption || "Instagram Feed"}
                   fill

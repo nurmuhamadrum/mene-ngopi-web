@@ -1,4 +1,5 @@
 import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import Link from "next/link";
 import { Coffee, Utensils, Heart, Sparkles, Award, ArrowRight } from "lucide-react";
 import { getCafeSettings } from "@/lib/data/store";
@@ -37,7 +38,7 @@ export default async function AboutPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="relative aspect-square rounded-3xl overflow-hidden shadow-2xl bg-zinc-900 border border-zinc-200">
-            <Image
+            <BlurImage
               src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=1000&auto=format&fit=crop"
               alt={`Barista Menyeduh Kopi ${brandName}`}
               fill

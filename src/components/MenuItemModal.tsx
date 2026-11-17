@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import { MenuItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
+import { DEFAULT_MENU_IMAGE } from "@/lib/image-upload";
 import { X, Flame, Snowflake, Star, Utensils, Info, Plus, Check } from "lucide-react";
 import { useOrderCart } from "@/lib/OrderCartContext";
 
@@ -98,8 +99,8 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
 
         {/* Header Image */}
         <div className="relative h-60 sm:h-64 w-full bg-zinc-100 shrink-0">
-          <Image
-            src={item.image_url}
+          <BlurImage
+            src={item.image_url || DEFAULT_MENU_IMAGE}
             alt={item.name}
             fill
             className="object-cover"

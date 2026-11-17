@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import {
   UploadCloud,
   CheckCircle2,
@@ -184,7 +185,7 @@ export function ImageUpload({
           <div
             className={`relative rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-100 shrink-0 w-full sm:w-44 ${aspectClass} shadow-inner group`}
           >
-            <Image
+            <BlurImage
               src={displayImage}
               alt="Preview"
               fill

@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import BlurImage from "@/components/BlurImage";
 import { MenuItem } from "@/lib/types";
 import { formatRupiah } from "@/lib/utils";
+import { DEFAULT_MENU_IMAGE } from "@/lib/image-upload";
 import { Flame, Snowflake, Star, AlertCircle, Eye, Plus, Check } from "lucide-react";
 import { useOrderCart } from "@/lib/OrderCartContext";
 
@@ -40,12 +41,12 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
     >
       {/* Image Container */}
       <div className="relative aspect-[4/3] w-full bg-zinc-100 overflow-hidden">
-        <Image
-          src={item.image_url}
+        <BlurImage
+          src={item.image_url || DEFAULT_MENU_IMAGE}
           alt={item.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+          className={`object-cover group-hover:scale-105 ${
             !isAvailable ? "grayscale opacity-75" : ""
           }`}
           loading="lazy"

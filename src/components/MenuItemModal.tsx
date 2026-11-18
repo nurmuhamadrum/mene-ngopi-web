@@ -115,39 +115,39 @@ export default function MenuItemModal({ item, onClose }: MenuItemModalProps) {
             <X className="w-5 h-5" />
           </button>
 
-          <div className="absolute bottom-4 left-4 right-4 text-white">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] uppercase font-bold tracking-wider text-mene-orange bg-black/50 px-2.5 py-1 rounded-md backdrop-blur-sm">
+          <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 right-3 sm:right-4 text-white">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto scrollbar-none no-scrollbar">
+              <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-mene-orange bg-black/60 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md backdrop-blur-sm whitespace-nowrap shrink-0">
                 {item.category_name}
               </span>
               {item.is_new && (
-                <span className="text-[11px] font-bold text-white bg-emerald-600 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm">
-                  <Zap className="w-3 h-3 fill-current" />
+                <span className="text-[10px] sm:text-[11px] font-bold text-white bg-emerald-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm whitespace-nowrap shrink-0">
+                  <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
                   <span>NEW</span>
                 </span>
               )}
               {item.is_bestseller && (
-                <span className="text-[11px] font-bold text-white bg-amber-500 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm">
-                  <Star className="w-3 h-3 fill-current" />
+                <span className="text-[10px] sm:text-[11px] font-bold text-white bg-amber-500 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm whitespace-nowrap shrink-0">
+                  <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
                   <span>Best Seller</span>
                 </span>
               )}
               {item.is_recommended && (
-                <span className="text-[11px] font-bold text-white bg-mene-orange px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm">
-                  <Sparkles className="w-3 h-3 fill-current" />
+                <span className="text-[10px] sm:text-[11px] font-bold text-white bg-mene-orange px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md backdrop-blur-sm flex items-center gap-1 shadow-sm whitespace-nowrap shrink-0">
+                  <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
                   <span>Rekomendasi</span>
                 </span>
               )}
               {isBakehouse && (
-                <span className="text-[11px] font-bold text-amber-300 bg-black/60 border border-amber-500/30 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
+                <span className="text-[10px] sm:text-[11px] font-bold text-amber-300 bg-black/60 border border-amber-500/30 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md backdrop-blur-sm flex items-center gap-1 whitespace-nowrap shrink-0">
                   🥐 Mene Bakehouse
                 </span>
               )}
             </div>
-            <h2 className="text-2xl font-bold font-display mt-1.5 text-white drop-shadow-sm">
+            <h2 className="text-xl sm:text-2xl font-bold font-display mt-1 sm:mt-1.5 text-white drop-shadow-sm">
               {item.name}
             </h2>
-            <p className="text-sm text-zinc-200 font-bold mt-0.5">
+            <p className="text-xs sm:text-sm text-zinc-200 font-bold mt-0.5">
               {formatRupiah(item.price)}
             </p>
           </div>

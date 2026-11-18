@@ -35,9 +35,8 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
   return (
     <div
       onClick={() => onSelect(item)}
-      className={`group relative bg-white rounded-2xl overflow-hidden border border-zinc-200/80 transition-all duration-300 flex flex-col hover:shadow-xl hover:-translate-y-1 cursor-pointer hover:border-mene-orange/40 ${
-        !isAvailable ? "bg-zinc-50/80" : ""
-      }`}
+      className={`group relative bg-white rounded-2xl overflow-hidden border border-zinc-200/80 transition-all duration-300 flex flex-col hover:shadow-xl hover:-translate-y-1 cursor-pointer hover:border-mene-orange/40 ${!isAvailable ? "bg-zinc-50/80" : ""
+        }`}
     >
       {/* Image Container */}
       <div className="relative aspect-[4/3] w-full bg-zinc-100 overflow-hidden">
@@ -46,40 +45,50 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
           alt={item.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className={`object-cover group-hover:scale-105 ${
-            !isAvailable ? "grayscale opacity-75" : ""
-          }`}
+          className={`object-cover group-hover:scale-105 ${!isAvailable ? "grayscale opacity-75" : ""
+            }`}
           loading="lazy"
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
-          {item.is_new && (
-            <span className="flex items-center gap-1 bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
-              <Zap className="w-3 h-3 fill-current" />
-              <span>NEW</span>
-            </span>
-          )}
-          {item.is_bestseller && (
-            <span className="flex items-center gap-1 bg-amber-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
-              <Star className="w-3 h-3 fill-current" />
-              <span>Best Seller</span>
-            </span>
-          )}
-          {item.is_recommended && (
-            <span className="flex items-center gap-1 bg-mene-orange text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
-              <Sparkles className="w-3 h-3 fill-current" />
-              <span>Rekomendasi</span>
-            </span>
-          )}
-          {isBakehouse && (
-            <span className="flex items-center gap-1 bg-zinc-900/90 text-amber-300 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm backdrop-blur-sm">
-              <span>🥐 Bakehouse</span>
-            </span>
-          )}
-        </div>
+        {/* Badges on Image - Icon only (Mobile & Desktop) */}
+        {(item.is_new || item.is_bestseller || item.is_recommended || isBakehouse) && (
+          <div className="absolute top-2 left-2 right-11 flex items-center gap-1 sm:gap-1.5 z-10 flex-nowrap overflow-x-auto scrollbar-none no-scrollbar">
+            {item.is_new && (
+              <span
+                title="Menu Baru (NEW)"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-emerald-600/95 text-white shadow-xs shrink-0 backdrop-blur-xs transition-transform hover:scale-110"
+              >
+                <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
+              </span>
+            )}
+            {item.is_bestseller && (
+              <span
+                title="Best Seller"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-amber-500/95 text-white shadow-xs shrink-0 backdrop-blur-xs transition-transform hover:scale-110"
+              >
+                <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
+              </span>
+            )}
+            {item.is_recommended && (
+              <span
+                title="Menu Rekomendasi"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-mene-orange/95 text-white shadow-xs shrink-0 backdrop-blur-xs transition-transform hover:scale-110"
+              >
+                <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
+              </span>
+            )}
+            {isBakehouse && (
+              <span
+                title="Mene Bakehouse"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-zinc-900/90 text-amber-300 border border-amber-500/30 shadow-xs shrink-0 backdrop-blur-xs transition-transform hover:scale-110 text-[10px] sm:text-xs"
+              >
+                <span>🥐</span>
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Detail View Button on Image Top-Right */}
         <button
@@ -162,11 +171,10 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
               type="button"
               onClick={handleQuickAdd}
               aria-label={`Tambah ${item.name} ke pesanan`}
-              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-2xs whitespace-nowrap shrink-0 ${
-                cartItemCount > 0
+              className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-2xs whitespace-nowrap shrink-0 ${cartItemCount > 0
                   ? "bg-mene-orange text-white shadow-orange-950/20"
                   : "bg-orange-50 text-mene-orange hover:bg-orange-100 border border-orange-200/80"
-              }`}
+                }`}
             >
               {cartItemCount > 0 ? (
                 <span className="min-w-[17px] h-[17px] px-1 bg-white text-mene-orange rounded-full text-[10px] font-black flex items-center justify-center leading-none shadow-2xs shrink-0">

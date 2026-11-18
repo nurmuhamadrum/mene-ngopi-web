@@ -33,6 +33,27 @@ function MenuContent() {
   const [activeItem, setActiveItem] = useState<MenuItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const scrollToTop = () => {
+    if (typeof window !== "undefined") {
+      const el = document.getElementById("kategori-section");
+      if (el) {
+        // Offset 80px agar tepat berada di bawah sticky navbar
+        const navbarHeight = 80;
+        const elementPosition = el.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = Math.max(0, elementPosition - navbarHeight);
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: "smooth",
+        });
+      } else {
+        window.scrollTo({
+          top: 360,
+          behavior: "smooth",
+        });
+      }
+    }
+  };
+
   // Sync initial filter from URL params (e.g. ?type=pastry or ?category=cat-bakehouse)
   useEffect(() => {
     const typeParam = searchParams.get("type");
@@ -168,6 +189,9 @@ function MenuContent() {
         </div>
       </div>
 
+      {/* Anchor for Category Section scroll target */}
+      <div id="kategori-section" />
+
       {/* Sticky Search & Filter Bar */}
       <div className="sticky top-20 z-30 bg-mene-cream/95 backdrop-blur-md border-b border-zinc-200/80 py-4 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
@@ -200,20 +224,24 @@ function MenuContent() {
                 onClick={() => {
                   setTypeFilter("all");
                   setSelectedCategory("all");
+                  scrollToTop();
                 }}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "all" && selectedCategory === "all"
-                    ? "bg-zinc-900 text-white"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-zinc-900 text-white"
+                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
                   }`}
               >
                 Semua
               </button>
               <button
                 type="button"
-                onClick={() => setTypeFilter("new")}
+                onClick={() => {
+                  setTypeFilter("new");
+                  scrollToTop();
+                }}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "new"
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
                   }`}
               >
                 <Zap className="w-3 h-3 fill-current" />
@@ -221,10 +249,13 @@ function MenuContent() {
               </button>
               <button
                 type="button"
-                onClick={() => setTypeFilter("bestseller")}
+                onClick={() => {
+                  setTypeFilter("bestseller");
+                  scrollToTop();
+                }}
                 className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "bestseller"
-                    ? "bg-amber-500 text-white"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-amber-500 text-white"
+                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
                   }`}
               >
                 <Star className="w-3 h-3 fill-current" />
@@ -232,10 +263,13 @@ function MenuContent() {
               </button>
               <button
                 type="button"
-                onClick={() => setTypeFilter("recommended")}
+                onClick={() => {
+                  setTypeFilter("recommended");
+                  scrollToTop();
+                }}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "recommended"
-                    ? "bg-mene-orange text-white"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-mene-orange text-white"
+                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
                   }`}
               >
                 <Sparkles className="w-3 h-3 fill-current" />
@@ -243,10 +277,13 @@ function MenuContent() {
               </button>
               <button
                 type="button"
-                onClick={() => setTypeFilter("beverage")}
+                onClick={() => {
+                  setTypeFilter("beverage");
+                  scrollToTop();
+                }}
                 className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "beverage"
-                    ? "bg-mene-orange text-white"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-mene-orange text-white"
+                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
                   }`}
               >
                 <Coffee className="w-3 h-3" />
@@ -254,10 +291,13 @@ function MenuContent() {
               </button>
               <button
                 type="button"
-                onClick={() => setTypeFilter("food")}
+                onClick={() => {
+                  setTypeFilter("food");
+                  scrollToTop();
+                }}
                 className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "food"
-                    ? "bg-mene-orange text-white"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-mene-orange text-white"
+                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
                   }`}
               >
                 <UtensilsCrossed className="w-3 h-3" />
@@ -268,10 +308,11 @@ function MenuContent() {
                 onClick={() => {
                   setTypeFilter("pastry");
                   setSelectedCategory("all");
+                  scrollToTop();
                 }}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "pastry"
-                    ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-sm"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-sm"
+                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
                   }`}
               >
                 <span>🥐</span>
@@ -287,10 +328,11 @@ function MenuContent() {
               onClick={() => {
                 setSelectedCategory("all");
                 setTypeFilter("all");
+                scrollToTop();
               }}
               className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${selectedCategory === "all"
-                  ? "bg-mene-orange text-white shadow-sm"
-                  : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
+                ? "bg-mene-orange text-white shadow-sm"
+                : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
                 }`}
             >
               Semua Kategori ({menuItems.length})
@@ -311,14 +353,15 @@ function MenuContent() {
                   onClick={() => {
                     setSelectedCategory(cat.id);
                     setTypeFilter("all");
+                    scrollToTop();
                   }}
                   className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${isSelected
-                      ? isPastryCat
-                        ? "bg-amber-600 text-white shadow-sm"
-                        : "bg-mene-orange text-white shadow-sm"
-                      : isPastryCat
-                        ? "bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100"
-                        : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
+                    ? isPastryCat
+                      ? "bg-amber-600 text-white shadow-sm"
+                      : "bg-mene-orange text-white shadow-sm"
+                    : isPastryCat
+                      ? "bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100"
+                      : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
                     }`}
                 >
                   {isPastryCat && <span>🥐</span>}
@@ -362,13 +405,38 @@ function MenuContent() {
             </div>
           )}
 
-        {/* Results Info */}
-        <div className="flex items-center justify-between text-xs text-zinc-500 mb-6">
-          <span>Menampilkan {filteredItems.length} menu</span>
-          {/* <span className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Ketersediaan Stok Real-Time</span>
-          </span> */}
+        {/* Results Info & Legend */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-zinc-500 mb-5 sm:mb-6">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-zinc-700">Menampilkan {filteredItems.length} menu</span>
+          </div>
+          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap text-[11px] text-zinc-600 bg-white/80 sm:bg-transparent px-2.5 py-1.5 sm:p-0 rounded-xl border border-zinc-200/70 sm:border-0 w-fit shadow-2xs sm:shadow-none">
+            {/* <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Keterangan:</span> */}
+            <span className="inline-flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Zap className="w-2.5 h-2.5 fill-current" />
+              </span>
+              <span className="font-medium text-zinc-700">Baru</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Star className="w-2.5 h-2.5 fill-current" />
+              </span>
+              <span className="font-medium text-zinc-700">Best Seller</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-mene-orange text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Sparkles className="w-2.5 h-2.5 fill-current" />
+              </span>
+              <span className="font-medium text-zinc-700">Rekomendasi</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-zinc-900 text-amber-300 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-2xs text-[9px]">
+                🥐
+              </span>
+              <span className="font-medium text-zinc-700">Bakehouse</span>
+            </span>
+          </div>
         </div>
 
         {isLoading ? (
@@ -412,6 +480,7 @@ function MenuContent() {
                 setSearchQuery("");
                 setSelectedCategory("all");
                 setTypeFilter("all");
+                scrollToTop();
               }}
               className="mt-2 text-xs font-bold text-mene-orange hover:underline cursor-pointer"
             >

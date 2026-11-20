@@ -9,7 +9,7 @@ import { OrderCartProvider } from "@/lib/OrderCartContext";
 import OrderCartDrawer from "@/components/OrderCartDrawer";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://mene-ngopi.vercel.app"),
+  metadataBase: new URL("https://menengopi.vercel.app"),
   title: {
     default: "Mene Ngopi | Coffee, Steak & Noodle - Tempat Nongkrong & Kuliner Favorit",
     template: "%s | mene ngopi Coffee, Steak & Noodle",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "https://mene-ngopi.vercel.app",
+    url: "https://menengopi.vercel.app",
     title: "mene ngopi | Coffee, Steak & Noodle",
     description: "Hangout spot asik dengan kopi artisan, steak lezat, bakmie nikmat, dan menu digital scan meja.",
     siteName: "mene ngopi / Steak / Noodle",

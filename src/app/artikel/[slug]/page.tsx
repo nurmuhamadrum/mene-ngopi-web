@@ -101,7 +101,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
       name: `${settings?.name || "mene."} ${settings?.tagline || "Coffee / Steak / Noodle"}`,
       logo: {
         "@type": "ImageObject",
-        url: "https://mene-ngopi.vercel.app/images/logo.jpg",
+        url: "https://menengopi.vercel.app/images/logo.jpg",
       },
     },
   };
@@ -284,7 +284,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
             <span className="text-xs text-zinc-400 font-medium">Bagikan:</span>
             <a
               href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                `${article.title} - Baca di: https://mene-ngopi.vercel.app/artikel/${article.slug}`
+                `${article.title} - Baca di: https://menengopi.vercel.app/artikel/${article.slug}`
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -297,7 +297,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
               href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
                 article.title
               )}&url=${encodeURIComponent(
-                `https://mene-ngopi.vercel.app/artikel/${article.slug}`
+                `https://menengopi.vercel.app/artikel/${article.slug}`
               )}`}
               target="_blank"
               rel="noreferrer"

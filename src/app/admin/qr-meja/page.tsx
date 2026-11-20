@@ -21,7 +21,7 @@ import { toast } from "@/components/Toast";
 
 export default function AdminTableQRPage() {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
-  const [baseUrl, setBaseUrl] = useState<string>("https://mene-ngopi.vercel.app");
+  const [baseUrl, setBaseUrl] = useState<string>("https://menengopi.vercel.app");
   const [copied, setCopied] = useState(false);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
 

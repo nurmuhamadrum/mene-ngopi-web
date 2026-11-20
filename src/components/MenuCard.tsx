@@ -10,9 +10,10 @@ import { useOrderCart } from "@/lib/OrderCartContext";
 interface MenuCardProps {
   item: MenuItem;
   onSelect: (item: MenuItem) => void;
+  priority?: boolean;
 }
 
-export default function MenuCard({ item, onSelect }: MenuCardProps) {
+export default function MenuCard({ item, onSelect, priority = false }: MenuCardProps) {
   const isAvailable = item.is_available;
   const isBakehouse =
     item.category_id === "cat-bakehouse" ||
@@ -47,7 +48,7 @@ export default function MenuCard({ item, onSelect }: MenuCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className={`object-cover group-hover:scale-105 ${!isAvailable ? "grayscale opacity-75" : ""
             }`}
-          loading="lazy"
+          priority={priority}
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

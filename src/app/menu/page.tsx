@@ -455,8 +455,13 @@ function MenuContent() {
           </div>
         ) : filteredItems.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-            {filteredItems.map((item) => (
-              <MenuCard key={item.id} item={item} onSelect={(i) => setActiveItem(i)} />
+            {filteredItems.map((item, index) => (
+              <MenuCard
+                key={item.id}
+                item={item}
+                onSelect={(i) => setActiveItem(i)}
+                priority={index < 4}
+              />
             ))}
           </div>
         ) : menuItems.length === 0 ? (

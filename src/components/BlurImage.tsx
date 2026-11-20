@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback, forwardRef } from "react";
 import Image, { ImageProps } from "next/image";
 import { DEFAULT_MENU_IMAGE } from "@/lib/image-upload";
 
@@ -31,25 +31,108 @@ export interface BlurImageProps extends ImageProps {
   fallbackSrc?: string;
 }
 
-export default function BlurImage({
-  src,
-  alt,
-  className = "",
-  placeholder = "blur",
-  blurDataURL = defaultBlurDataURL,
-  loading = "lazy",
-  fallbackSrc = DEFAULT_MENU_IMAGE,
-  onLoad,
-  onError,
-  ...props
-}: BlurImageProps) {
-  const [imgSrc, setImgSrc] = useState(src || fallbackSrc);
+const BlurImage = forwardRef<HTMLImageElement, BlurImageProps>(function BlurImage(
+  {
+    src,
+    alt,
+    className = "",
+    placeholder = "blur",
+    blurDataURL = defaultBlurDataURL,
+    loading = "lazy",
+    fallbackSrc = DEFAULT_MENU_IMAGE,
+    onLoad,
+    onError,
+    ...props
+  },
+  forwardedRef
+) {
+  const currentSrc = src || fallbackSrc;
+  const [imgSrc, setImgSrc] = useState(currentSrc);
   const [isLoading, setIsLoading] = useState(true);
 
+  const prevSrcRef = useRef(currentSrc);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  // Helper untuk memeriksa apakah gambar sudah selesai dimuat oleh browser
+  const markCompleteIfReady = useCallback((node: HTMLImageElement | null) => {
+    if (node && node.complete && node.naturalWidth > 0) {
+      setIsLoading(false);
+      return true;
+    }
+    return false;
+  }, []);
+
+  // Update imgSrc hanya jika src berubah secara riil
   useEffect(() => {
-    setImgSrc(src || fallbackSrc);
-    setIsLoading(true);
-  }, [src, fallbackSrc]);
+    if (prevSrcRef.current !== currentSrc) {
+      prevSrcRef.current = currentSrc;
+      setImgSrc(currentSrc);
+      setIsLoading(true);
+    }
+  }, [currentSrc]);
+
+  // Callback ref untuk mendeteksi status gambar saat pertama kali di-mount ke DOM
+  const handleRef = useCallback(
+    (node: HTMLImageElement | null) => {
+      imgRef.current = node;
+
+      if (typeof forwardedRef === "function") {
+        forwardedRef(node);
+      } else if (forwardedRef) {
+        (forwardedRef as React.MutableRefObject<HTMLImageElement | null>).current = node;
+      }
+
+      if (!node) return;
+
+      // Jika gambar sudah ada di cache browser, langsung hilangkan blur tanpa menunggu event onLoad
+      if (markCompleteIfReady(node)) return;
+
+      // Pasang native load listener sebagai backup jika event onLoad Next.js terlewat
+      const handleNativeLoad = () => {
+        setIsLoading(false);
+      };
+      node.addEventListener("load", handleNativeLoad, { once: true });
+
+      // Coba decode secara asynchronous jika didukung browser
+      if ("decode" in node) {
+        node
+          .decode()
+          .then(() => {
+            setIsLoading(false);
+          })
+          .catch(() => {
+            // Abaikan abort/error decode
+          });
+      }
+    },
+    [forwardedRef, markCompleteIfReady]
+  );
+
+  // Polling fallback dan safety timeout agar gambar tidak pernah tertahan dalam kondisi blur
+  useEffect(() => {
+    if (!isLoading) return;
+
+    if (markCompleteIfReady(imgRef.current)) return;
+
+    const interval = setInterval(() => {
+      if (markCompleteIfReady(imgRef.current)) {
+        clearInterval(interval);
+      }
+    }, 150);
+
+    // Safety timeout: jika dalam 2.5 detik gambar sudah complete di DOM, paksa lepas blur
+    const timer = setTimeout(() => {
+      clearInterval(interval);
+      if (imgRef.current?.complete) {
+        setIsLoading(false);
+      }
+    }, 2500);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timer);
+    };
+  }, [isLoading, imgSrc, markCompleteIfReady]);
 
   return (
     <>
@@ -57,15 +140,16 @@ export default function BlurImage({
         <div className="absolute inset-0 bg-gradient-to-r from-zinc-200 via-zinc-100 to-zinc-200 animate-pulse z-0 pointer-events-none" />
       )}
       <Image
+        ref={handleRef}
         src={imgSrc}
         alt={alt || ""}
         placeholder={placeholder}
         blurDataURL={blurDataURL}
         loading={props.priority ? undefined : loading}
-        className={`transition-all duration-700 ease-out ${
+        className={`transition-all duration-500 ease-out ${
           isLoading
-            ? "scale-105 blur-lg grayscale opacity-60"
-            : "scale-100 blur-0 grayscale-0 opacity-100"
+            ? "scale-105 blur-md grayscale opacity-60"
+            : "scale-100 blur-none grayscale-0 opacity-100"
         } ${className.replace(/transition-transform/g, "")}`}
         onLoad={(e) => {
           setIsLoading(false);
@@ -82,4 +166,6 @@ export default function BlurImage({
       />
     </>
   );
-}
+});
+
+export default BlurImage;

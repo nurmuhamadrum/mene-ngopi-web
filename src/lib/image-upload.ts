@@ -1,13 +1,10 @@
 import { createClient } from "./supabase/client";
 
-export const DEFAULT_MENU_IMAGE =
-  "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=800&auto=format&fit=crop";
+export const DEFAULT_MENU_IMAGE = "/images/logo.jpg";
 
-export const DEFAULT_ARTICLE_IMAGE =
-  "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=1200&auto=format&fit=crop";
+export const DEFAULT_ARTICLE_IMAGE = "/images/logo.jpg";
 
-export const DEFAULT_HERO_IMAGE =
-  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop";
+export const DEFAULT_HERO_IMAGE = "/images/logo.jpg";
 
 export const MAX_IMAGE_FILE_SIZE_MB = 5;
 export const MAX_IMAGE_FILE_SIZE_BYTES = MAX_IMAGE_FILE_SIZE_MB * 1024 * 1024;

@@ -111,7 +111,7 @@ export default function Footer() {
 
           {/* Col 2: Quick Links */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4 border-l-2 border-mene-orange pl-3">
+            <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400 mb-4 border-l-2 border-mene-orange pl-3">
               Jelajahi {brandName}
             </h3>
             <ul className="space-y-2.5 text-sm text-zinc-400">
@@ -126,9 +126,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/menu?type=pastry" className="hover:text-amber-400 transition-colors flex items-center gap-1.5 text-amber-200/90 font-medium">
-                  <span>🥐</span>
-                  <span>Mene Bakehouse (Pastry)</span>
+                <Link href="/menu?type=pastry" className="hover:text-amber-400 transition-colors text-amber-200/90 font-medium">
+                  Mene Bakehouse (Pastry)
                 </Link>
               </li>
               <li>
@@ -151,7 +150,7 @@ export default function Footer() {
 
           {/* Col 3: Operating Hours */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4 border-l-2 border-mene-orange pl-3">
+            <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400 mb-4 border-l-2 border-mene-orange pl-3">
               Jam Operasional
             </h3>
             <ul className="space-y-3 text-sm text-zinc-400">
@@ -181,7 +180,7 @@ export default function Footer() {
 
           {/* Col 4: Location & Contact */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4 border-l-2 border-mene-orange pl-3">
+            <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400 mb-4 border-l-2 border-mene-orange pl-3">
               Lokasi & Kontak
             </h3>
             <ul className="space-y-3 text-sm text-zinc-400">

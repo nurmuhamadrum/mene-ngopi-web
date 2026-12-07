@@ -39,8 +39,6 @@ export default function HeroStatusBadge({ initialSettings }: HeroStatusBadgeProp
     };
 
     window.addEventListener("mene_settings_updated", handleUpdate);
-
-    // Re-check every 30 seconds for live updates (auto close/open transitions)
     const interval = setInterval(refresh, 30000);
     return () => {
       window.removeEventListener("mene_settings_updated", handleUpdate);
@@ -51,19 +49,15 @@ export default function HeroStatusBadge({ initialSettings }: HeroStatusBadgeProp
   const live = getCafeLiveStatus(settings);
 
   return (
-    <div className="absolute -top-4 -right-2 sm:-right-4 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 px-4 shadow-xl border border-zinc-200/80 flex items-center gap-2 animate-float-slow z-20">
-      <span className="relative flex h-2.5 w-2.5">
-        {live.isOpen ? (
-          <>
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-          </>
-        ) : (
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
-        )}
-      </span>
-      <span className="text-xs font-bold text-zinc-800">{live.statusText}</span>
-      <span className="text-[10px] text-zinc-400">• {live.subtext}</span>
+    <div className="inline-flex items-center gap-2 text-xs text-zinc-600">
+      <span
+        className={`inline-block w-2 h-2 rounded-full ${
+          live.isOpen ? "bg-emerald-600" : "bg-red-600"
+        }`}
+      />
+      <span className="font-medium text-zinc-900">{live.statusText}</span>
+      <span className="text-zinc-400">/</span>
+      <span className="text-zinc-500">{live.subtext}</span>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Coffee, MapPin, Clock, Phone, Instagram, Send } from "lucide-react";
 import { getCafeSettings } from "@/lib/data/store";
 import { CafeSettings } from "@/lib/types";
 import { BrandName } from "@/components/BrandName";
+import packageJson from "../../package.json";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -209,7 +210,16 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 mt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
-          <p>© {new Date().getFullYear()} {brandName} ({tagline}). All rights reserved.</p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <p>© {new Date().getFullYear()} {brandName} ({tagline}). All rights reserved.</p>
+            <span className="hidden sm:inline text-zinc-700">•</span>
+            <span
+              className="inline-flex items-center px-2 py-0.5 rounded-full bg-zinc-800/80 border border-zinc-700/70 text-[11px] font-mono text-zinc-400"
+              title="Versi Aplikasi"
+            >
+              {`v${packageJson.version}`}
+            </span>
+          </div>
           <div className="flex items-center gap-4">
             <Link href="/menu" className="hover:text-zinc-300">
               Katalog Menu Digital

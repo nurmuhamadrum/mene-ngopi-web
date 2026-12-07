@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import BlurImage from "@/components/BlurImage";
 import { BookOpen, Clock, Calendar, ArrowRight, Sparkles, Tag, ChevronRight } from "lucide-react";
@@ -7,10 +8,13 @@ import { formatDate } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata = {
-  title: "Artikel & Cerita Kopi | mene ngopi, Steak & Noodle",
+export const metadata: Metadata = {
+  title: "Artikel & Cerita Kopi",
   description:
-    "Kumpulan artikel, tips barista, panduan menikmati kopi gula aren, hingga rekomendasi hidangan lezat.",
+    "Kumpulan artikel, tips barista, panduan kopi gula aren Mene Ngopi (menengopi), ulasan pastry Mene Bakehouse (menebakehouse), hingga rekomendasi steak dan bakmie.",
+  alternates: {
+    canonical: "/artikel",
+  },
 };
 
 export default async function ArticlesPage() {

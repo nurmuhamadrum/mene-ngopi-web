@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import BlurImage from "@/components/BlurImage";
 import Link from "next/link";
@@ -5,10 +6,13 @@ import { Coffee, Utensils, Heart, Sparkles, Award, ArrowRight } from "lucide-rea
 import { getCafeSettings } from "@/lib/data/store";
 import { BrandName } from "@/components/BrandName";
 
-export const metadata = {
-  title: "Tentang Kami | mene ngopi, Steak & Noodle",
+export const metadata: Metadata = {
+  title: "Tentang Kami",
   description:
-    "Cerita di balik lahirnya racikan kopi artisan terbaik, steak lezat, dan bakmie kenyal dalam suasana hangat.",
+    "Cerita di balik Mene Ngopi (menengopi) dan sub-brand pastry Mene Bakehouse (menebakehouse): racikan kopi artisan, steak lezat, bakmie kenyal, dan viennoiserie hangat di Ciledug, Cirebon.",
+  alternates: {
+    canonical: "/tentang",
+  },
 };
 
 export default async function AboutPage() {

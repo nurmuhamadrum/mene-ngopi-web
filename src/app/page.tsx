@@ -26,6 +26,7 @@ import FeedbackSection from "@/components/FeedbackSection";
 import InstagramGallery from "@/components/InstagramGallery";
 import HeroStatusBadge from "@/components/HeroStatusBadge";
 import { DEFAULT_HERO_IMAGE } from "@/lib/image-upload";
+import { buildHomeJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -70,8 +71,14 @@ export default async function HomePage() {
       ? settings.pillars
       : initialPillars;
 
+  const homeJsonLd = buildHomeJsonLd(settings);
+
   return (
     <div className="space-y-20 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       {/* HERO SECTION */}
       <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -104,7 +111,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                Perpaduan sempurna antara aroma kopi artisan, renyahnya steak ayam & sapi dengan saus spesial, serta semangkuk bakmie kuah kari hangat. Cukup scan barcode di meja Anda untuk melihat menu lengkap dan pesan langsung ke kasir.
+                Di <strong>Mene Ngopi</strong> (menengopi), nikmati perpaduan sempurna antara aroma kopi artisan, renyahnya steak ayam & sapi dengan saus spesial, semangkuk bakmie kuah kari hangat, serta pastry segar dari <strong>Mene Bakehouse</strong>. Cukup scan barcode di meja Anda untuk melihat menu lengkap dan pesan langsung ke kasir.
               </p>
 
               {/* Action Buttons */}
@@ -355,7 +362,7 @@ export default async function HomePage() {
                   Artisan Pastry & Bakery — Dipanggang Hangat Setiap Hari di Gerai Mene
                 </p>
                 <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-                  Menikmati kopi kini makin sempurna dengan aneka viennoiserie dan pastry renyah khas <strong>Mene Bakehouse</strong>. Hadir di stand khusus dalam gerai Mene, kami menyajikan butter croissant autentik, cromboloni lumer, dan aneka artisan pastry yang dipanggang segar setiap pagi menggunakan bahan premium terbaik.
+                  Menikmati kopi di Mene Ngopi kini makin sempurna dengan aneka viennoiserie dan pastry renyah khas <strong>Mene Bakehouse</strong> (menebakehouse). Hadir di stand khusus dalam gerai Mene, kami menyajikan butter croissant autentik, cromboloni lumer, dan aneka artisan pastry yang dipanggang segar setiap pagi menggunakan bahan premium terbaik.
                 </p>
               </div>
 

@@ -7,49 +7,59 @@ import VisitorTracker from "@/components/VisitorTracker";
 import { Suspense } from "react";
 import { OrderCartProvider } from "@/lib/OrderCartContext";
 import OrderCartDrawer from "@/components/OrderCartDrawer";
+import { BRAND_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://menengopi.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Mene Ngopi | Coffee, Steak & Noodle - Tempat Nongkrong & Kuliner Favorit",
-    template: "%s | mene ngopi Coffee, Steak & Noodle",
+    default:
+      "Mene Ngopi (Menengopi) & Mene Bakehouse | Coffee, Steak, Noodle & Pastry",
+    template: "%s | Mene Ngopi & Mene Bakehouse",
   },
   description:
-    "Nikmati sajian kopi gula aren spesial, aneka steak ayam & sapi lezat, serta bakmie kenyal kaya rasa di Mene Ngopi. Tersedia menu digital QR scan meja, Wi-Fi kencang, dan suasana santai.",
-  keywords: [
-    "mene ngopi",
-    "coffee shop",
-    "kopi susu gula aren",
-    "steak ayam murah",
-    "beef steak",
-    "bakmie kuah kari",
-    "tempat nongkrong",
-    "cafe wifi colokan",
-    "digital menu barcode",
-    "kuliner steak noodle",
-  ],
-  authors: [{ name: "mene ngopi / Steak / Noodle" }],
-  creator: "mene ngopi",
+    "Mene Ngopi (menengopi) — tempat nongkrong & kuliner di Ciledug, Cirebon dengan kopi gula aren spesial, steak ayam & sapi, bakmie kuah kari, serta artisan pastry & croissant dari Mene Bakehouse (menebakehouse).",
+  keywords: BRAND_KEYWORDS,
+  authors: [{ name: SITE_NAME }],
+  creator: "Mene Ngopi",
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "https://menengopi.vercel.app",
-    title: "mene ngopi | Coffee, Steak & Noodle",
-    description: "Hangout spot asik dengan kopi artisan, steak lezat, bakmie nikmat, dan menu digital scan meja.",
-    siteName: "mene ngopi / Steak / Noodle",
+    url: SITE_URL,
+    title:
+      "Mene Ngopi (Menengopi) & Mene Bakehouse | Coffee, Steak, Noodle & Pastry",
+    description:
+      "Hangout spot di Ciledug, Cirebon dengan kopi artisan, steak lezat, bakmie nikmat, dan fresh pastry dari Mene Bakehouse (menebakehouse).",
+    siteName: SITE_NAME,
     images: [
       {
         url: "/images/logo.jpg",
         width: 1200,
         height: 630,
-        alt: "mene ngopi Steak Noodle",
+        alt: "Mene Ngopi & Mene Bakehouse — Coffee, Steak, Noodle & Pastry",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "mene ngopi | Coffee, Steak & Noodle",
-    description: "Tempat nongkrong favorit dengan kopi artisan, steak, bakmie, dan barcode menu digital.",
+    title:
+      "Mene Ngopi (Menengopi) & Mene Bakehouse | Coffee, Steak, Noodle & Pastry",
+    description:
+      "Kopi artisan, steak, bakmie, dan pastry segar Mene Bakehouse di Ciledug, Cirebon.",
     images: ["/images/logo.jpg"],
   },
   icons: {

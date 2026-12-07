@@ -17,6 +17,7 @@ import {
 import { getArticleBySlug, getArticles, getMenuItems, getCafeSettings } from "@/lib/data/store";
 import { formatDate } from "@/lib/utils";
 import { markdownToHtml } from "@/lib/markdown";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -35,14 +36,17 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   const brand = settings.name || "mene.";
   if (!article) {
     return {
-      title: `Artikel Tidak Ditemukan | ${brand}`,
+      title: "Artikel Tidak Ditemukan",
     };
   }
 
   return {
-    title: `${article.meta_title || article.title} | ${brand}`,
+    title: article.meta_title || article.title,
     description: article.meta_description || article.excerpt,
     keywords: article.tags,
+    alternates: {
+      canonical: `/artikel/${article.slug}`,
+    },
     openGraph: {
       title: article.title,
       description: article.excerpt,
@@ -101,7 +105,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
       name: `${settings?.name || "mene."} ${settings?.tagline || "Coffee / Steak / Noodle"}`,
       logo: {
         "@type": "ImageObject",
-        url: "https://menengopi.vercel.app/images/logo.jpg",
+        url: `${SITE_URL}/images/logo.jpg`,
       },
     },
   };
@@ -284,7 +288,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
             <span className="text-xs text-zinc-400 font-medium">Bagikan:</span>
             <a
               href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                `${article.title} - Baca di: https://menengopi.vercel.app/artikel/${article.slug}`
+                `${article.title} - Baca di: ${SITE_URL}/artikel/${article.slug}`
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -297,7 +301,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
               href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
                 article.title
               )}&url=${encodeURIComponent(
-                `https://menengopi.vercel.app/artikel/${article.slug}`
+                `${SITE_URL}/artikel/${article.slug}`
               )}`}
               target="_blank"
               rel="noreferrer"

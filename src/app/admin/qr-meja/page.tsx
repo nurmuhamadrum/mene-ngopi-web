@@ -18,10 +18,11 @@ import { getCafeSettings } from "@/lib/data/store";
 import { CafeSettings } from "@/lib/types";
 import { BrandName } from "@/components/BrandName";
 import { toast } from "@/components/Toast";
+import { SITE_URL } from "@/lib/seo";
 
 export default function AdminTableQRPage() {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
-  const [baseUrl, setBaseUrl] = useState<string>("https://menengopi.vercel.app");
+  const [baseUrl, setBaseUrl] = useState<string>(SITE_URL);
   const [copied, setCopied] = useState(false);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
 

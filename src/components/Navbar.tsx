@@ -151,7 +151,7 @@ export default function Navbar() {
                   className="relative p-2.5 rounded-full bg-zinc-900/95 hover:bg-black text-white shadow-sm flex items-center justify-center transition-all active:scale-95 border border-zinc-700/80 shrink-0 group"
                 >
                   <ShoppingBag className="w-4 h-4 text-mene-orange" />
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-black rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-semibold rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
                     {totalQuantity}
                   </span>
                 </button>
@@ -177,7 +177,7 @@ export default function Navbar() {
                   title="Daftar Pesanan Meja"
                 >
                   <ShoppingBag className="w-4 h-4 text-mene-orange" />
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-black rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-semibold rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
                     {totalQuantity}
                   </span>
                 </button>

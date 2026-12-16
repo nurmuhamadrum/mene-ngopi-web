@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Coffee, MapPin, Clock, Phone, Instagram, Send } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getCafeSettings } from "@/lib/data/store";
 import { CafeSettings } from "@/lib/types";
 import { BrandName } from "@/components/BrandName";
@@ -16,14 +16,15 @@ export default function Footer() {
     name: "mene.",
     tagline: "Coffee / Steak / Noodle",
     description:
-      "Tempat nongkrong santai menyajikan racikan kopi artisan pilihan, sajian steak empuk beraroma, dan bakmie kuah kari yang lezat dalam suasana hangat.",
-    address: "Jl. Boulevard Utama No. 88, Kawasan Santai Kuliner (Dekat Bundaran Utama)",
+      "Ruang santai di Ciledug, Cirebon dengan racikan kopi spesialti, steak hangat, bakmie kuah kari, dan pastry segar Mene Bakehouse.",
+    address:
+      "Jl. Pangeran Walangsungsang No.25, Jatiseeng Kidul, Kec. Ciledug, Kabupaten Cirebon, Jawa Barat",
     phone: "+62 812-3456-7890",
     whatsapp: "6281234567890",
     instagram: "https://instagram.com/mene.ngopi",
     opening_hours: {
       weekdays: "10:00 - 23:00 WIB",
-      weekends: "09:00 - 24:00 WIB (Midnight)",
+      weekends: "09:00 - 24:00 WIB",
     },
   });
 
@@ -51,7 +52,6 @@ export default function Footer() {
     };
   }, []);
 
-  // Do not render public footer on admin pages
   if (pathname?.startsWith("/admin")) {
     return null;
   }
@@ -62,174 +62,135 @@ export default function Footer() {
   const waUrl = `https://wa.me/${cleanWa.startsWith("0") ? "62" + cleanWa.slice(1) : cleanWa}`;
 
   return (
-    <footer className="bg-mene-dark text-white border-t border-zinc-800 pt-16 pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          {/* Col 1: Brand Info */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-white p-1">
+    /* v0 Monochrome Canvas Footer: 4-column grid, 14px ink headings, 14px muted links */
+    <footer className="bg-canvas text-ink-muted border-t border-hairline py-12 sm:py-16">
+      <div className="max-w-[1216px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12">
+          {/* Col 1: Brand */}
+          <div className="space-y-3">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <div className="relative w-8 h-8 rounded-sm overflow-hidden border border-hairline bg-surface shrink-0">
                 <Image
                   src="/images/logo-icon.png"
                   alt={brandName}
                   fill
-                  className="object-contain"
+                  className="object-contain p-0.5"
                 />
               </div>
-              <div className="flex flex-col justify-center">
-                <BrandName name={brandName} variant="white" imageClassName="h-6 sm:h-7" />
-                <p className="text-[11px] uppercase tracking-wider text-mene-orange font-semibold mt-1">
-                  {tagline}
-                </p>
-              </div>
-            </div>
-            <p className="text-zinc-400 text-sm leading-relaxed">
+              <BrandName name={brandName} imageClassName="h-5" />
+            </Link>
+            <p className="text-sm text-ink-muted leading-relaxed">
               {settings.description ||
-                "Tempat nongkrong santai menyajikan racikan kopi artisan pilihan, sajian steak empuk beraroma, dan bakmie kuah kari yang lezat dalam suasana hangat."}
+                "Ruang santai menyajikan racikan kopi pilihan, steak hangat, bakmie, dan pastry segar Mene Bakehouse."}
             </p>
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href={settings.instagram || "https://instagram.com/mene.ngopi"}
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-mene-orange hover:bg-zinc-700 transition-colors"
-                aria-label={`Instagram ${brandName}`}
-              >
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-mene-orange hover:bg-zinc-700 transition-colors"
-                aria-label="WhatsApp"
-              >
-                <Send className="w-4 h-4" />
-              </a>
-            </div>
           </div>
 
-          {/* Col 2: Quick Links */}
+          {/* Col 2: Menu & Eksplorasi */}
           <div>
-            <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400 mb-4 border-l-2 border-mene-orange pl-3">
-              Jelajahi {brandName}
-            </h3>
-            <ul className="space-y-2.5 text-sm text-zinc-400">
+            <h3 className="text-sm font-medium text-ink mb-3">Menu &amp; Eksplorasi</h3>
+            <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/menu" className="hover:text-mene-orange transition-colors">
-                  Menu Digital & Barcode Meja
+                <Link href="/menu" className="hover:text-ink transition-colors">
+                  Katalog Menu Digital
                 </Link>
               </li>
               <li>
-                <Link href="/menu" className="hover:text-mene-orange transition-colors">
-                  Katalog Makanan & Minuman
-                </Link>
-              </li>
-              <li>
-                <Link href="/menu?type=pastry" className="hover:text-amber-400 transition-colors text-amber-200/90 font-medium">
+                <Link href="/menu?type=pastry" className="hover:text-ink transition-colors">
                   Mene Bakehouse (Pastry)
                 </Link>
               </li>
               <li>
-                <Link href="/artikel" className="hover:text-mene-orange transition-colors">
-                  Artikel & Cerita Kopi
+                <Link href="/menu?type=bestseller" className="hover:text-ink transition-colors">
+                  Menu Pilihan
                 </Link>
               </li>
               <li>
-                <Link href="/tentang" className="hover:text-mene-orange transition-colors">
+                <Link href="/artikel" className="hover:text-ink transition-colors">
+                  Artikel &amp; Cerita
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Col 3: Outlet & Jam Buka */}
+          <div>
+            <h3 className="text-sm font-medium text-ink mb-3">Outlet &amp; Jam Buka</h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link href="/tentang" className="hover:text-ink transition-colors">
                   Tentang Kami
                 </Link>
               </li>
               <li>
-                <Link href="/lokasi" className="hover:text-mene-orange transition-colors">
-                  Lokasi & Kontak
+                <Link href="/lokasi" className="hover:text-ink transition-colors">
+                  Lokasi &amp; Fasilitas
                 </Link>
               </li>
-            </ul>
-          </div>
-
-          {/* Col 3: Operating Hours */}
-          <div>
-            <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400 mb-4 border-l-2 border-mene-orange pl-3">
-              Jam Operasional
-            </h3>
-            <ul className="space-y-3 text-sm text-zinc-400">
-              <li className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-mene-orange shrink-0 mt-0.5" />
-                <div>
-                  <span className="block font-medium text-zinc-200">Senin - Jumat</span>
-                  <span className="text-xs text-zinc-400">
-                    {settings.opening_hours?.weekdays || "10:00 - 23:00 WIB"}
-                  </span>
-                </div>
+              <li className="pt-1 text-xs leading-relaxed">
+                Sen–Jum: {settings.opening_hours?.weekdays || "10:00 - 23:00 WIB"}
               </li>
-              <li className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-mene-orange shrink-0 mt-0.5" />
-                <div>
-                  <span className="block font-medium text-zinc-200">Sabtu - Minggu</span>
-                  <span className="text-xs text-zinc-400">
-                    {settings.opening_hours?.weekends || "09:00 - 24:00 WIB (Midnight)"}
-                  </span>
-                </div>
-              </li>
-              <li className="pt-2 text-xs text-zinc-500 italic">
-                *Tersedia area indoor ber-AC & outdoor smoking area ramah komunitas.
+              <li className="text-xs leading-relaxed">
+                Sab–Min: {settings.opening_hours?.weekends || "09:00 - 24:00 WIB"}
               </li>
             </ul>
           </div>
 
-          {/* Col 4: Location & Contact */}
+          {/* Col 4: Sosial & Kontak */}
           <div>
-            <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-400 mb-4 border-l-2 border-mene-orange pl-3">
-              Lokasi & Kontak
-            </h3>
-            <ul className="space-y-3 text-sm text-zinc-400">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-mene-orange shrink-0 mt-0.5" />
-                <span>
-                  {settings.address || "Jl. Boulevard Utama No. 88, Kawasan Santai Kuliner"}
-                  {settings.city ? `, ${settings.city}` : ""}
-                </span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-mene-orange shrink-0" />
-                <span>{settings.phone || "+62 812-3456-7890"}</span>
-              </li>
-              <li className="pt-2">
-                <Link
-                  href="/lokasi"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-mene-orange hover:underline"
+            <h3 className="text-sm font-medium text-ink mb-3">Kontak &amp; Sosial</h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <a
+                  href={settings.instagram || "https://instagram.com/mene.ngopi"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-ink transition-colors"
                 >
-                  Buka Petunjuk Arah Google Maps &rarr;
-                </Link>
+                  <span>Instagram</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-ink transition-colors"
+                >
+                  <span>WhatsApp</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </li>
+              <li className="pt-1 text-xs leading-relaxed">
+                {settings.address || "Jl. Pangeran Walangsungsang No.25, Ciledug"}
+                {settings.city ? `, ${settings.city}` : ""}
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 mt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <p>© {new Date().getFullYear()} {brandName} ({tagline}). All rights reserved.</p>
-            <span className="hidden sm:inline text-zinc-700">•</span>
+        {/* Bottom Row */}
+        <div className="pt-6 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-ink-muted">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+            <span>
+              © {new Date().getFullYear()} {brandName} ({tagline})
+            </span>
             <span
-              className="inline-flex items-center px-2 py-0.5 rounded-full bg-zinc-800/80 border border-zinc-700/70 text-[11px] font-mono text-zinc-400"
+              className="inline-flex items-center px-2 py-0.5 rounded-xs bg-surface border border-hairline font-mono text-[11px] text-ink-muted"
               title="Versi Aplikasi"
             >
               {`v${packageJson.version}`}
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/menu" className="hover:text-zinc-300">
-              Katalog Menu Digital
+            <Link href="/menu" className="hover:text-ink transition-colors">
+              Menu
             </Link>
-            <span>•</span>
-            <Link href="/artikel" className="hover:text-zinc-300">
-              Blog & SEO
+            <Link href="/artikel" className="hover:text-ink transition-colors">
+              Artikel
             </Link>
-            <span>•</span>
-            <Link href="/lokasi" className="hover:text-zinc-300">
-              Lokasi Outlet
+            <Link href="/lokasi" className="hover:text-ink transition-colors">
+              Lokasi
             </Link>
           </div>
         </div>

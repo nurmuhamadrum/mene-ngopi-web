@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { QrCode, Menu, X, ArrowRight, Clock, MapPin, ShoppingBag } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { Menu, X, ArrowRight, Clock, MapPin, ShoppingBag } from "lucide-react";
 import { getCafeSettings } from "@/lib/data/store";
 import { BrandName } from "@/components/BrandName";
 import { getCafeLiveStatus, CafeLiveStatus } from "@/lib/opening-hours";
@@ -12,17 +13,23 @@ import { useOrderCart } from "@/lib/OrderCartContext";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [brandName, setBrandName] = useState("mene.");
-  const [tagline, setTagline] = useState("Coffee • Steak • Noodle");
   const [liveStatus, setLiveStatus] = useState<CafeLiveStatus | null>(null);
   const pathname = usePathname();
   const { totalQuantity, setIsCartOpen } = useOrderCart();
 
   useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     async function loadSettings() {
       const data = await getCafeSettings();
       if (data?.name) setBrandName(data.name);
-      if (data?.tagline) setTagline(data.tagline);
       setLiveStatus(getCafeLiveStatus(data));
     }
     loadSettings();
@@ -31,7 +38,6 @@ export default function Navbar() {
       const customEvent = e as CustomEvent;
       if (customEvent?.detail) {
         if (customEvent.detail.name) setBrandName(customEvent.detail.name);
-        if (customEvent.detail.tagline) setTagline(customEvent.detail.tagline);
         setLiveStatus(getCafeLiveStatus(customEvent.detail));
       } else {
         loadSettings();
@@ -46,7 +52,6 @@ export default function Navbar() {
     };
   }, []);
 
-  // Prevent background scroll when mobile drawer is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -58,22 +63,20 @@ export default function Navbar() {
     };
   }, [isOpen]);
 
-  // Close drawer whenever pathname changes
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
 
-  // Do not render public navbar on admin pages
   if (pathname?.startsWith("/admin")) {
     return null;
   }
 
   const navLinks = [
     { name: "Beranda", href: "/" },
-    { name: "Menu Digital", href: "/menu", highlight: true },
+    { name: "Menu", href: "/menu" },
     { name: "Artikel", href: "/artikel" },
-    { name: "Tentang Kami", href: "/tentang" },
-    { name: "Lokasi & Jam Buka", href: "/lokasi" },
+    { name: "Tentang", href: "/tentang" },
+    { name: "Lokasi", href: "/lokasi" },
   ];
 
   const isActive = (path: string) => {
@@ -83,188 +86,216 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-mene-cream/90 backdrop-blur-md border-b border-mene-border/80 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-mene-border group-hover:scale-105 transition-transform bg-white">
-                <Image
-                  src="/images/logo-icon.png"
-                  alt="mene ngopi logo"
-                  fill
-                  className="object-contain p-1"
-                  priority
-                />
-              </div>
-              <div className="flex flex-col justify-center">
-                <BrandName name={brandName} imageClassName="h-6 sm:h-7" />
-                <span className="text-[10px] sm:text-[11px] font-medium tracking-wider text-mene-orange uppercase mt-0.5 sm:mt-1 truncate max-w-[140px] sm:max-w-none">
-                  {tagline}
-                </span>
-              </div>
-            </Link>
-
-            {/* Desktop Nav Links */}
-            <nav className="hidden md:flex items-center gap-0.5 lg:gap-1.5">
-              {navLinks.map((link) => {
-                const active = isActive(link.href);
-                return (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className={`px-3 lg:px-4 py-2 rounded-full text-xs lg:text-sm font-medium transition-all whitespace-nowrap ${active
-                      ? "text-mene-orange bg-mene-orange/10 font-semibold"
-                      : "text-zinc-700 hover:text-mene-orange hover:bg-zinc-100/70"
-                      }`}
-                  >
-                    {link.name}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Live Operational Status Pill & Action CTA */}
-            <div className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
-              {liveStatus && (
-                <div
-                  className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border shrink-0 ${liveStatus.isOpen
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                    : "bg-zinc-100 text-zinc-600 border-zinc-200"
-                    }`}
+      <header
+        className={`sticky top-0 z-50 h-16 bg-canvas/95 backdrop-blur-sm transition-colors ${
+          isScrolled ? "border-b border-hairline" : "border-b border-transparent"
+        }`}
+      >
+        <div className="max-w-[1376px] mx-auto px-4 sm:px-6 lg:px-8 h-full">
+          <div className="flex items-center justify-between h-full gap-4">
+            {/* Left: Brand + Animated Sliding Nav Links */}
+            <div className="flex items-center gap-6">
+              <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+                <motion.div
+                  whileHover={{ rotate: -6, scale: 1.05 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                  className="relative w-8 h-8 rounded-sm overflow-hidden border border-hairline bg-surface shrink-0"
                 >
-                  <span
-                    className={`w-2 h-2 rounded-full ${liveStatus.isOpen ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"
-                      }`}
+                  <Image
+                    src="/images/logo-icon.png"
+                    alt="Mene Ngopi"
+                    fill
+                    className="object-contain p-0.5"
+                    priority
                   />
-                  <span>{liveStatus.isOpen ? "Buka Hari Ini" : "Tutup"}</span>
-                </div>
-              )}
-
-              {/* Compact Cart Icon Button on Desktop */}
-              {totalQuantity > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsCartOpen(true)}
-                  aria-label="Lihat pesanan meja"
-                  title="Daftar Pesanan Meja"
-                  className="relative p-2.5 rounded-full bg-zinc-900/95 hover:bg-black text-white shadow-sm flex items-center justify-center transition-all active:scale-95 border border-zinc-700/80 shrink-0 group"
-                >
-                  <ShoppingBag className="w-4 h-4 text-mene-orange" />
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-semibold rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
-                    {totalQuantity}
-                  </span>
-                </button>
-              )}
-
-              <Link
-                href="/menu"
-                className="flex items-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-4 lg:px-5 py-2.5 rounded-full text-xs lg:text-sm font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 shrink-0 whitespace-nowrap"
-              >
-                <QrCode className="w-4 h-4" />
-                <span>Lihat Menu Digital</span>
+                </motion.div>
+                <BrandName name={brandName} imageClassName="h-5" />
               </Link>
+
+              <nav className="hidden md:flex items-center gap-1">
+                {navLinks.map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      className={`relative h-8 inline-flex items-center px-3 rounded-sm font-ui text-sm transition-colors whitespace-nowrap ${
+                        active ? "text-ink font-medium" : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="v0-navbar-active"
+                          transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                          className="absolute inset-0 rounded-sm bg-surface border border-hairline -z-10"
+                        />
+                      )}
+                      <span>{link.name}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
             </div>
 
-            {/* Mobile Actions & Menu Button */}
-            <div className="md:hidden flex items-center gap-2">
+            {/* Right: v0 6px-rounded Header Action Pair */}
+            <div className="hidden md:flex items-center gap-2 shrink-0">
               {totalQuantity > 0 ? (
-                <button
+                <motion.button
                   type="button"
                   onClick={() => setIsCartOpen(true)}
-                  className="relative p-2.5 rounded-full bg-zinc-900/95 text-white shadow-sm flex items-center justify-center transition-all active:scale-95 border border-zinc-700/80"
-                  aria-label="Lihat pesanan meja"
-                  title="Daftar Pesanan Meja"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="v0-btn-header-outline gap-1.5"
+                  aria-label="Lihat daftar pesanan"
                 >
-                  <ShoppingBag className="w-4 h-4 text-mene-orange" />
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 bg-white text-zinc-950 text-[10px] font-semibold rounded-full flex items-center justify-center shadow-xs border border-zinc-200 leading-none">
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span>Pesanan</span>
+                  <motion.span
+                    key={totalQuantity}
+                    initial={{ scale: 0.65, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                    className="font-mono text-xs text-ink-muted inline-block"
+                  >
+                    ({totalQuantity})
+                  </motion.span>
+                </motion.button>
+              ) : (
+                <Link href="/lokasi" className="v0-btn-header-outline">
+                  Lokasi
+                </Link>
+              )}
+
+              <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.96 }}>
+                <Link href="/menu" className="v0-btn-header-primary">
+                  Menu Digital
+                </Link>
+              </motion.div>
+            </div>
+
+            {/* Mobile Controls */}
+            <div className="md:hidden flex items-center gap-2">
+              {totalQuantity > 0 ? (
+                <motion.button
+                  type="button"
+                  onClick={() => setIsCartOpen(true)}
+                  whileTap={{ scale: 0.94 }}
+                  className="v0-btn-header-primary gap-1.5"
+                  aria-label="Lihat daftar pesanan"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <motion.span
+                    key={totalQuantity}
+                    initial={{ scale: 0.6 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                    className="font-mono text-xs inline-block"
+                  >
                     {totalQuantity}
-                  </span>
-                </button>
+                  </motion.span>
+                </motion.button>
               ) : (
                 pathname !== "/menu" && (
-                  <Link
-                    href="/menu"
-                    className="flex items-center gap-1.5 bg-mene-orange text-white px-3 py-1.5 rounded-full shadow-sm text-xs font-semibold"
-                  >
-                    <QrCode className="w-3.5 h-3.5" />
-                    <span>Menu</span>
+                  <Link href="/menu" className="v0-btn-header-primary">
+                    Menu
                   </Link>
                 )
               )}
 
-              <button
+              <motion.button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100/80 focus:outline-none transition-colors"
+                whileTap={{ scale: 0.92 }}
+                className="w-8 h-8 rounded-sm border border-hairline bg-surface text-ink flex items-center justify-center hover:bg-surface-muted transition-colors"
                 aria-label="Toggle menu"
               >
-                {isOpen ? <X className="w-6 h-6 text-mene-orange" /> : <Menu className="w-6 h-6" />}
-              </button>
+                {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </motion.button>
             </div>
           </div>
         </div>
 
-        {/* Smooth Mobile Drawer Container */}
-        <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? "max-h-[520px] opacity-100 border-b border-mene-border bg-white/95 backdrop-blur-xl shadow-2xl" : "max-h-0 opacity-0 pointer-events-none"
-            }`}
-        >
-          <div className="px-5 pt-3 pb-6 space-y-1.5">
-            {navLinks.map((link) => {
-              const active = isActive(link.href);
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsOpen(false)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-2xl text-base font-medium transition-all ${active
-                    ? "text-mene-orange bg-mene-orange/10 font-bold"
-                    : "text-zinc-800 hover:bg-zinc-50 hover:text-mene-orange"
-                    }`}
-                >
-                  <span>{link.name}</span>
-                  <ArrowRight className={`w-4 h-4 transition-transform ${active ? "text-mene-orange translate-x-1" : "text-zinc-300"}`} />
-                </Link>
-              );
-            })}
+        {/* Animated Mobile Drawer */}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden border-b border-hairline bg-canvas"
+            >
+              <div className="px-4 pt-3 pb-5 space-y-1">
+                {navLinks.map((link, idx) => {
+                  const active = isActive(link.href);
+                  return (
+                    <motion.div
+                      key={link.name}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.035, duration: 0.2 }}
+                    >
+                      <Link
+                        href={link.href}
+                        onClick={() => setIsOpen(false)}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-sm font-ui text-sm transition-colors ${
+                          active
+                            ? "bg-surface border border-hairline text-ink font-medium"
+                            : "text-ink-muted hover:text-ink hover:bg-surface-muted"
+                        }`}
+                      >
+                        <span>{link.name}</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-ink-muted" />
+                      </Link>
+                    </motion.div>
+                  );
+                })}
 
-            {/* Quick Cafe Info & Actions in Drawer */}
-            <div className="pt-4 mt-2 border-t border-zinc-100 space-y-3">
-              <Link
-                href="/menu"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white px-4 py-3.5 rounded-2xl font-bold text-sm shadow-md transition-all active:scale-[0.98]"
-              >
-                <QrCode className="w-5 h-5" />
-                <span>Buka Katalog Menu Digital</span>
-              </Link>
+                <div className="pt-3 mt-3 border-t border-hairline space-y-3">
+                  <Link
+                    href="/menu"
+                    onClick={() => setIsOpen(false)}
+                    className="v0-btn-pill-primary w-full"
+                  >
+                    Buka Menu Digital
+                  </Link>
 
-              <div className="flex items-center justify-between px-3 text-[11px] text-zinc-500 font-medium">
-                <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-mene-orange" />
-                  <span>
-                    {liveStatus?.isOpen
-                      ? liveStatus.subtext
-                      : `${liveStatus?.statusText || "Tutup"} • ${liveStatus?.subtext || "Di luar jam buka"}`}
-                  </span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-mene-orange" />
-                  Kawasan Kuliner Santai
-                </span>
+                  <div className="flex items-center justify-between px-1 text-xs text-ink-muted">
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>
+                        {liveStatus?.isOpen
+                          ? liveStatus.subtext
+                          : liveStatus?.statusText || "Cek Jam Buka"}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>Ciledug, Cirebon</span>
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
-      {/* Backdrop overlay for silky smooth background dimming */}
-      <div
-        onClick={() => setIsOpen(false)}
-        className={`fixed inset-0 top-20 bg-black/40 backdrop-blur-xs z-40 md:hidden transition-opacity duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-          }`}
-        aria-hidden="true"
-      />
+      {/* Mobile Backdrop */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 top-16 bg-black/25 z-40 md:hidden"
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

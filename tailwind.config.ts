@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import designTokens from "./tailwind.design.json";
 
 const config: Config = {
   content: [
@@ -9,26 +10,40 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        ...designTokens.colors,
+        // Legacy aliases remapped to v0 near-monochrome tokens (preserves Admin CMS compatibility)
         mene: {
-          orange: "#E86523",
-          "orange-dark": "#C84E12",
-          "orange-light": "#FF8A4C",
-          dark: "#141416",
-          darker: "#0C0C0E",
-          card: "#1F1F24",
-          cream: "#FAF7F2",
-          light: "#F4F0EA",
-          muted: "#71717A",
-          border: "#E4E4E7",
+          orange: "#171717",
+          "orange-dark": "#000000",
+          "orange-light": "#f2f2f2",
+          dark: "#171717",
+          darker: "#000000",
+          card: "#ffffff",
+          cream: "#fafafa",
+          light: "#f2f2f2",
+          muted: "#4d4d4d",
+          border: "#ebebeb",
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "sans-serif"],
-        display: ["var(--font-outfit)", "sans-serif"],
+        ...designTokens.fontFamily,
+        sans: ["var(--font-geist-sans)", "Geist", "system-ui", "sans-serif"],
+        display: ["var(--font-geist-sans)", "Geist", "system-ui", "sans-serif"],
+        ui: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "Geist Mono", "monospace"],
+      },
+      fontSize: {
+        ...(designTokens.fontSize as unknown as Record<string, [string, Record<string, string>]>),
+      },
+      borderRadius: {
+        ...designTokens.borderRadius,
+      },
+      spacing: {
+        ...designTokens.spacing,
       },
     },
   },
   plugins: [],
 };
-export default config;
 
+export default config;

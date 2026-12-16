@@ -6,12 +6,14 @@ import {
   Clock,
   Send,
   Navigation,
-  CheckCircle2,
+  Check,
   ExternalLink,
+  Croissant,
 } from "lucide-react";
 import { CafeSettings } from "@/lib/types";
 import { getCafeSettings } from "@/lib/data/store";
 import { getCafeLiveStatus } from "@/lib/opening-hours";
+import GsapScrollAnimator from "@/components/GsapScrollAnimator";
 
 interface LocationViewProps {
   initialSettings: CafeSettings;
@@ -20,7 +22,6 @@ interface LocationViewProps {
 export function LocationView({ initialSettings }: LocationViewProps) {
   const [settings, setSettings] = useState<CafeSettings>(initialSettings);
 
-  // Sync settings secara realtime jika diubah di tab admin / storage
   useEffect(() => {
     getCafeSettings().then(setSettings);
 
@@ -36,21 +37,18 @@ export function LocationView({ initialSettings }: LocationViewProps) {
     };
   }, []);
 
-  // Format link Google Maps agar selalu memiliki protokol https:// dan tidak broken
   const gmapsDirectionsUrl = (() => {
     const link = settings.gmaps_link?.trim();
     if (link) {
       if (/^https?:\/\//i.test(link)) return link;
       return `https://${link}`;
     }
-    // Fallback otomatis jika link belum diisi admin: cari berdasarkan nama & alamat cafe
     const query = encodeURIComponent(
       `${settings.name || "Mene Ngopi"} ${settings.address || "Ciledug Cirebon"}`.trim()
     );
     return `https://www.google.com/maps/search/?api=1&query=${query}`;
   })();
 
-  // Embed map: gunakan embed URL kustom jika ada, atau generate dinamis dari alamat cafe
   const embedMapUrl = (() => {
     const embed = settings.gmaps_embed_url?.trim();
     if (embed && embed.startsWith("http")) {
@@ -62,151 +60,150 @@ export function LocationView({ initialSettings }: LocationViewProps) {
     return `https://maps.google.com/maps?q=${query}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   })();
 
-  // Hitung status buka/tutup saat ini berdasarkan jam WIB
   const liveStatus = getCafeLiveStatus(settings);
   const isOpen = liveStatus.isOpen;
 
   return (
-    <div className="min-h-screen pb-24">
-      {/* Header */}
-      <div className="bg-mene-dark text-white pt-12 pb-16 border-b border-zinc-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-mene-orange bg-mene-orange/10 px-3 py-1 rounded-full border border-mene-orange/20">
-            Dine-In & Takeaway
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-display">
-            Lokasi & Jam Buka
+    <GsapScrollAnimator className="min-h-screen bg-canvas pb-24">
+      {/* Header — Flat v0 Canvas */}
+      <div className="border-b border-hairline pt-12 pb-10 sm:pt-16 sm:pb-12">
+        <div
+          data-gsap="heading"
+          className="max-w-[1216px] mx-auto px-4 sm:px-6 lg:px-8 space-y-3"
+        >
+          <span className="v0-badge">Dine-In &amp; Takeaway</span>
+          <h1 className="text-3xl sm:text-[48px] font-semibold text-ink tracking-[-0.05em] leading-[1.1]">
+            Lokasi &amp; Jam Buka
           </h1>
-          <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto">
+          <p className="text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
             Temukan kenyamanan ngopi santai dan santap nikmat di outlet{" "}
-            {settings.name || "Mene"} Kami siap menyambut Anda setiap hari.
+            {settings.name || "Mene Ngopi"}. Kami siap menyambut Anda setiap hari.
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Col: Info Cards */}
-          <div className="lg:col-span-5 space-y-6">
+      <div className="max-w-[1216px] mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Column */}
+          <div data-gsap="stagger-group" className="lg:col-span-5 space-y-5">
             {/* Address Card */}
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/80 space-y-4">
+            <div data-gsap="stagger-item" className="v0-card p-6 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-orange-100 text-mene-orange">
-                  <MapPin className="w-6 h-6" />
+                <div className="w-9 h-9 rounded-md bg-canvas border border-hairline text-ink flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-zinc-900 font-display">
+                  <h2 className="font-semibold text-base text-ink tracking-[-0.02em]">
                     Alamat Lengkap
-                  </h3>
-                  <p className="text-xs text-zinc-500">
+                  </h2>
+                  <p className="text-xs text-ink-muted">
                     {settings.name}{" "}
                     {settings.tagline ? `(${settings.tagline})` : ""}
                   </p>
                 </div>
               </div>
 
-              <p className="text-sm text-zinc-700 leading-relaxed font-medium">
+              <p className="text-sm text-ink leading-relaxed">
                 {settings.address}
                 {settings.city ? `, ${settings.city}` : ""}{" "}
                 {settings.postal_code || ""}
               </p>
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <a
                   href={gmapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 bg-mene-orange hover:bg-mene-orange-dark text-white py-3 px-4 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-98 cursor-pointer"
+                  className="v0-btn-pill-primary w-full gap-2"
                 >
                   <Navigation className="w-4 h-4" />
-                  <span>Buka Petunjuk Arah di Google Maps</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                  <span>Buka di Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-75" />
                 </a>
               </div>
             </div>
 
-            {/* Mene Bakehouse Info Card */}
-            <div className="bg-gradient-to-br from-amber-50 via-orange-50/50 to-stone-50 rounded-3xl p-4 sm:p-6 shadow-sm border border-amber-200/80 space-y-3">
+            {/* Mene Bakehouse Stand Card */}
+            <div data-gsap="stagger-item" className="v0-card p-6 space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0 shadow-2xs">
-                  🥐
+                <div className="w-9 h-9 rounded-md bg-canvas border border-hairline text-ink flex items-center justify-center shrink-0">
+                  <Croissant className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <h3 className="font-bold text-sm sm:text-base text-zinc-900 font-display leading-snug">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-semibold text-base text-ink tracking-[-0.02em]">
                       Mene Bakehouse Stand
-                    </h3>
-                    <span className="text-[10px] bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                      Di Dalam Gerai
-                    </span>
+                    </h2>
+                    <span className="v0-badge">Di Dalam Gerai</span>
                   </div>
-                  <p className="text-xs text-zinc-600 mt-1 leading-normal">
-                    Fresh Pastry, Viennoiserie & Croissant
+                  <p className="text-xs text-ink-muted mt-0.5">
+                    Fresh Pastry, Viennoiserie &amp; Croissant
                   </p>
                 </div>
               </div>
-              <p className="text-xs text-zinc-600 leading-relaxed pt-2 border-t border-amber-200/60">
+              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed pt-3 border-t border-hairline">
                 Mene Bakehouse berada di satu area gerai dengan Mene Ngopi (menempati stand khusus). Anda dapat memesan pastry hangat langsung di stand saat berkunjung.
               </p>
             </div>
 
             {/* Operating Hours Card */}
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/80 space-y-4">
+            <div data-gsap="stagger-item" className="v0-card p-6 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-amber-100 text-amber-700">
-                  <Clock className="w-6 h-6" />
+                <div className="w-9 h-9 rounded-md bg-canvas border border-hairline text-ink flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-zinc-900 font-display">
+                  <h2 className="font-semibold text-base text-ink tracking-[-0.02em]">
                     Jam Operasional
-                  </h3>
-                  <p className="text-xs text-zinc-500">Buka Setiap Hari</p>
+                  </h2>
+                  <p className="text-xs text-ink-muted">Buka Setiap Hari</p>
                 </div>
               </div>
 
-              <div className="space-y-3 text-sm">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 border border-zinc-100">
-                  <span className="font-semibold text-zinc-800">Senin - Jumat</span>
-                  <span className="font-bold text-mene-orange">
+              <div className="divide-y divide-hairline border border-hairline rounded-md bg-canvas text-sm">
+                <div className="flex items-center justify-between px-3.5 py-2.5">
+                  <span className="text-ink-muted">Senin - Jumat</span>
+                  <span className="font-mono text-xs sm:text-sm font-medium text-ink">
                     {settings.opening_hours?.weekdays || "10:00 - 23:00 WIB"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 border border-zinc-100">
-                  <span className="font-semibold text-zinc-800">Sabtu - Minggu</span>
-                  <span className="font-bold text-mene-orange">
+                <div className="flex items-center justify-between px-3.5 py-2.5">
+                  <span className="text-ink-muted">Sabtu - Minggu</span>
+                  <span className="font-mono text-xs sm:text-sm font-medium text-ink">
                     {settings.opening_hours?.weekends || "09:00 - 24:00 WIB"}
                   </span>
                 </div>
               </div>
 
-              {isOpen ? (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2 font-medium">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <span>Saat ini outlet buka dan siap melayani pesanan Anda!</span>
-                </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-zinc-100 border border-zinc-200 text-xs text-zinc-600 flex items-center gap-2 font-medium">
-                  <span className="w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0" />
-                  <span>Saat ini outlet sedang tutup. Akan buka sesuai jadwal di atas.</span>
-                </div>
-              )}
+              <div className="p-3 rounded-md bg-canvas border border-hairline text-xs text-ink-muted flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    isOpen ? "bg-primary" : "bg-input-border"
+                  }`}
+                />
+                <span>
+                  {isOpen
+                    ? "Saat ini outlet buka dan siap melayani pesanan Anda."
+                    : "Saat ini outlet sedang tutup. Akan buka sesuai jadwal di atas."}
+                </span>
+              </div>
             </div>
 
             {/* Contact & Reservation */}
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/80 space-y-4">
-              <h3 className="font-bold text-lg text-zinc-900 font-display">
-                Kontak & Reservasi Meja
-              </h3>
-              <p className="text-xs text-zinc-600">
+            <div data-gsap="stagger-item" className="v0-card p-6 space-y-3">
+              <h2 className="font-semibold text-base text-ink tracking-[-0.02em]">
+                Kontak &amp; Reservasi Meja
+              </h2>
+              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                 Untuk reservasi acara komunitas, ulang tahun, atau pemesanan katering, hubungi kami via WhatsApp:
               </p>
 
-              <div className="flex items-center gap-3 pt-1">
+              <div className="pt-1">
                 <a
                   href={`https://wa.me/${(settings.whatsapp || "").replace(/[^0-9]/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-xl text-xs font-bold transition-all shadow cursor-pointer"
+                  className="v0-btn-pill-outline w-full gap-2"
                 >
                   <Send className="w-4 h-4" />
                   <span>Chat WhatsApp (+{settings.whatsapp || "6281234567890"})</span>
@@ -215,10 +212,13 @@ export function LocationView({ initialSettings }: LocationViewProps) {
             </div>
           </div>
 
-          {/* Right Col: Google Maps Embed & Facilities */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 h-[420px] overflow-hidden flex flex-col">
-              <div className="relative w-full h-full rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200">
+          {/* Right Column */}
+          <div data-gsap="stagger-group" className="lg:col-span-7 space-y-5">
+            <div
+              data-gsap="stagger-item"
+              className="v0-card p-3 h-[420px] overflow-hidden flex flex-col"
+            >
+              <div className="relative w-full h-full rounded-md overflow-hidden bg-canvas ring-1 ring-black/[0.08]">
                 <iframe
                   src={embedMapUrl}
                   width="100%"
@@ -232,41 +232,33 @@ export function LocationView({ initialSettings }: LocationViewProps) {
               </div>
             </div>
 
-            {/* Facilities Summary */}
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/80 space-y-4">
-              <h3 className="font-bold text-base text-zinc-900 font-display">
-                Fasilitas Outlet:
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-zinc-700">
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Indoor AC Dingin</span>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Outdoor Smoking Area</span>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Free High Wi-Fi</span>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Colokan Banyak</span>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Toilet Bersih</span>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center gap-2 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-mene-orange" />
-                  <span>Parkir Motor & Mobil</span>
-                </div>
+            {/* Facilities */}
+            <div data-gsap="stagger-item" className="v0-card p-6 space-y-4">
+              <h2 className="font-semibold text-base text-ink tracking-[-0.02em]">
+                Fasilitas Outlet
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm text-ink">
+                {[
+                  "Indoor AC Dingin",
+                  "Outdoor Smoking Area",
+                  "Free High Wi-Fi",
+                  "Colokan Banyak",
+                  "Toilet Bersih",
+                  "Parkir Motor & Mobil",
+                ].map((facility) => (
+                  <div
+                    key={facility}
+                    className="px-3 py-2.5 rounded-md bg-canvas border border-hairline flex items-center gap-2"
+                  >
+                    <Check className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+                    <span>{facility}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </GsapScrollAnimator>
   );
 }

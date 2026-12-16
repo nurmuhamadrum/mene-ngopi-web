@@ -8,14 +8,12 @@ import {
   User,
   ArrowLeft,
   Share2,
-  Bookmark,
-  Coffee,
-  CheckCircle2,
   ChevronRight,
   MessageCircle,
+  ArrowRight,
 } from "lucide-react";
 import { getArticleBySlug, getArticles, getMenuItems, getCafeSettings } from "@/lib/data/store";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatRupiah } from "@/lib/utils";
 import { markdownToHtml } from "@/lib/markdown";
 import { SITE_URL } from "@/lib/seo";
 
@@ -29,11 +27,10 @@ interface ArticlePageProps {
 }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
-  const [article, settings] = await Promise.all([
+  const [article] = await Promise.all([
     getArticleBySlug(params.slug),
     getCafeSettings(),
   ]);
-  const brand = settings.name || "mene.";
   if (!article) {
     return {
       title: "Artikel Tidak Ditemukan",
@@ -88,7 +85,6 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
   const menuItems = await getMenuItems();
   const signatureItems = menuItems.filter((i) => i.is_bestseller).slice(0, 3);
 
-  // Structured Data Schema for Google Rich Results
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -111,62 +107,59 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
   };
 
   return (
-    <div className="min-h-screen pb-24">
-      {/* Schema.org Structured Data */}
+    <div className="min-h-screen bg-canvas pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Breadcrumb Header */}
-      <div className="bg-white border-b border-zinc-200/80 py-4">
+      {/* Breadcrumb */}
+      <div className="border-b border-hairline py-3.5 bg-canvas">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-2 text-xs text-zinc-500">
-            <Link href="/" className="hover:text-mene-orange">
+          <nav className="flex items-center gap-1.5 text-xs text-ink-muted">
+            <Link href="/" className="hover:text-ink transition-colors">
               Beranda
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/artikel" className="hover:text-mene-orange">
+            <Link href="/artikel" className="hover:text-ink transition-colors">
               Artikel
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-zinc-800 font-semibold truncate max-w-xs sm:max-w-md">
+            <span className="text-ink font-medium truncate max-w-xs sm:max-w-md">
               {article.title}
             </span>
           </nav>
         </div>
       </div>
 
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-8">
         {/* Article Meta Header */}
         <div className="space-y-4">
-          <span className="inline-block px-3 py-1 rounded-full bg-mene-orange/10 text-mene-orange text-xs font-bold uppercase tracking-wider">
-            {article.category}
-          </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-900 font-display leading-[1.2]">
+          <span className="v0-badge">{article.category}</span>
+          <h1 className="text-3xl sm:text-[42px] font-semibold text-ink leading-[1.15] tracking-[-0.04em]">
             {article.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-500 pt-2 border-b border-zinc-200 pb-6">
-            <div className="flex items-center gap-1.5 font-medium text-zinc-800">
-              <User className="w-4 h-4 text-mene-orange" />
+          <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted pt-2 border-b border-hairline pb-6">
+            <div className="flex items-center gap-1.5 font-medium text-ink">
+              <User className="w-3.5 h-3.5" />
               <span>{article.author}</span>
             </div>
-            <span>•</span>
+            <span>·</span>
             <div className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-zinc-400" />
+              <Calendar className="w-3.5 h-3.5" />
               <span>{formatDate(article.published_at)}</span>
             </div>
-            <span>•</span>
+            <span>·</span>
             <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-zinc-400" />
+              <Clock className="w-3.5 h-3.5" />
               <span>{article.reading_time_minutes} menit baca</span>
             </div>
           </div>
         </div>
 
         {/* Cover Image */}
-        <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden shadow-lg bg-zinc-900">
+        <div className="relative aspect-[16/9] w-full rounded-lg overflow-hidden bg-surface ring-1 ring-black/[0.08]">
           <BlurImage
             src={article.cover_image}
             alt={article.title}
@@ -177,64 +170,52 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
         </div>
 
         {/* Excerpt Lead */}
-        <div className="p-6 rounded-2xl bg-amber-500/10 border-l-4 border-mene-orange text-zinc-800 text-base sm:text-lg leading-relaxed font-medium">
+        <div className="p-5 sm:p-6 rounded-r-lg bg-surface border border-hairline border-l-2 border-l-primary text-ink text-base sm:text-lg leading-relaxed">
           {article.excerpt}
         </div>
 
         {/* Article Body Content */}
-        <div
-          className="article-content prose prose-zinc lg:prose-lg max-w-none text-zinc-700 leading-relaxed font-sans
-            prose-headings:font-display prose-headings:font-bold prose-headings:text-zinc-900
-            prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-8 prose-h2:mb-4
-            prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-6 prose-h3:mb-3
-            prose-p:text-base sm:prose-p:text-lg prose-p:leading-relaxed prose-p:mb-4
-            prose-ul:list-disc prose-ul:pl-6 prose-ul:my-4 prose-ul:space-y-1.5
-            prose-ol:list-decimal prose-ol:pl-6 prose-ol:my-4 prose-ol:space-y-1.5
-            prose-li:text-base sm:prose-li:text-lg
-            prose-blockquote:border-l-4 prose-blockquote:border-mene-orange prose-blockquote:bg-orange-50/50 prose-blockquote:py-2.5 prose-blockquote:px-5 prose-blockquote:rounded-r-2xl prose-blockquote:italic prose-blockquote:text-zinc-800
-            prose-a:text-mene-orange prose-a:font-semibold hover:prose-a:underline
-            prose-hr:my-8 prose-hr:border-zinc-200"
-          dangerouslySetInnerHTML={{ __html: markdownToHtml(article.content) }}
-        />
-
-        {/* Article Tags */}
-        <div className="pt-6 border-t border-zinc-200">
-          <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-3">
-            Topik Terkait
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {article.tags.map((tag) => (
-              <span
-                key={tag}
-                className="bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-1 rounded-full text-xs font-medium transition-colors"
-              >
-                #{tag}
-              </span>
-            ))}
-          </div>
+        <div className="v0-card p-6 sm:p-10">
+          <div
+            className="article-content max-w-none"
+            dangerouslySetInnerHTML={{ __html: markdownToHtml(article.content) }}
+          />
         </div>
 
-        {/* Cross-Sell Related Menu Widget */}
-        <div className="bg-zinc-900 text-white rounded-3xl p-8 space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="bg-mene-orange text-white p-2.5 rounded-xl">
-                <Coffee className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-mene-orange">
-                  Rekomendasi Menu
+        {/* Tags */}
+        {article.tags.length > 0 && (
+          <div className="pt-4 border-t border-hairline">
+            <span className="text-xs font-medium text-ink-muted block mb-3">
+              Topik Terkait
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {article.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="bg-surface border border-hairline text-ink-muted font-mono px-3 py-1 rounded-full text-xs"
+                >
+                  #{tag}
                 </span>
-                <h3 className="text-lg font-bold font-display">
-                  Coba Menu Terfavorit di Mene Hari Ini
-                </h3>
-              </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Cross-Sell Related Menu Widget */}
+        <div className="v0-card p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="v0-badge">Rekomendasi Menu</span>
+              <h2 className="text-lg sm:text-xl font-semibold text-ink tracking-[-0.02em]">
+                Coba menu terfavorit di Mene hari ini
+              </h2>
             </div>
             <Link
               href="/menu"
-              className="hidden sm:inline-flex text-xs font-bold text-mene-orange hover:text-white transition-colors"
+              className="v0-btn-ghost hidden sm:inline-flex gap-1"
             >
-              Lihat Menu Lengkap &rarr;
+              <span>Lihat menu</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
@@ -242,9 +223,9 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
             {signatureItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-zinc-800 rounded-2xl p-4 border border-zinc-700/60 flex flex-col justify-between"
+                className="bg-canvas rounded-lg p-3.5 border border-hairline flex flex-col justify-between"
               >
-                <div className="relative aspect-video rounded-xl overflow-hidden mb-3 bg-zinc-700">
+                <div className="relative aspect-video rounded-md overflow-hidden mb-3 bg-surface ring-1 ring-black/[0.08]">
                   <BlurImage
                     src={item.image_url}
                     alt={item.name}
@@ -253,18 +234,18 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                   />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-sm">{item.name}</h4>
-                  <p className="text-xs text-zinc-400 line-clamp-1 mt-0.5">
+                  <h3 className="font-medium text-ink text-sm">{item.name}</h3>
+                  <p className="text-xs text-ink-muted line-clamp-1 mt-0.5">
                     {item.description}
                   </p>
                 </div>
-                <div className="mt-3 pt-2 border-t border-zinc-700 flex items-center justify-between">
-                  <span className="text-sm font-bold text-mene-orange font-display">
-                    {item.price.toLocaleString("id-ID")}
+                <div className="mt-3 pt-2.5 border-t border-hairline flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-medium text-ink">
+                    {formatRupiah(item.price)}
                   </span>
                   <Link
-                    href={`/menu`}
-                    className="text-xs bg-zinc-700 hover:bg-mene-orange text-white px-2.5 py-1 rounded-lg font-semibold transition-colors"
+                    href="/menu"
+                    className="h-7 px-3 rounded-full bg-primary text-on-primary font-ui text-[11px] font-medium inline-flex items-center hover:bg-ink-black transition-colors"
                   >
                     Pesan
                   </Link>
@@ -274,25 +255,25 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
           </div>
         </div>
 
-        {/* Social Share & Back */}
-        <div className="pt-6 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Share & Back */}
+        <div className="pt-6 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link
             href="/artikel"
-            className="text-xs font-bold text-zinc-600 hover:text-mene-orange flex items-center gap-1.5"
+            className="text-xs sm:text-sm font-medium text-ink hover:text-ink-muted transition-colors inline-flex items-center gap-1.5"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Semua Artikel</span>
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400 font-medium">Bagikan:</span>
+            <span className="text-xs text-ink-muted">Bagikan:</span>
             <a
               href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
                 `${article.title} - Baca di: ${SITE_URL}/artikel/${article.slug}`
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="p-2 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
+              className="w-8 h-8 rounded-full bg-surface border border-hairline text-ink hover:bg-surface-muted flex items-center justify-center transition-colors"
               title="Bagikan ke WhatsApp"
             >
               <MessageCircle className="w-4 h-4" />
@@ -305,7 +286,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="p-2 rounded-full bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition-colors"
+              className="w-8 h-8 rounded-full bg-surface border border-hairline text-ink hover:bg-surface-muted flex items-center justify-center transition-colors"
               title="Bagikan ke Twitter / X"
             >
               <Share2 className="w-4 h-4" />
@@ -317,30 +298,30 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
       {/* Related Other Articles */}
       {otherArticles.length > 0 && (
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 space-y-6">
-          <h3 className="text-xl font-bold text-zinc-900 font-display">
-            Baca Juga Artikel Lainnya
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <h2 className="text-xl font-semibold text-ink tracking-[-0.03em]">
+            Baca juga artikel lainnya
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {otherArticles.map((art) => (
               <Link
                 key={art.id}
                 href={`/artikel/${art.slug}`}
-                className="group bg-white rounded-2xl overflow-hidden border border-zinc-200/80 p-4 hover:shadow-md transition-all flex flex-col justify-between"
+                className="group v0-card overflow-hidden p-3.5 hover:border-input-border transition-colors flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative aspect-video rounded-xl overflow-hidden mb-3 bg-zinc-100">
+                  <div className="relative aspect-video rounded-md overflow-hidden mb-3 bg-canvas ring-1 ring-black/[0.08]">
                     <BlurImage
                       src={art.cover_image}
                       alt={art.title}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform"
+                      className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
                   </div>
-                  <h4 className="font-bold text-sm text-zinc-900 group-hover:text-mene-orange transition-colors line-clamp-2">
+                  <h3 className="font-medium text-sm text-ink group-hover:text-ink-muted transition-colors line-clamp-2">
                     {art.title}
-                  </h4>
+                  </h3>
                 </div>
-                <div className="mt-3 text-[11px] text-zinc-400">
+                <div className="mt-3 text-[11px] text-ink-muted">
                   {formatDate(art.published_at)}
                 </div>
               </Link>
@@ -351,4 +332,3 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
     </div>
   );
 }
-

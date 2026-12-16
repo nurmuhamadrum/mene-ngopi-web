@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -7,7 +10,15 @@ import VisitorTracker from "@/components/VisitorTracker";
 import { Suspense } from "react";
 import { OrderCartProvider } from "@/lib/OrderCartContext";
 import OrderCartDrawer from "@/components/OrderCartDrawer";
+import MotionProvider from "@/components/MotionProvider";
 import { BRAND_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -77,20 +88,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className="min-h-screen flex flex-col bg-mene-cream text-zinc-900 antialiased selection:bg-mene-orange selection:text-white">
-        <OrderCartProvider>
-          <Suspense fallback={null}>
-            <VisitorTracker />
-          </Suspense>
-          <ToastContainer />
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <OrderCartDrawer />
-        </OrderCartProvider>
+    <html
+      lang="id"
+      className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable}`}
+    >
+      <body className="min-h-screen flex flex-col bg-canvas text-ink font-sans antialiased selection:bg-primary selection:text-on-primary">
+        <MotionProvider>
+          <OrderCartProvider>
+            <Suspense fallback={null}>
+              <VisitorTracker />
+            </Suspense>
+            <ToastContainer />
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <OrderCartDrawer />
+          </OrderCartProvider>
+        </MotionProvider>
       </body>
     </html>
   );
 }
-

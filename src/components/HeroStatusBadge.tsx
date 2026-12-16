@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { getCafeSettings } from "@/lib/data/store";
 import { CafeSettings } from "@/lib/types";
 import { getCafeLiveStatus } from "@/lib/opening-hours";
@@ -49,15 +51,18 @@ export default function HeroStatusBadge({ initialSettings }: HeroStatusBadgeProp
   const live = getCafeLiveStatus(settings);
 
   return (
-    <div className="inline-flex items-center gap-2 text-xs text-zinc-600">
+    <Link
+      href="/lokasi"
+      className="inline-flex items-center gap-2 h-8 pl-3 pr-2 rounded-full bg-surface border border-hairline hover:border-hairline-strong font-ui text-xs sm:text-sm text-ink transition-colors"
+    >
       <span
-        className={`inline-block w-2 h-2 rounded-full ${
-          live.isOpen ? "bg-emerald-600" : "bg-red-600"
+        className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+          live.isOpen ? "bg-primary" : "bg-input-border"
         }`}
       />
-      <span className="font-medium text-zinc-900">{live.statusText}</span>
-      <span className="text-zinc-400">/</span>
-      <span className="text-zinc-500">{live.subtext}</span>
-    </div>
+      <span className="font-medium">{live.statusText}</span>
+      <span className="text-ink-muted hidden sm:inline">{live.subtext}</span>
+      <ChevronRight className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+    </Link>
   );
 }

@@ -1,21 +1,19 @@
 "use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
-import Image from "next/image";
 import BlurImage from "@/components/BlurImage";
 import { useSearchParams } from "next/navigation";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
-  QrCode,
-  Flame,
-  Snowflake,
   Star,
   Coffee,
   UtensilsCrossed,
   Utensils,
-  Info,
   Sparkles,
   Zap,
+  Croissant,
+  X,
 } from "lucide-react";
 import MenuCard from "@/components/MenuCard";
 import MenuItemModal from "@/components/MenuItemModal";
@@ -28,7 +26,9 @@ function MenuContent() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [typeFilter, setTypeFilter] = useState<"all" | "beverage" | "food" | "pastry" | "bestseller" | "recommended" | "new">("all");
+  const [typeFilter, setTypeFilter] = useState<
+    "all" | "beverage" | "food" | "pastry" | "bestseller" | "recommended" | "new"
+  >("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState<MenuItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,8 +37,7 @@ function MenuContent() {
     if (typeof window !== "undefined") {
       const el = document.getElementById("kategori-section");
       if (el) {
-        // Offset 80px agar tepat berada di bawah sticky navbar
-        const navbarHeight = 80;
+        const navbarHeight = 64;
         const elementPosition = el.getBoundingClientRect().top + window.scrollY;
         const offsetPosition = Math.max(0, elementPosition - navbarHeight);
         window.scrollTo({
@@ -47,17 +46,22 @@ function MenuContent() {
         });
       } else {
         window.scrollTo({
-          top: 360,
+          top: 260,
           behavior: "smooth",
         });
       }
     }
   };
 
-  // Sync initial filter from URL params (e.g. ?type=pastry or ?category=cat-bakehouse)
   useEffect(() => {
+    const qParam = searchParams.get("q");
     const typeParam = searchParams.get("type");
     const catParam = searchParams.get("category");
+
+    if (qParam !== null) {
+      setSearchQuery(qParam);
+    }
+
     if (typeParam === "pastry" || catParam === "bakehouse" || catParam === "cat-bakehouse") {
       setTypeFilter("pastry");
     } else if (typeParam === "beverage") {
@@ -75,7 +79,6 @@ function MenuContent() {
     }
   }, [searchParams]);
 
-  // Load menu & category data
   useEffect(() => {
     async function loadData() {
       setIsLoading(true);
@@ -108,10 +111,8 @@ function MenuContent() {
     return () => window.removeEventListener("mene_settings_updated", handleUpdate);
   }, []);
 
-  // Filtered menu items
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {
-      // Search query filter
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
         const matchesName = item.name.toLowerCase().includes(query);
@@ -120,7 +121,6 @@ function MenuContent() {
         if (!matchesName && !matchesDesc && !matchesCategory) return false;
       }
 
-      // Quick type filter
       if (typeFilter === "bestseller" && !item.is_bestseller) return false;
       if (typeFilter === "recommended" && !item.is_recommended) return false;
       if (typeFilter === "new" && !item.is_new) return false;
@@ -142,7 +142,6 @@ function MenuContent() {
         if (!isPastry) return false;
       }
 
-      // Category tab filter
       if (selectedCategory !== "all" && item.category_id !== selectedCategory) {
         return false;
       }
@@ -151,37 +150,46 @@ function MenuContent() {
     });
   }, [menuItems, categories, searchQuery, selectedCategory, typeFilter]);
 
+  const showBakehouseSpotlight =
+    typeFilter === "pastry" ||
+    selectedCategory === "cat-bakehouse" ||
+    selectedCategory.toLowerCase().includes("bakehouse");
+
+  const chipClass = (active: boolean) =>
+    `inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-ui text-xs font-medium whitespace-nowrap border transition-colors ${
+      active
+        ? "bg-primary text-on-primary border-primary"
+        : "bg-surface text-ink-muted border-hairline hover:text-ink hover:border-input-border"
+    }`;
+
   return (
-    <div className="min-h-screen pb-24">
-      {/* Top Banner with Cashier Notice */}
-      <div className="bg-mene-dark text-white pt-8 pb-10 border-b border-zinc-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mene-orange/10 border border-mene-orange/30 text-mene-orange text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Buku Menu Digital Meja</span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold font-display">
+    <div className="min-h-screen bg-canvas pb-24">
+      {/* Top Header — v0 Flat Canvas with Hairline */}
+      <div className="border-b border-hairline pt-10 pb-8 sm:pt-12 sm:pb-10">
+        <div className="max-w-[1216px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+            <div className="space-y-2.5 max-w-xl">
+              <span className="v0-badge">Buku Menu Digital</span>
+              <h1 className="text-3xl sm:text-[42px] font-semibold text-ink tracking-[-0.04em] leading-tight">
                 Katalog Menu {settings?.name || "Mene Ngopi"}
               </h1>
-              <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
                 {settings?.description ||
-                  "Jelajahi racikan kopi spesial, aneka hidangan steak lezat, bakmie kenyal, dan cemilan asik langsung dari layar smartphone Anda."}
+                  "Jelajahi racikan kopi spesial, aneka hidangan steak, bakmie, dan pastry panggang hangat langsung dari layar Anda."}
               </p>
             </div>
 
-            {/* Cashier Notice Box */}
-            <div className="bg-zinc-800/90 border border-amber-500/30 rounded-2xl p-4 flex items-center gap-3.5 max-w-md shadow-lg">
-              <div className="p-2.5 rounded-xl bg-mene-orange/20 text-mene-orange shrink-0">
-                <Utensils className="w-5 h-5" />
+            {/* Cashier Notice Panel */}
+            <div className="bg-surface border border-hairline rounded-lg p-4 flex items-start gap-3 max-w-md">
+              <div className="w-8 h-8 rounded-md bg-canvas border border-hairline text-ink flex items-center justify-center shrink-0">
+                <Utensils className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-bold text-amber-300 block uppercase tracking-wide">
+                <span className="text-xs font-semibold text-ink block">
                   Pemesanan di Kasir
                 </span>
-                <p className="text-[11px] text-zinc-300 leading-relaxed mt-0.5">
-                  Silakan tentukan menu pilihan Anda di sini, lalu lakukan pemesanan dan pembayaran langsung ke kasir kami.
+                <p className="text-xs text-ink-muted leading-relaxed mt-0.5">
+                  Pilih menu di sini, lalu tunjukkan daftar pesanan kepada kasir kami untuk pemesanan dan pembayaran.
                 </p>
               </div>
             </div>
@@ -189,36 +197,35 @@ function MenuContent() {
         </div>
       </div>
 
-      {/* Anchor for Category Section scroll target */}
       <div id="kategori-section" />
 
       {/* Sticky Search & Filter Bar */}
-      <div className="sticky top-20 z-30 bg-mene-cream/95 backdrop-blur-md border-b border-zinc-200/80 py-4 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-          {/* Search Input & Quick Filter Chips */}
+      <div className="sticky top-16 z-30 bg-canvas/95 backdrop-blur-sm border-b border-hairline py-3.5">
+        <div className="max-w-[1216px] mx-auto px-4 sm:px-6 lg:px-8 space-y-2.5">
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative w-full sm:flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari menu kopi, steak, bakmie, dimsum, dessert..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-full border border-zinc-300/80 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-mene-orange/40 focus:border-mene-orange shadow-sm"
+                placeholder="Cari kopi, steak, bakmie, dimsum, atau pastry..."
+                className="w-full h-10 pl-10 pr-9 rounded-lg border border-input-border bg-surface text-sm text-ink placeholder:text-ink-muted/65 focus:outline-none focus:border-primary"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400 hover:text-zinc-600"
+                  aria-label="Hapus pencarian"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-muted flex items-center justify-center"
                 >
-                  ✕
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
             {/* Quick Segment Filter */}
-            <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none no-scrollbar">
+            <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-0.5 sm:pb-0 scrollbar-none no-scrollbar">
               <button
                 type="button"
                 onClick={() => {
@@ -226,10 +233,7 @@ function MenuContent() {
                   setSelectedCategory("all");
                   scrollToTop();
                 }}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "all" && selectedCategory === "all"
-                  ? "bg-zinc-900 text-white"
-                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                  }`}
+                className={chipClass(typeFilter === "all" && selectedCategory === "all")}
               >
                 Semua
               </button>
@@ -239,12 +243,9 @@ function MenuContent() {
                   setTypeFilter("new");
                   scrollToTop();
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "new"
-                  ? "bg-emerald-600 text-white shadow-sm"
-                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                  }`}
+                className={chipClass(typeFilter === "new")}
               >
-                <Zap className="w-3 h-3 fill-current" />
+                <Zap className="w-3 h-3" />
                 <span>Menu Baru</span>
               </button>
               <button
@@ -253,12 +254,9 @@ function MenuContent() {
                   setTypeFilter("bestseller");
                   scrollToTop();
                 }}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "bestseller"
-                  ? "bg-amber-500 text-white"
-                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                  }`}
+                className={chipClass(typeFilter === "bestseller")}
               >
-                <Star className="w-3 h-3 fill-current" />
+                <Star className="w-3 h-3" />
                 <span>Best Seller</span>
               </button>
               <button
@@ -267,12 +265,9 @@ function MenuContent() {
                   setTypeFilter("recommended");
                   scrollToTop();
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "recommended"
-                  ? "bg-mene-orange text-white"
-                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                  }`}
+                className={chipClass(typeFilter === "recommended")}
               >
-                <Sparkles className="w-3 h-3 fill-current" />
+                <Sparkles className="w-3 h-3" />
                 <span>Rekomendasi</span>
               </button>
               <button
@@ -281,10 +276,7 @@ function MenuContent() {
                   setTypeFilter("beverage");
                   scrollToTop();
                 }}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "beverage"
-                  ? "bg-mene-orange text-white"
-                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                  }`}
+                className={chipClass(typeFilter === "beverage")}
               >
                 <Coffee className="w-3 h-3" />
                 <span>Minuman</span>
@@ -295,10 +287,7 @@ function MenuContent() {
                   setTypeFilter("food");
                   scrollToTop();
                 }}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "food"
-                  ? "bg-mene-orange text-white"
-                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                  }`}
+                className={chipClass(typeFilter === "food")}
               >
                 <UtensilsCrossed className="w-3 h-3" />
                 <span>Makanan</span>
@@ -310,19 +299,16 @@ function MenuContent() {
                   setSelectedCategory("all");
                   scrollToTop();
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${typeFilter === "pastry"
-                  ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-sm"
-                  : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                  }`}
+                className={chipClass(typeFilter === "pastry")}
               >
-                <span>🥐</span>
+                <Croissant className="w-3 h-3" />
                 <span>Mene Bakehouse</span>
               </button>
             </div>
           </div>
 
           {/* Category Tabs Carousel */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none no-scrollbar">
             <button
               type="button"
               onClick={() => {
@@ -330,12 +316,12 @@ function MenuContent() {
                 setTypeFilter("all");
                 scrollToTop();
               }}
-              className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${selectedCategory === "all"
-                ? "bg-mene-orange text-white shadow-sm"
-                : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
-                }`}
+              className={chipClass(selectedCategory === "all" && typeFilter === "all")}
             >
-              Semua Kategori ({menuItems.length})
+              <span>Semua Kategori</span>
+              <span className="font-mono text-[11px] opacity-75">
+                {menuItems.length}
+              </span>
             </button>
             {categories.map((cat) => {
               const count = menuItems.filter((i) => i.category_id === cat.id).length;
@@ -355,18 +341,11 @@ function MenuContent() {
                     setTypeFilter("all");
                     scrollToTop();
                   }}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${isSelected
-                    ? isPastryCat
-                      ? "bg-amber-600 text-white shadow-sm"
-                      : "bg-mene-orange text-white shadow-sm"
-                    : isPastryCat
-                      ? "bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100"
-                      : "bg-white/80 text-zinc-600 hover:bg-white border border-zinc-200/80"
-                    }`}
+                  className={chipClass(isSelected)}
                 >
-                  {isPastryCat && <span>🥐</span>}
+                  {isPastryCat && <Croissant className="w-3 h-3" />}
                   <span>{cat.name}</span>
-                  <span className="opacity-80">({count})</span>
+                  <span className="font-mono text-[11px] opacity-75">{count}</span>
                 </button>
               );
             })}
@@ -375,13 +354,18 @@ function MenuContent() {
       </div>
 
       {/* Menu Cards Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        {/* Mene Bakehouse Spotlight Banner when pastry filter is active */}
-        {(typeFilter === "pastry" ||
-          selectedCategory === "cat-bakehouse" ||
-          selectedCategory.toLowerCase().includes("bakehouse")) && (
-            <div className="mb-6 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-stone-50 border border-amber-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-4">
-              <div className="relative w-36 h-14 bg-white rounded-xl border border-amber-200/60 p-2 shrink-0 flex items-center justify-center shadow-xs">
+      <div className="max-w-[1216px] mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        {/* Mene Bakehouse Spotlight Panel */}
+        <AnimatePresence>
+          {showBakehouseSpotlight && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ duration: 0.25 }}
+              className="mb-6 p-5 sm:p-6 v0-card flex flex-col sm:flex-row items-center gap-5"
+            >
+              <div className="relative w-36 h-14 bg-canvas rounded-md border border-hairline p-2 shrink-0 flex items-center justify-center">
                 <BlurImage
                   src="/images/mene-bakehouse.png"
                   alt="Mene Bakehouse"
@@ -389,72 +373,67 @@ function MenuContent() {
                   className="object-contain p-1.5"
                 />
               </div>
-              <div className="text-center sm:text-left flex-1">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-900 bg-amber-200/60 px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-                  <span>🥐 Stand Pastry Khusus</span>
-                  <span>•</span>
-                  <span>Freshly Baked Everyday</span>
-                </div>
-                <h3 className="font-bold text-sm sm:text-base text-zinc-900">
-                  Mene Bakehouse — Artisan Pastry & Bakery
+              <div className="text-center sm:text-left flex-1 space-y-1">
+                <span className="v0-badge">Stand Pastry Khusus · Freshly Baked</span>
+                <h3 className="font-semibold text-base sm:text-lg text-ink tracking-[-0.02em]">
+                  Mene Bakehouse — Artisan Pastry &amp; Bakery
                 </h3>
-                <p className="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                   Aneka croissant buttery, cromboloni renyah, dan pastry artisanal yang dipanggang hangat setiap hari. Nikmati dan pesan langsung di stand khusus Mene Bakehouse di dalam gerai Mene.
                 </p>
               </div>
-            </div>
+            </motion.div>
           )}
+        </AnimatePresence>
 
         {/* Results Info & Legend */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-zinc-500 mb-5 sm:mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-ink-muted mb-5">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-zinc-700">Menampilkan {filteredItems.length} menu</span>
+            <span className="font-medium text-ink">
+              Menampilkan <span className="font-mono">{filteredItems.length}</span> menu
+            </span>
           </div>
-          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap text-[11px] text-zinc-600 bg-white/80 sm:bg-transparent px-2.5 py-1.5 sm:p-0 rounded-xl border border-zinc-200/70 sm:border-0 w-fit shadow-2xs sm:shadow-none">
-            {/* <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Keterangan:</span> */}
-            <span className="inline-flex items-center gap-1">
-              <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="flex items-center gap-3 flex-wrap text-[11px] text-ink-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
                 <Zap className="w-2.5 h-2.5 fill-current" />
               </span>
-              <span className="font-medium text-zinc-700">Baru</span>
+              <span>Baru</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded-full bg-surface border border-hairline text-ink flex items-center justify-center shrink-0">
                 <Star className="w-2.5 h-2.5 fill-current" />
               </span>
-              <span className="font-medium text-zinc-700">Best Seller</span>
+              <span>Best Seller</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-4 h-4 rounded-full bg-mene-orange text-white flex items-center justify-center shrink-0 shadow-2xs">
-                <Sparkles className="w-2.5 h-2.5 fill-current" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded-full bg-surface border border-hairline text-ink flex items-center justify-center shrink-0">
+                <Sparkles className="w-2.5 h-2.5" />
               </span>
-              <span className="font-medium text-zinc-700">Rekomendasi</span>
+              <span>Rekomendasi</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-4 h-4 rounded-full bg-zinc-900 text-amber-300 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-2xs text-[9px]">
-                🥐
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded-full bg-surface border border-hairline text-ink flex items-center justify-center shrink-0">
+                <Croissant className="w-2.5 h-2.5" />
               </span>
-              <span className="font-medium text-zinc-700">Bakehouse</span>
+              <span>Bakehouse</span>
             </span>
           </div>
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl p-4 border border-zinc-200/60 animate-pulse space-y-3"
-              >
-                <div className="aspect-[4/3] bg-zinc-200 rounded-xl" />
-                <div className="h-4 bg-zinc-200 rounded w-3/4" />
-                <div className="h-3 bg-zinc-200 rounded w-1/2" />
-                <div className="h-4 bg-zinc-200 rounded w-1/3 pt-2" />
+              <div key={i} className="v0-card p-3.5 animate-pulse space-y-3">
+                <div className="aspect-[4/3] bg-surface-muted rounded-md" />
+                <div className="h-4 bg-surface-muted rounded w-3/4" />
+                <div className="h-3 bg-surface-muted rounded w-1/2" />
+                <div className="h-4 bg-surface-muted rounded w-1/3 pt-2" />
               </div>
             ))}
           </div>
         ) : filteredItems.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {filteredItems.map((item, index) => (
               <MenuCard
                 key={item.id}
@@ -465,18 +444,20 @@ function MenuContent() {
             ))}
           </div>
         ) : menuItems.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-zinc-200/80 p-8 space-y-3">
-            <Coffee className="w-12 h-12 text-zinc-300 mx-auto" />
-            <h3 className="text-lg font-bold text-zinc-800">Belum Ada Menu yang Tersedia</h3>
-            <p className="text-xs text-zinc-500 max-w-sm mx-auto leading-relaxed">
+          <div className="v0-card text-center py-20 p-8 space-y-3">
+            <Coffee className="w-10 h-10 text-ink-muted/50 mx-auto" />
+            <h3 className="text-lg font-semibold text-ink">
+              Belum Ada Menu yang Tersedia
+            </h3>
+            <p className="text-xs sm:text-sm text-ink-muted max-w-sm mx-auto leading-relaxed">
               Daftar menu digital sedang disiapkan oleh admin. Silakan tanyakan langsung kepada barista atau staf kami di outlet Mene Ngopi.
             </p>
           </div>
         ) : (
-          <div className="text-center py-20 bg-white rounded-3xl border border-zinc-200/80 p-8 space-y-3">
-            <Coffee className="w-12 h-12 text-zinc-300 mx-auto" />
-            <h3 className="text-lg font-bold text-zinc-800">Menu tidak ditemukan</h3>
-            <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+          <div className="v0-card text-center py-20 p-8 space-y-4">
+            <Coffee className="w-10 h-10 text-ink-muted/50 mx-auto" />
+            <h3 className="text-lg font-semibold text-ink">Menu tidak ditemukan</h3>
+            <p className="text-xs sm:text-sm text-ink-muted max-w-sm mx-auto">
               Coba kata kunci lain atau pilih &ldquo;Semua Kategori&rdquo; untuk melihat menu lengkap.
             </p>
             <button
@@ -487,7 +468,7 @@ function MenuContent() {
                 setTypeFilter("all");
                 scrollToTop();
               }}
-              className="mt-2 text-xs font-bold text-mene-orange hover:underline cursor-pointer"
+              className="v0-btn-pill-outline"
             >
               Reset Filter Pencarian
             </button>
@@ -496,10 +477,7 @@ function MenuContent() {
       </div>
 
       {/* Item Detail Modal */}
-      <MenuItemModal
-        item={activeItem}
-        onClose={() => setActiveItem(null)}
-      />
+      <MenuItemModal item={activeItem} onClose={() => setActiveItem(null)} />
     </div>
   );
 }
@@ -508,10 +486,10 @@ export default function MenuPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-mene-cream text-zinc-500">
-          <div className="text-center space-y-2">
-            <div className="w-10 h-10 border-4 border-mene-orange border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-sm font-semibold">Memuat Menu Digital Mene...</p>
+        <div className="min-h-screen flex items-center justify-center bg-canvas text-ink-muted">
+          <div className="text-center space-y-2.5">
+            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="text-sm font-medium">Memuat Menu Digital...</p>
           </div>
         </div>
       }

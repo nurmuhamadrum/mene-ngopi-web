@@ -2,10 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import BlurImage from "@/components/BlurImage";
 import { ChevronRight, ArrowUpRight } from "lucide-react";
-import { getMenuItems, getCafeSettings, getInstagramPosts } from "@/lib/data/store";
+import { getMenuItems, getCafeSettings } from "@/lib/data/store";
 import { formatRupiah } from "@/lib/utils";
 import InstagramGallery from "@/components/InstagramGallery";
-import VindesCoffeeHero, { HeroCollagePhoto } from "@/components/VindesCoffeeHero";
+import MeneCoffeePosterHero from "@/components/MeneCoffeePosterHero";
 import GsapScrollAnimator from "@/components/GsapScrollAnimator";
 import { DEFAULT_HERO_IMAGE } from "@/lib/image-upload";
 import { buildHomeJsonLd } from "@/lib/seo";
@@ -14,10 +14,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function HomePage() {
-  const [menuItems, settings, instagramPosts] = await Promise.all([
+  const [menuItems, settings] = await Promise.all([
     getMenuItems(),
     getCafeSettings(),
-    getInstagramPosts(),
   ]);
 
   const heroImageSrc =
@@ -25,44 +24,13 @@ export default async function HomePage() {
       ? settings.hero_image
       : DEFAULT_HERO_IMAGE;
 
-  const validMenuItems = menuItems.filter(
-    (item) => item.image_url && !item.image_url.includes("images.unsplash.com")
-  );
-
-  const bestSellers = validMenuItems
-    .filter((item) => item.is_bestseller)
+  const bestSellers = menuItems
+    .filter(
+      (item) =>
+        item.is_bestseller &&
+        (!item.image_url || !item.image_url.includes("images.unsplash.com"))
+    )
     .slice(0, 6);
-
-  const collagePhotos: HeroCollagePhoto[] = [];
-  const usedSrcs = new Set<string>();
-
-  const pushPhoto = (src: string | undefined, label: string, href: string) => {
-    if (!src || src.includes("images.unsplash.com") || usedSrcs.has(src)) return;
-    if (collagePhotos.length >= 4) return;
-    usedSrcs.add(src);
-    collagePhotos.push({ src, label, href });
-  };
-
-  for (const item of bestSellers) {
-    const isBakehouse =
-      item.category_id === "cat-bakehouse" ||
-      item.category_name?.toLowerCase().includes("bakehouse") ||
-      item.category_name?.toLowerCase().includes("pastry");
-    pushPhoto(
-      item.image_url,
-      item.name,
-      isBakehouse ? "/menu?type=pastry" : "/menu"
-    );
-  }
-
-  for (const post of instagramPosts) {
-    if (post.is_active === false) continue;
-    pushPhoto(post.image_url, post.tag?.replace(/^#/, "") || "MENE NGOPI", "/menu");
-  }
-
-  for (const item of validMenuItems) {
-    pushPhoto(item.image_url, item.name, "/menu");
-  }
 
   const homeJsonLd = buildHomeJsonLd(settings);
 
@@ -74,12 +42,8 @@ export default async function HomePage() {
       />
 
       <GsapScrollAnimator className="bg-canvas">
-        {/* 1. HERO — Vindes-Inspired Monochrome Parallax + GSAP Scroll Scrub + Motion Springs */}
-        <VindesCoffeeHero
-          initialSettings={settings}
-          backdropImage={heroImageSrc}
-          collagePhotos={collagePhotos}
-        />
+        {/* 1. HERO — "Half Mood, Half Coffee." terracotta poster + animated steam cup & baked croissant */}
+        <MeneCoffeePosterHero initialSettings={settings} />
 
         {/* 2. BEST SELLER — GSAP Scroll Heading & Staggered Grid */}
         <section className="py-14 sm:py-20">

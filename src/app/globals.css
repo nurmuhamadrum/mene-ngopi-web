@@ -83,24 +83,6 @@
   .v0-badge {
     @apply inline-flex items-center justify-center h-5 px-2 rounded-full bg-hairline text-ink font-ui text-[11px] font-medium tracking-[0.2px];
   }
-
-  /* Vindes-inspired Monochrome Xerox / Zine utilities */
-  .zine-halftone {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-    background-size: 6px 6px;
-  }
-
-  .zine-halftone-dark {
-    background-image: radial-gradient(rgba(0, 0, 0, 0.22) 1px, transparent 1px);
-    background-size: 5px 5px;
-  }
-
-  .zine-torn {
-    clip-path: polygon(
-      1% 6%, 9% 0%, 19% 4%, 31% 1%, 44% 5%, 58% 0%, 72% 4%, 85% 1%, 96% 5%, 100% 2%,
-      99% 94%, 91% 100%, 80% 96%, 68% 99%, 54% 95%, 41% 100%, 27% 96%, 14% 99%, 4% 95%, 0% 98%
-    );
-  }
 }
 
 /* Smooth modal & sheet transitions */
@@ -273,4 +255,27 @@
   padding: 0.15rem 0.4rem;
   border-radius: 0.25rem;
   font-size: 0.875em;
+}
+
+/* ── Hero poster: crema drift (steam is animated in JS) ── */
+@keyframes mene-crema-drift {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: rotate(4deg) scale(1.02);
+  }
+}
+
+.mene-crema {
+  transform-box: view-box;
+  transform-origin: 410px 326px;
+  animation: mene-crema-drift 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mene-crema {
+    animation: none;
+  }
 }

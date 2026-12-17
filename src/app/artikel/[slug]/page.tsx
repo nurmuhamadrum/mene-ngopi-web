@@ -245,7 +245,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                   </span>
                   <Link
                     href="/menu"
-                    className="h-7 px-3 rounded-full bg-primary text-on-primary font-ui text-[11px] font-medium inline-flex items-center hover:bg-ink-black transition-colors"
+                    className="h-7 px-3 rounded-full bg-primary text-on-primary font-ui text-[11px] font-medium inline-flex items-center hover:bg-primary-hover transition-colors"
                   >
                     Pesan
                   </Link>

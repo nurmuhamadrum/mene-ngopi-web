@@ -121,7 +121,7 @@ export default function Navbar() {
                       key={link.name}
                       href={link.href}
                       className={`relative h-8 inline-flex items-center px-3 rounded-sm font-ui text-sm transition-colors whitespace-nowrap ${
-                        active ? "text-ink font-medium" : "text-ink-muted hover:text-ink"
+                        active ? "text-primary font-medium" : "text-ink-muted hover:text-ink"
                       }`}
                     >
                       {active && (
@@ -241,7 +241,7 @@ export default function Navbar() {
                         onClick={() => setIsOpen(false)}
                         className={`flex items-center justify-between px-3 py-2.5 rounded-sm font-ui text-sm transition-colors ${
                           active
-                            ? "bg-surface border border-hairline text-ink font-medium"
+                            ? "bg-surface border border-hairline text-primary font-medium"
                             : "text-ink-muted hover:text-ink hover:bg-surface-muted"
                         }`}
                       >

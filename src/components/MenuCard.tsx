@@ -189,7 +189,7 @@ export default function MenuCard({ item, onSelect, priority = false }: MenuCardP
               aria-label={`Tambah ${item.name} ke pesanan`}
               className={`flex items-center justify-center gap-1 px-3 h-8 rounded-full font-ui text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
                 cartItemCount > 0
-                  ? "bg-primary text-on-primary hover:bg-ink-black"
+                  ? "bg-primary text-on-primary hover:bg-primary-hover"
                   : "bg-surface border border-hairline-strong text-ink hover:bg-surface-muted"
               }`}
             >

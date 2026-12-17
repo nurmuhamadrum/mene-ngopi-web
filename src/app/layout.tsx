@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Fraunces, Lora } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
@@ -17,6 +17,21 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["800", "900"],
+  variable: "--font-poster",
+  display: "swap",
+});
+
+const lora = Lora({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-editorial",
   display: "swap",
 });
 
@@ -90,7 +105,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable} ${fraunces.variable} ${lora.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-canvas text-ink font-sans antialiased selection:bg-primary selection:text-on-primary">
         <MotionProvider>

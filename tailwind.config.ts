@@ -11,6 +11,11 @@ const config: Config = {
     extend: {
       colors: {
         ...designTokens.colors,
+        "mene-bean": "#ed7222",
+        "mene-cream-ink": "#f5e9d3",
+        "mene-espresso": "#2a150b",
+        "mene-terracotta": "#b5502b",
+        "mene-terracotta-deep": "#9e4323",
         // Legacy aliases remapped to v0 near-monochrome tokens (preserves Admin CMS compatibility)
         mene: {
           orange: "#171717",
@@ -31,6 +36,8 @@ const config: Config = {
         display: ["var(--font-geist-sans)", "Geist", "system-ui", "sans-serif"],
         ui: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "Geist Mono", "monospace"],
+        poster: ["var(--font-poster)", "Fraunces", "Georgia", "serif"],
+        editorial: ["var(--font-editorial)", "Lora", "Georgia", "serif"],
       },
       fontSize: {
         ...(designTokens.fontSize as unknown as Record<string, [string, Record<string, string>]>),

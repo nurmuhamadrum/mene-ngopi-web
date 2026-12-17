@@ -106,6 +106,8 @@ export default function MeneCoffeePosterHero({
 }: MeneCoffeePosterHeroProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const beanRef = useRef<SVGSVGElement | null>(null);
+  const botanicalRef = useRef<SVGSVGElement | null>(null);
+  const watermarkRef = useRef<HTMLDivElement | null>(null);
   const artworkRef = useRef<HTMLDivElement | null>(null);
   const copyRef = useRef<HTMLDivElement | null>(null);
 
@@ -201,6 +203,8 @@ export default function MeneCoffeePosterHero({
         };
 
         scrub(beanRef.current, { yPercent: 10, rotation: 4 }, 0.7);
+        scrub(botanicalRef.current, { yPercent: 6 }, 0.75);
+        scrub(watermarkRef.current, { xPercent: -4, yPercent: 8 }, 0.8);
         scrub(artworkRef.current, { y: -40 }, 0.55);
         scrub(copyRef.current, { y: -20 }, 0.6);
       }, section);
@@ -246,15 +250,139 @@ export default function MeneCoffeePosterHero({
         <rect width="100%" height="100%" filter="url(#mh-grain-light)" />
       </svg>
 
-      {/* Warm vignette */}
+      {/* Warm vignette + Diagonal Morning Sunlight Wash */}
       <div
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
         style={{
           background:
-            "radial-gradient(ellipse at 18% 22%, rgba(245, 233, 211, 0.14), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(92, 34, 8, 0.34), transparent 60%)",
+            "linear-gradient(122deg, rgba(245, 233, 211, 0.16) 0%, rgba(245, 233, 211, 0.06) 28%, transparent 56%, rgba(36, 22, 16, 0.24) 100%), radial-gradient(ellipse at 18% 22%, rgba(245, 233, 211, 0.12), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(92, 34, 8, 0.3), transparent 60%)",
         }}
       />
+
+      {/* Soft Risograph Halftone Corner Screen */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-80"
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(36, 22, 16, 0.16) 1.15px, transparent 1.15px)",
+          backgroundSize: "9px 9px",
+          maskImage:
+            "linear-gradient(125deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.22) 48%, transparent 78%)",
+          WebkitMaskImage:
+            "linear-gradient(125deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.22) 48%, transparent 78%)",
+        }}
+      />
+
+      {/* Oversized Faint Outline Watermark Typography ("MENE.") */}
+      <div
+        ref={watermarkRef}
+        className="absolute -left-6 bottom-6 sm:bottom-3 pointer-events-none select-none overflow-hidden"
+        aria-hidden="true"
+      >
+        <span
+          className="font-poster font-black uppercase text-[132px] sm:text-[210px] lg:text-[260px] leading-none tracking-[-0.04em] text-transparent block"
+          style={{ WebkitTextStroke: "1.5px rgba(245, 233, 211, 0.11)" }}
+        >
+          MENE.
+        </span>
+      </div>
+
+      {/* Vintage Print Etching: Coffee Cup Stain Rings & Botanical Coffee Branch */}
+      <svg
+        ref={botanicalRef}
+        viewBox="0 0 1200 650"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        aria-hidden="true"
+      >
+        {/* Espresso cup stain ring (upper-left) */}
+        <g opacity="0.14" stroke={ESPRESSO} fill="none">
+          <circle
+            cx="118"
+            cy="116"
+            r="88"
+            strokeWidth="5"
+            strokeDasharray="140 16 95 12 180 18"
+          />
+          <circle
+            cx="122"
+            cy="119"
+            r="83"
+            strokeWidth="1.8"
+            strokeDasharray="60 22 120 14"
+          />
+          <circle cx="115" cy="114" r="93" strokeWidth="1.2" opacity="0.55" />
+        </g>
+
+        {/* Secondary cup stain ring (lower center-left) */}
+        <g opacity="0.11" stroke={ESPRESSO} fill="none">
+          <circle
+            cx="495"
+            cy="525"
+            r="74"
+            strokeWidth="4"
+            strokeDasharray="110 18 140 14"
+          />
+          <circle cx="499" cy="528" r="69" strokeWidth="1.5" />
+        </g>
+
+        {/* Hand-drawn botanical coffee branch, cherries & etched bean outlines */}
+        <g
+          opacity="0.15"
+          stroke={ESPRESSO}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path
+            d="M-24 440 C65 390, 145 360, 245 352 C320 346, 395 364, 465 340"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M72 396 C62 346, 114 316, 152 332 C136 372, 102 394, 72 396 Z"
+            strokeWidth="2"
+          />
+          <path d="M76 393 L144 338" strokeWidth="1.2" />
+          <path
+            d="M168 358 C184 306, 246 286, 286 306 C262 348, 214 364, 168 358 Z"
+            strokeWidth="2"
+          />
+          <path d="M174 356 L276 311" strokeWidth="1.2" />
+          <path
+            d="M236 356 C256 402, 314 416, 356 392 C332 356, 282 344, 236 356 Z"
+            strokeWidth="2"
+          />
+          <path d="M242 358 L346 388" strokeWidth="1.2" />
+          <circle cx="152" cy="366" r="8" fill={ESPRESSO} opacity="0.55" />
+          <circle cx="166" cy="378" r="7" fill={ESPRESSO} opacity="0.45" />
+          <circle cx="308" cy="342" r="7.5" fill={ESPRESSO} opacity="0.5" />
+
+          <g transform="translate(530 135) rotate(28)">
+            <ellipse cx="0" cy="0" rx="22" ry="32" strokeWidth="2" />
+            <path d="M0 -30 C-7 -10, 7 10, 0 30" strokeWidth="2" />
+          </g>
+          <g transform="translate(455 215) rotate(-18) scale(0.75)">
+            <ellipse cx="0" cy="0" rx="22" ry="32" strokeWidth="2" />
+            <path d="M0 -30 C-7 -10, 7 10, 0 30" strokeWidth="2" />
+          </g>
+        </g>
+      </svg>
+
+      {/* Editorial Poster Inset Hairline Frame + Corner Registration Marks */}
+      <div
+        className="absolute inset-3 sm:inset-5 border border-mene-cream-ink/20 rounded-xs pointer-events-none"
+        aria-hidden="true"
+      >
+        <span className="absolute -top-[5px] -left-[5px] w-2.5 h-2.5 border-t border-l border-mene-cream-ink/55" />
+        <span className="absolute -top-[5px] -right-[5px] w-2.5 h-2.5 border-t border-r border-mene-cream-ink/55" />
+        <span className="absolute -bottom-[5px] -left-[5px] w-2.5 h-2.5 border-b border-l border-mene-cream-ink/55" />
+        <span className="absolute -bottom-[5px] -right-[5px] w-2.5 h-2.5 border-b border-r border-mene-cream-ink/55" />
+        <span className="hidden sm:block absolute top-3 right-4 font-mono text-[10px] tracking-[0.2em] uppercase text-mene-cream-ink/45">
+          EDITION 01 · CILEDUG ROASTERY
+        </span>
+      </div>
 
       {/* Giant espresso bean sweeping in from the top-right */}
       <svg

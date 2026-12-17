@@ -40,7 +40,7 @@
 @layer components {
   /* Header buttons: strict 6px rounded rectangles (32px height) */
   .v0-btn-header-primary {
-    @apply inline-flex items-center justify-center h-8 px-3 rounded-sm bg-primary text-on-primary border border-primary font-ui text-sm font-medium transition-colors duration-150 hover:bg-ink-black active:scale-[0.98];
+    @apply inline-flex items-center justify-center h-8 px-3 rounded-sm bg-primary text-on-primary border border-primary font-ui text-sm font-medium transition-colors duration-150 hover:bg-primary-hover hover:border-primary-hover active:scale-[0.98];
   }
 
   .v0-btn-header-outline {
@@ -49,7 +49,7 @@
 
   /* Page body buttons: strict full pills (40px / 48px height) */
   .v0-btn-pill-primary {
-    @apply inline-flex items-center justify-center h-10 px-4 rounded-full bg-primary text-on-primary font-ui text-sm font-medium transition-colors duration-150 hover:bg-ink-black active:scale-[0.98];
+    @apply inline-flex items-center justify-center h-10 px-4 rounded-full bg-primary text-on-primary font-ui text-sm font-medium transition-colors duration-150 hover:bg-primary-hover active:scale-[0.98];
   }
 
   .v0-btn-pill-outline {
@@ -57,7 +57,7 @@
   }
 
   .v0-btn-pill-large {
-    @apply inline-flex items-center justify-center h-12 px-5 rounded-full bg-primary text-on-primary font-ui text-base font-medium transition-colors duration-150 hover:bg-ink-black active:scale-[0.98];
+    @apply inline-flex items-center justify-center h-12 px-5 rounded-full bg-primary text-on-primary font-ui text-base font-medium transition-colors duration-150 hover:bg-primary-hover active:scale-[0.98];
   }
 
   /* Browse / Ghost controls */
@@ -79,9 +79,9 @@
     @apply bg-surface border border-hairline rounded-xl;
   }
 
-  /* Monochrome subtle pill badge */
+  /* Warm roasted-orange pill badge harmonized with #ED7222 logo bean */
   .v0-badge {
-    @apply inline-flex items-center justify-center h-5 px-2 rounded-full bg-hairline text-ink font-ui text-[11px] font-medium tracking-[0.2px];
+    @apply inline-flex items-center justify-center h-5 px-2.5 rounded-full bg-mene-bean/15 text-primary border border-mene-bean/25 font-ui text-[11px] font-medium tracking-[0.2px];
   }
 }
 
@@ -219,14 +219,14 @@
 }
 
 .article-content a {
-  color: var(--color-ink);
+  color: var(--color-primary);
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .article-content a:hover {
-  color: var(--color-ink-muted);
+  color: var(--color-primary-hover);
 }
 
 .article-content strong {

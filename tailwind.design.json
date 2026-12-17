@@ -1,16 +1,18 @@
 {
   "colors": {
-    "primary": "#171717",
-    "on-primary": "#ffffff",
-    "canvas": "#fafafa",
+    "primary": "#b84b10",
+    "primary-hover": "#963b0a",
+    "on-primary": "#fbf5ec",
+    "butter-cream": "#f4d4ac",
+    "canvas": "#faf6f0",
     "surface": "#ffffff",
-    "surface-muted": "#f2f2f2",
-    "hairline": "#ebebeb",
-    "hairline-strong": "#e4e4e7",
-    "input-border": "#c9c9c9",
-    "ink": "#171717",
-    "ink-black": "#000000",
-    "ink-muted": "#4d4d4d"
+    "surface-muted": "#f3eae0",
+    "hairline": "#e8dcd0",
+    "hairline-strong": "#d9c8b8",
+    "input-border": "#c8b5a2",
+    "ink": "#241610",
+    "ink-black": "#190e09",
+    "ink-muted": "#6b574c"
   },
   "fontFamily": {
     "display-xl": ["var(--font-geist-sans)", "Geist", "sans-serif"],

@@ -78,7 +78,7 @@ export default function OrderCartDrawer({ settings }: OrderCartDrawerProps) {
                   ? `Buka pesanan (${totalQuantity} item)`
                   : "Buka daftar pesanan"
               }
-              className="inline-flex items-center gap-2.5 h-11 px-4 rounded-full bg-primary text-on-primary border border-black/15 font-ui text-sm font-medium transition-colors hover:bg-ink-black"
+              className="inline-flex items-center gap-2.5 h-11 px-4 rounded-full bg-primary text-on-primary border border-primary-hover/30 font-ui text-sm font-medium transition-colors hover:bg-primary-hover"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" />
               {totalQuantity > 0 ? (

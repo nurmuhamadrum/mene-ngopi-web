@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, useAnimationFrame, useReducedMotion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Croissant } from "lucide-react";
+import { ArrowDown, ArrowRight, Croissant } from "lucide-react";
 import { CafeSettings } from "@/lib/types";
 import { getCafeSettings } from "@/lib/data/store";
 import { getCafeLiveStatus } from "@/lib/opening-hours";
@@ -21,7 +21,7 @@ interface MeneCoffeePosterHeroProps {
   initialSettings: Partial<CafeSettings>;
 }
 
-const ESPRESSO = "#2A150B";
+const ESPRESSO = "#241610";
 const CREAM = "#F5E9D3";
 
 /* ── Coffee surface (cup seen from above) ─────────────────────────── */
@@ -217,7 +217,7 @@ export default function MeneCoffeePosterHero({
     <section
       ref={sectionRef}
       aria-label="Hero Mene Ngopi & Mene Bakehouse"
-      className="relative isolate overflow-hidden bg-mene-terracotta text-mene-cream-ink"
+      className="relative isolate overflow-hidden bg-mene-terracotta text-mene-cream-ink min-h-[calc(100svh-4rem)] lg:h-[calc(100svh-4rem)] lg:min-h-[600px] flex flex-col justify-between"
     >
       {/* Risograph paper grain — dark fibres */}
       <svg
@@ -252,7 +252,7 @@ export default function MeneCoffeePosterHero({
         aria-hidden="true"
         style={{
           background:
-            "radial-gradient(ellipse at 18% 22%, rgba(255, 214, 170, 0.12), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(110, 40, 15, 0.35), transparent 60%)",
+            "radial-gradient(ellipse at 18% 22%, rgba(245, 233, 211, 0.14), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(92, 34, 8, 0.34), transparent 60%)",
         }}
       />
 
@@ -267,7 +267,7 @@ export default function MeneCoffeePosterHero({
           <ellipse cx="250" cy="450" rx="178" ry="400" fill={ESPRESSO} />
           <path
             d="M252 62 C196 262, 314 566, 244 846"
-            stroke="#B5502B"
+            stroke="#C45113"
             strokeWidth="26"
             strokeLinecap="round"
             fill="none"
@@ -276,12 +276,12 @@ export default function MeneCoffeePosterHero({
       </svg>
 
       {/* Copy */}
-      <div className="relative z-10 max-w-[1216px] mx-auto px-5 sm:px-8 lg:px-10 pt-12 sm:pt-16 lg:pt-20 pb-2 lg:pb-12">
+      <div className="relative z-10 w-full flex-1 flex flex-col max-w-[1216px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 pb-2 sm:pt-12 lg:py-12 xl:py-16">
         <div
           ref={copyRef}
-          className="flex flex-col lg:max-w-[600px] xl:max-w-[660px] lg:min-h-[548px]"
+          className="flex-1 flex flex-col justify-between lg:max-w-[580px] xl:max-w-[640px]"
         >
-          <div className="space-y-5">
+          <div className="space-y-4 sm:space-y-5 lg:my-auto">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -308,7 +308,7 @@ export default function MeneCoffeePosterHero({
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="font-poster font-black uppercase text-[46px] sm:text-[68px] lg:text-[76px] xl:text-[84px] leading-[0.92] tracking-[-0.02em] text-mene-cream-ink"
+              className="font-poster font-black uppercase text-[42px] sm:text-[64px] lg:text-[clamp(3.6rem,6.6vh,5.25rem)] leading-[0.92] tracking-[-0.02em] text-mene-cream-ink"
             >
               Half Mood,
               <br />
@@ -333,7 +333,7 @@ export default function MeneCoffeePosterHero({
               <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
                 <Link
                   href="/menu"
-                  className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-mene-espresso text-mene-cream-ink font-ui text-sm font-medium hover:bg-[#1a0c06] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-mene-cream-ink text-mene-espresso font-ui text-sm font-semibold hover:bg-[#FBF5EC] transition-colors"
                 >
                   <span>Buka Menu Digital</span>
                   <ArrowRight className="w-4 h-4" />
@@ -356,7 +356,7 @@ export default function MeneCoffeePosterHero({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.34 }}
-            className="pt-9 lg:pt-0 lg:mt-auto space-y-1"
+            className="pt-6 sm:pt-8 lg:pt-4 space-y-1"
           >
             <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-mene-cream-ink/85 block">
               Notes:
@@ -389,7 +389,7 @@ export default function MeneCoffeePosterHero({
       {/* Illustration: cup of coffee with long poster shadow + freshly baked croissant */}
       <div
         ref={artworkRef}
-        className="relative z-[5] w-[112%] ml-[-1%] -mt-2 -mb-[7%] sm:w-full sm:ml-[10%] sm:-mb-[12%] lg:absolute lg:ml-0 lg:mt-0 lg:mb-0 lg:w-[58%] lg:max-w-[860px] lg:right-[-4%] lg:bottom-[-7%]"
+        className="relative z-[5] mt-auto w-[min(108vw,48svh)] sm:w-[min(90vw,52svh)] mx-auto -mb-[6%] lg:mt-0 lg:mx-0 lg:mb-0 lg:absolute lg:w-[min(56vw,88svh)] lg:max-w-[880px] lg:right-[-3%] lg:bottom-[-6%]"
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 24 }}
@@ -693,7 +693,7 @@ export default function MeneCoffeePosterHero({
           >
             <Link
               href="/menu?type=pastry"
-              className="inline-flex items-center gap-1.5 bg-mene-espresso text-mene-cream-ink px-3 py-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-wider uppercase border border-mene-cream-ink/25 hover:bg-[#1a0c06] transition-colors shadow-[0_6px_0_rgba(42,21,11,0.35)]"
+              className="inline-flex items-center gap-1.5 bg-mene-espresso text-mene-cream-ink px-3 py-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-wider uppercase border border-mene-cream-ink/25 hover:bg-[#1a0b08] transition-colors shadow-[0_6px_0_rgba(42,19,14,0.35)]"
             >
               <Croissant className="w-3 h-3" />
               <span>Mene Bakehouse · Fresh Croissant</span>
@@ -701,6 +701,24 @@ export default function MeneCoffeePosterHero({
           </motion.div>
         </motion.div>
       </div>
+
+      {/* Subtle Scroll Cue on Desktop Full-Viewport */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.7, duration: 0.5 }}
+        aria-hidden="true"
+        className="hidden lg:flex items-center gap-1.5 absolute bottom-5 left-1/2 -translate-x-1/2 z-10 font-mono text-[10px] uppercase tracking-[0.2em] text-mene-cream-ink/65 pointer-events-none"
+      >
+        <span>Scroll</span>
+        <motion.span
+          animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          className="inline-flex"
+        >
+          <ArrowDown className="w-3 h-3" />
+        </motion.span>
+      </motion.div>
     </section>
   );
 }

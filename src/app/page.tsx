@@ -5,7 +5,7 @@ import { ChevronRight, ArrowUpRight } from "lucide-react";
 import { getMenuItems, getCafeSettings } from "@/lib/data/store";
 import { formatRupiah } from "@/lib/utils";
 import InstagramGallery from "@/components/InstagramGallery";
-import MeneCoffeePosterHero from "@/components/MeneCoffeePosterHero";
+import MeneSplashHero from "@/components/MeneSplashHero";
 import GsapScrollAnimator from "@/components/GsapScrollAnimator";
 import { DEFAULT_HERO_IMAGE } from "@/lib/image-upload";
 import { buildHomeJsonLd } from "@/lib/seo";
@@ -42,8 +42,8 @@ export default async function HomePage() {
       />
 
       <GsapScrollAnimator className="bg-canvas">
-        {/* 1. HERO — "Half Mood, Half Coffee." terracotta poster + animated steam cup & baked croissant */}
-        <MeneCoffeePosterHero initialSettings={settings} />
+        {/* 1. HERO — Split-Tone Coffee Splash Hero with Mene Cup */}
+        <MeneSplashHero initialSettings={settings} />
 
         {/* 2. BEST SELLER — GSAP Scroll Heading & Staggered Grid */}
         <section className="py-14 sm:py-20">

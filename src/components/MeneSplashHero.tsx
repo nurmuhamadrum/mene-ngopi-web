@@ -40,27 +40,27 @@ const HIGHLIGHT_SLIDES: HeroHighlightSlide[] = [
   {
     number: "01",
     label: "Kopi Spesialti",
-    title: "RAGAM RASA KOPI",
+    title: "PILIHAN SESUAI MOOD",
     description:
-      "Dari espresso klasik, manual brew, hingga kopi susu signature yang diracik sesuai suasana hati Anda.",
+      "Mulai dari espresso bold untuk fokus bekerja hingga kopi susu creamy untuk sore yang lebih santai.",
     href: "/menu",
     ctaLabel: "Lihat menu kopi",
   },
   {
     number: "02",
     label: "Mene Bakehouse",
-    title: "MENE BAKEHOUSE",
+    title: "HANGAT DARI OVEN",
     description:
-      "Croissant berlapis renyah, cromboloni, dan aneka roti hangat dipanggang segar setiap pagi di gerai.",
+      "Croissant berlapis renyah, cromboloni, dan pastry segar Mene Bakehouse — pasangan paling pas untuk secangkir kopi.",
     href: "/menu?type=pastry",
     ctaLabel: "Lihat menu bakehouse",
   },
   {
     number: "03",
     label: "Steak & Bakmie",
-    title: "STEAK & BAKMIE",
+    title: "KENYANG & NYAMAN",
     description:
-      "Sajian steak hangat, bakmie kuah kari, dan comfort food lengkap untuk makan siang maupun santai.",
+      "Steak hangat, bakmie kuah kari, dan menu comfort food lengkap untuk makan siang maupun nongkrong lebih lama.",
     href: "/menu",
     ctaLabel: "Lihat menu makanan",
   },
@@ -197,17 +197,17 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
         }}
       />
 
-      {/* Giant Soft Watermark Typography on Right Panel ("Ko / pi") */}
+      {/* Giant Soft Watermark Typography on Right Panel ("Cof / fee") */}
       <div
         ref={watermarkRef}
         className="absolute right-[3%] sm:right-[6%] lg:right-[7%] top-[4%] lg:top-[3%] pointer-events-none select-none text-right leading-[0.83]"
         aria-hidden="true"
       >
         <span className="block font-display font-extrabold tracking-[-0.055em] text-[130px] sm:text-[200px] lg:text-[240px] xl:text-[290px] text-[#EFEAE0]/95">
-          Ko
+          Cof
         </span>
         <span className="block font-display font-extrabold tracking-[-0.055em] text-[130px] sm:text-[200px] lg:text-[240px] xl:text-[290px] text-[#EFEAE0]/80 -mt-3 sm:-mt-5 lg:-mt-7">
-          pi
+          fee
         </span>
       </div>
 
@@ -228,7 +228,7 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
                 className="flex flex-wrap items-center gap-3"
               >
                 <span className="font-ui text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#262320]/85">
-                  Hari Baik Dimulai Dari
+                  Coffee · Steak · Bakehouse
                 </span>
                 <span
                   className="hidden sm:inline-block w-12 h-px bg-[#262320]/25"
@@ -252,10 +252,10 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display font-bold text-[48px] sm:text-[62px] lg:text-[64px] xl:text-[76px] leading-[0.95] tracking-[-0.04em] text-[#262320]"
+                className="font-display font-bold text-[44px] sm:text-[56px] lg:text-[52px] xl:text-[64px] leading-[0.98] tracking-[-0.04em] text-[#262320]"
               >
-                <span className="block">Kopi</span>
-                <span className="block">Pilihan</span>
+                <span className="block whitespace-nowrap">Half Mood</span>
+                <span className="block whitespace-nowrap">Half Coffee</span>
               </motion.h1>
 
               {/* Short 2-line Subheadline */}
@@ -263,11 +263,11 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="text-base sm:text-lg text-[#6B655E] leading-[1.45] max-w-[290px]"
+                className="text-base sm:text-lg text-[#6B655E] leading-[1.45] max-w-[340px]"
               >
-                Aroma kaya. Rasa nikmat.
+                Separuh suasana hati, separuh racikan kopi.
                 <br />
-                Diseduh hangat di Mene.
+                Teman santai di setiap jeda harimu.
               </motion.p>
             </div>
 
@@ -279,10 +279,10 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
               className="bg-[#FAF8F5] py-5 px-5 sm:py-5 sm:px-6 lg:-ml-12 lg:pl-12 lg:pr-7 rounded-md lg:rounded-l-none lg:rounded-r-md border border-[#DED8CE]/80 lg:border-l-0 max-w-[360px]"
             >
               <h2 className="font-ui text-xs sm:text-[13px] font-bold tracking-[0.12em] uppercase text-[#262320] mb-1.5">
-                Segar &amp; Hangat Setiap Hari
+                Diracik Untuk Setiap Mood
               </h2>
               <p className="text-xs sm:text-[13px] text-[#6B655E] leading-relaxed">
-                Biji kopi pilihan kami diseduh presisi setiap hari, berpadu hangat dengan roti dan croissant segar dari Mene Bakehouse.
+                Dari seduhan kopi spesialti yang menenangkan hingga croissant hangat Mene Bakehouse — pas untuk mengawali pagi, bekerja, atau sekadar rehat.
               </p>
             </motion.div>
 

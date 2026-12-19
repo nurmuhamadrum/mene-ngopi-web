@@ -71,22 +71,22 @@ export default async function HomePage() {
 
             <div
               data-gsap="stagger-group"
-              className="flex overflow-x-auto snap-x snap-mandatory gap-4 px-5 scroll-px-5 -mx-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6 no-scrollbar pb-2"
+              className="flex overflow-x-auto snap-x snap-mandatory gap-4 px-5 scroll-px-5 -mx-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6 no-scrollbar pt-1 pb-4"
             >
               {bestSellers.map((item) => (
                 <Link
                   key={item.id}
                   href="/menu"
                   data-gsap="stagger-item"
-                  className="group shrink-0 w-[72vw] max-w-[280px] sm:w-auto sm:max-w-none snap-start flex flex-col space-y-3"
+                  className="group shrink-0 w-[74vw] max-w-[286px] sm:w-auto sm:max-w-none snap-start flex flex-col rounded-xl overflow-hidden bg-[#FFFDF9] border border-[#D5CEC2] shadow-[0_10px_28px_-16px_rgba(38,35,32,0.24)] hover:-translate-y-1 hover:border-[#262320]/45 hover:shadow-[0_20px_36px_-18px_rgba(38,35,32,0.34)] transition-all duration-300"
                 >
-                  <div className="relative aspect-[16/10] w-full bg-surface rounded-md overflow-hidden ring-1 ring-black/[0.08]">
+                  <div className="relative aspect-[16/10] w-full bg-[#EFEAE0] overflow-hidden border-b border-[#DED8CE]">
                     {item.image_url ? (
                       <BlurImage
                         src={item.image_url}
                         alt={item.name}
                         fill
-                        sizes="(max-width: 640px) 72vw, (max-width: 1024px) 50vw, 33vw"
+                        sizes="(max-width: 640px) 74vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                       />
                     ) : (
@@ -94,20 +94,33 @@ export default async function HomePage() {
                         {item.name}
                       </div>
                     )}
+                    <div
+                      className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/15 to-transparent pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <span className="absolute top-3 left-3 z-10 inline-flex items-center px-2.5 py-1 rounded-full bg-[#262320]/85 backdrop-blur-sm text-[#FAF8F5] font-ui text-[10px] font-semibold tracking-[0.12em] uppercase">
+                      {item.category_name || "Pilihan"}
+                    </span>
                   </div>
 
-                  <div className="flex items-start justify-between gap-3 px-0.5">
-                    <div className="min-w-0 space-y-0.5">
-                      <h3 className="font-ui text-sm sm:text-[15px] font-medium text-ink truncate">
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+                    <div className="space-y-1">
+                      <h3 className="font-display text-[15px] sm:text-base font-semibold text-[#262320] leading-snug line-clamp-1 group-hover:text-primary-hover transition-colors">
                         {item.name}
                       </h3>
-                      <p className="text-xs text-ink-muted truncate">
-                        {item.category_name || "Menu Pilihan"}
+                      <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
+                        {item.description || "Menu favorit pelanggan di Mene Ngopi & Mene Bakehouse."}
                       </p>
                     </div>
-                    <span className="font-mono text-xs sm:text-sm text-ink shrink-0 pt-0.5">
-                      {formatRupiah(item.price)}
-                    </span>
+
+                    <div className="pt-3 border-t border-[#EFEAE0] flex items-center justify-between gap-2">
+                      <span className="font-mono text-sm sm:text-[15px] font-semibold text-[#262320]">
+                        {formatRupiah(item.price)}
+                      </span>
+                      <span className="w-8 h-8 rounded-full bg-[#EFEAE0] group-hover:bg-[#262320] text-[#262320] group-hover:text-[#FAF8F5] inline-flex items-center justify-center transition-colors shrink-0">
+                        <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}
@@ -218,7 +231,7 @@ export default async function HomePage() {
         </section>
 
         {/* 4. INSTAGRAM GALLERY */}
-        <section className="py-14 sm:py-20">
+        <section className="py-16 sm:py-24">
           <InstagramGallery />
         </section>
 

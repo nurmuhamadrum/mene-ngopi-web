@@ -256,26 +256,3 @@
   border-radius: 0.25rem;
   font-size: 0.875em;
 }
-
-/* ── Hero poster: crema drift (steam is animated in JS) ── */
-@keyframes mene-crema-drift {
-  0%,
-  100% {
-    transform: rotate(-3deg) scale(1);
-  }
-  50% {
-    transform: rotate(4deg) scale(1.02);
-  }
-}
-
-.mene-crema {
-  transform-box: view-box;
-  transform-origin: 410px 326px;
-  animation: mene-crema-drift 9s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mene-crema {
-    animation: none;
-  }
-}

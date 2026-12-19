@@ -34,6 +34,9 @@ interface HeroHighlightSlide {
   description: string;
   href: string;
   ctaLabel: string;
+  imageSrc: string;
+  imageAlt: string;
+  watermark: [string, string];
 }
 
 const HIGHLIGHT_SLIDES: HeroHighlightSlide[] = [
@@ -45,6 +48,9 @@ const HIGHLIGHT_SLIDES: HeroHighlightSlide[] = [
       "Mulai dari espresso bold untuk fokus bekerja hingga kopi susu creamy untuk sore yang lebih santai.",
     href: "/menu",
     ctaLabel: "Lihat menu kopi",
+    imageSrc: "/images/hero-mene-cup.png",
+    imageAlt: "Cup kopi Mene Ngopi dengan percikan espresso dan biji kopi pilihan",
+    watermark: ["Cof", "fee"],
   },
   {
     number: "02",
@@ -54,6 +60,9 @@ const HIGHLIGHT_SLIDES: HeroHighlightSlide[] = [
       "Croissant berlapis renyah, cromboloni, dan pastry segar Mene Bakehouse — pasangan paling pas untuk secangkir kopi.",
     href: "/menu?type=pastry",
     ctaLabel: "Lihat menu bakehouse",
+    imageSrc: "/images/hero-mene-bakehouse.png",
+    imageAlt: "Croissant mentega dan cromboloni Mene Bakehouse dalam kemasan kraft",
+    watermark: ["Ba", "ke"],
   },
   {
     number: "03",
@@ -63,6 +72,9 @@ const HIGHLIGHT_SLIDES: HeroHighlightSlide[] = [
       "Steak hangat, bakmie kuah kari, dan menu comfort food lengkap untuk makan siang maupun nongkrong lebih lama.",
     href: "/menu",
     ctaLabel: "Lihat menu makanan",
+    imageSrc: "/images/hero-mene-food.png",
+    imageAlt: "Bakmie kuah gurih dengan irisan steak panggang Mene Ngopi",
+    watermark: ["Di", "ne"],
   },
 ];
 
@@ -120,6 +132,14 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
       window.removeEventListener("mene_settings_updated", handleUpdate);
       clearInterval(interval);
     };
+  }, []);
+
+  // Preload secondary slide images so transitions are instant without flicker
+  useEffect(() => {
+    HIGHLIGHT_SLIDES.slice(1).forEach((slide) => {
+      const preload = new window.Image();
+      preload.src = slide.imageSrc;
+    });
   }, []);
 
   // Gentle auto-cycle for the right-side highlight slides (pauses on hover/interaction)
@@ -197,18 +217,28 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
         }}
       />
 
-      {/* Giant Soft Watermark Typography on Right Panel ("Cof / fee") */}
+      {/* Giant Soft Watermark Typography on Right Panel — synced with active slide */}
       <div
         ref={watermarkRef}
         className="absolute right-[3%] sm:right-[6%] lg:right-[7%] top-[4%] lg:top-[3%] pointer-events-none select-none text-right leading-[0.83]"
         aria-hidden="true"
       >
-        <span className="block font-display font-extrabold tracking-[-0.055em] text-[130px] sm:text-[200px] lg:text-[240px] xl:text-[290px] text-[#EFEAE0]/95">
-          Cof
-        </span>
-        <span className="block font-display font-extrabold tracking-[-0.055em] text-[130px] sm:text-[200px] lg:text-[240px] xl:text-[290px] text-[#EFEAE0]/80 -mt-3 sm:-mt-5 lg:-mt-7">
-          fee
-        </span>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSlide.number}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -16 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="block font-display font-extrabold tracking-[-0.055em] text-[130px] sm:text-[200px] lg:text-[240px] xl:text-[290px] text-[#EFEAE0]/95">
+              {currentSlide.watermark[0]}
+            </span>
+            <span className="block font-display font-extrabold tracking-[-0.055em] text-[130px] sm:text-[200px] lg:text-[240px] xl:text-[290px] text-[#EFEAE0]/80 -mt-3 sm:-mt-5 lg:-mt-7">
+              {currentSlide.watermark[1]}
+            </span>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* Main Content Container */}
@@ -314,7 +344,7 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
             </motion.div>
           </div>
 
-          {/* CENTER COLUMN — Floating Mene Coffee Splash Cup */}
+          {/* CENTER COLUMN — Dynamic Floating Product Image synced with active slide */}
           <div className="lg:col-span-5 relative z-10 flex flex-col items-center justify-center">
             <div
               ref={cupScrollRef}
@@ -322,9 +352,6 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
             >
               <motion.div
                 style={shouldReduceMotion ? undefined : { x: springX, y: springY }}
-                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9, y: 26 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
               >
                 <motion.div
                   animate={
@@ -337,20 +364,39 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
+                  className="relative aspect-square w-full"
                 >
-                  <Image
-                    src="/images/hero-mene-cup.png"
-                    alt="Cup kopi Mene Ngopi dengan percikan espresso dan biji kopi pilihan"
-                    width={819}
-                    height={906}
-                    priority
-                    sizes="(max-width: 640px) 86vw, (max-width: 1024px) 64vw, 580px"
-                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_26px_38px_rgba(38,35,32,0.16)]"
-                  />
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentSlide.number}
+                      initial={
+                        shouldReduceMotion
+                          ? false
+                          : { opacity: 0, scale: 0.92, y: 22, rotate: -2.5 }
+                      }
+                      animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+                      exit={
+                        shouldReduceMotion
+                          ? undefined
+                          : { opacity: 0, scale: 0.95, y: -18, rotate: 2 }
+                      }
+                      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={currentSlide.imageSrc}
+                        alt={currentSlide.imageAlt}
+                        fill
+                        priority={activeSlide === 0}
+                        sizes="(max-width: 640px) 86vw, (max-width: 1024px) 64vw, 580px"
+                        className="object-contain select-none pointer-events-none drop-shadow-[0_26px_38px_rgba(38,35,32,0.16)]"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
                 </motion.div>
               </motion.div>
 
-              {/* Soft grounded studio shadow beneath floating cup */}
+              {/* Soft grounded studio shadow beneath floating product */}
               <div
                 className="w-[48%] h-6 mx-auto -mt-3 rounded-full bg-[#262320]/[0.11] blur-xl pointer-events-none"
                 aria-hidden="true"
@@ -388,9 +434,9 @@ export default function MeneSplashHero({ initialSettings }: MeneSplashHeroProps)
                         role="tab"
                         aria-selected={isActive}
                         aria-label={`${slide.number} ${slide.label}`}
+                        title={`${slide.number} · ${slide.label}`}
                         onClick={() => {
                           setActiveSlide(idx);
-                          setIsSlidePaused(true);
                         }}
                         className="group p-1 flex items-center justify-center focus:outline-none"
                       >
